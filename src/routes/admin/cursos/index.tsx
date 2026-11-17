@@ -373,18 +373,19 @@ function AdminCursosPage() {
       subtitle="Crea y edita asignaturas, vincula docentes titulares, administra listas de matriculados y supervisa planillas de notas."
     >
       {/* Botón de Creación */}
-      <div className="mb-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="mb-6 rounded-xl border border-border bg-white p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h3 className="font-bold text-base text-slate-900">Asignaturas y Cursos Abiertos</h3>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Los cursos creados aquí estarán inmediatamente disponibles en el portal del docente asignado y en el expediente del estudiante matriculado.
+          <h3 className="font-bold text-base text-foreground">Asignaturas y Cursos Abiertos</h3>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            Los cursos creados aquí estarán inmediatamente disponibles en el portal del docente
+            asignado y en el expediente del estudiante matriculado.
           </p>
         </div>
 
         <Button
           size="sm"
           onClick={abrirModalCrearCurso}
-          className="bg-brand-green hover:bg-brand-green-deep text-white text-xs font-semibold shrink-0 shadow-xs"
+          className="bg-brand-green hover:bg-brand-green-deep text-white text-xs font-semibold shrink-0 "
         >
           <Plus className="size-3.5 mr-1.5" />
           Nuevo Curso
@@ -392,75 +393,83 @@ function AdminCursosPage() {
       </div>
 
       {/* Tabla de Cursos */}
-      <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-xs">
+      <div className="rounded-xl border border-border bg-white overflow-hidden ">
         <Table>
           <TableHeader>
-            <TableRow className="bg-slate-50/70">
-              <TableHead className="text-xs font-bold text-slate-800">Código / Asignatura</TableHead>
-              <TableHead className="text-xs font-bold text-slate-800">Programa Académico</TableHead>
-              <TableHead className="text-xs font-bold text-slate-800">Docente a Cargo</TableHead>
-              <TableHead className="text-xs font-bold text-slate-800 text-center">Periodo / Horario</TableHead>
-              <TableHead className="text-xs font-bold text-slate-800 text-center">Matriculados</TableHead>
-              <TableHead className="text-xs font-bold text-slate-800 text-right">Acciones</TableHead>
+            <TableRow className="bg-surface/70">
+              <TableHead className="text-xs font-bold text-foreground">
+                Código / Asignatura
+              </TableHead>
+              <TableHead className="text-xs font-bold text-foreground">
+                Programa Académico
+              </TableHead>
+              <TableHead className="text-xs font-bold text-foreground">Docente a Cargo</TableHead>
+              <TableHead className="text-xs font-bold text-foreground text-center">
+                Periodo / Horario
+              </TableHead>
+              <TableHead className="text-xs font-bold text-foreground text-center">
+                Matriculados
+              </TableHead>
+              <TableHead className="text-xs font-bold text-foreground text-right">
+                Acciones
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {loading ? (
               <TableRow>
-                <TableCell colSpan={6} className="text-center py-12 text-slate-500 text-xs">
-                  <Loader2 className="size-6 animate-spin mx-auto text-emerald-600 mb-2" />
+                <TableCell colSpan={6} className="text-center py-12 text-muted-foreground text-xs">
+                  <Loader2 className="size-6 animate-spin mx-auto text-success mb-2" />
                   Cargando catálogo de cursos...
                 </TableCell>
               </TableRow>
             ) : cursos.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="text-center py-12 text-slate-500 text-xs">
+                <TableCell colSpan={6} className="text-center py-12 text-muted-foreground text-xs">
                   Aún no se han registrado cursos. Haz clic en "Nuevo Curso" para comenzar.
                 </TableCell>
               </TableRow>
             ) : (
               cursos.map((c) => (
-                <TableRow key={c.id} className="hover:bg-slate-50/60">
+                <TableRow key={c.id} className="hover:bg-surface/60">
                   <TableCell>
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-[10px] font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded border border-slate-200">
+                      <span className="font-mono text-xs font-bold bg-surface-strong text-foreground px-2 py-0.5 rounded border border-border">
                         {c.codigo}
                       </span>
                       <div>
-                        <span className="font-bold text-xs text-slate-900">{c.nombre}</span>
+                        <span className="font-bold text-xs text-foreground">{c.nombre}</span>
                         {!c.activo && (
-                          <Badge variant="outline" className="ml-2 text-[9px] text-slate-400">
+                          <Badge variant="outline" className="ml-2 text-xs text-muted-foreground">
                             Inactivo
                           </Badge>
                         )}
-                        {c.aula && (
-                          <p className="text-[10px] text-slate-500">{c.aula}</p>
-                        )}
+                        {c.aula && <p className="text-xs text-muted-foreground">{c.aula}</p>}
                       </div>
                     </div>
                   </TableCell>
 
-                  <TableCell className="text-xs text-slate-600">
+                  <TableCell className="text-xs text-muted-foreground">
                     {c.programa_nombre || "Programa General"}
                   </TableCell>
 
                   <TableCell className="text-xs">
                     {c.docente_nombre ? (
-                      <span className="font-semibold text-slate-800 flex items-center gap-1.5">
-                        <GraduationCap className="size-3.5 text-blue-600" />
+                      <span className="font-semibold text-foreground flex items-center gap-1.5">
+                        <GraduationCap className="size-3.5 text-info" />
                         {c.docente_nombre}
                       </span>
                     ) : (
-                      <span className="text-slate-400 italic">Sin docente asignado</span>
+                      <span className="text-muted-foreground italic">Sin docente asignado</span>
                     )}
                   </TableCell>
 
-                  <TableCell className="text-center text-xs text-slate-600">
-                    <Badge variant="outline" className="text-[10px] bg-slate-50">
+                  <TableCell className="text-center text-xs text-muted-foreground">
+                    <Badge variant="outline" className="text-xs bg-surface">
                       {c.periodo}
                     </Badge>
                     {c.horario_descripcion && (
-                      <div className="text-[10px] text-slate-500 mt-0.5 truncate max-w-[150px] mx-auto">
+                      <div className="text-xs text-muted-foreground mt-0.5 truncate max-w-[150px] mx-auto">
                         {c.horario_descripcion}
                       </div>
                     )}
@@ -470,10 +479,10 @@ function AdminCursosPage() {
                     <button
                       type="button"
                       onClick={() => abrirVerEstudiantes(c)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition-colors"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-success-soft text-success-deep border border-success-border hover:bg-success-soft transition-colors"
                       title="Ver y gestionar estudiantes matriculados"
                     >
-                      <Users className="size-3 text-emerald-600" />
+                      <Users className="size-3 text-success" />
                       <span>{c.matriculas_count || 0}</span>
                     </button>
                   </TableCell>
@@ -487,7 +496,7 @@ function AdminCursosPage() {
                           setCursoParaMatricula(c);
                           setModalMatriculaOpen(true);
                         }}
-                        className="text-xs h-7 px-2 font-semibold border-slate-200 hover:bg-emerald-50 hover:text-emerald-800"
+                        className="text-xs h-7 px-2 font-semibold border-border hover:bg-success-soft hover:text-success-deep"
                         title="Matricular un estudiante en este curso"
                       >
                         <UserPlus className="size-3 mr-1" />
@@ -498,11 +507,11 @@ function AdminCursosPage() {
                         asChild
                         size="sm"
                         variant="outline"
-                        className="text-xs h-7 px-2 font-medium border-slate-200"
+                        className="text-xs h-7 px-2 font-medium border-border"
                         title="Abrir planilla de calificaciones y malla del curso"
                       >
                         <Link to="/docente/$cursoId" params={{ cursoId: c.id }}>
-                          <ClipboardList className="size-3 mr-1 text-blue-600" />
+                          <ClipboardList className="size-3 mr-1 text-info" />
                           Planilla
                         </Link>
                       </Button>
@@ -511,7 +520,7 @@ function AdminCursosPage() {
                         size="sm"
                         variant="ghost"
                         onClick={() => abrirModalEditarCurso(c)}
-                        className="size-7 p-0 text-slate-600 hover:text-slate-900"
+                        className="size-7 p-0 text-muted-foreground hover:text-foreground"
                         title="Editar curso"
                       >
                         <Pencil className="size-3.5" />
@@ -521,7 +530,7 @@ function AdminCursosPage() {
                         size="sm"
                         variant="ghost"
                         onClick={() => handleEliminarCurso(c)}
-                        className="size-7 p-0 text-slate-400 hover:text-destructive"
+                        className="size-7 p-0 text-muted-foreground hover:text-destructive"
                         title="Eliminar curso"
                       >
                         <Trash2 className="size-3.5" />
@@ -537,13 +546,14 @@ function AdminCursosPage() {
 
       {/* DIÁLOGO: CREAR / EDITAR CURSO */}
       <Dialog open={modalCursoOpen} onOpenChange={setModalCursoOpen}>
-        <DialogContent className="rounded-2xl max-w-lg">
+        <DialogContent className="rounded-xl max-w-lg">
           <DialogHeader>
-            <DialogTitle className="text-base font-bold text-slate-900">
+            <DialogTitle className="text-base font-bold text-foreground">
               {cursoEditandoId ? "Editar Asignatura / Curso" : "Crear Nueva Asignatura / Curso"}
             </DialogTitle>
-            <DialogDescription className="text-xs text-slate-500">
-              Define la asignatura, su código institucional, el docente titular responsable y los parámetros de aprobación.
+            <DialogDescription className="text-xs text-muted-foreground">
+              Define la asignatura, su código institucional, el docente titular responsable y los
+              parámetros de aprobación.
             </DialogDescription>
           </DialogHeader>
 
@@ -554,7 +564,7 @@ function AdminCursosPage() {
                 value={formProgramaId}
                 onChange={(e) => setFormProgramaId(e.target.value)}
                 required
-                className="w-full text-xs rounded-lg border border-slate-300 p-2 bg-white"
+                className="w-full text-xs rounded-md border border-border-strong p-2 bg-white"
               >
                 {programas.map((p) => (
                   <option key={p.id} value={p.id}>
@@ -594,7 +604,7 @@ function AdminCursosPage() {
                 <select
                   value={formDocenteId}
                   onChange={(e) => setFormDocenteId(e.target.value)}
-                  className="w-full text-xs rounded-lg border border-slate-300 p-2 bg-white"
+                  className="w-full text-xs rounded-md border border-border-strong p-2 bg-white"
                 >
                   <option value="">-- Sin docente asignado --</option>
                   {docentes.map((d) => (
@@ -663,12 +673,12 @@ function AdminCursosPage() {
               />
             </div>
 
-            <div className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 border border-slate-200">
-              <span className="text-xs font-semibold text-slate-700">Estado del Curso</span>
+            <div className="flex items-center justify-between rounded-md bg-surface px-3 py-2 border border-border">
+              <span className="text-xs font-semibold text-foreground">Estado del Curso</span>
               <select
                 value={formActivo ? "activo" : "inactivo"}
                 onChange={(e) => setFormActivo(e.target.value === "activo")}
-                className="text-xs rounded border border-slate-300 px-2 py-1 bg-white font-semibold"
+                className="text-xs rounded border border-border-strong px-2 py-1 bg-white font-semibold"
               >
                 <option value="activo">Activo (Visible para docentes y estudiantes)</option>
                 <option value="inactivo">Inactivo / Archivado</option>
@@ -701,14 +711,14 @@ function AdminCursosPage() {
 
       {/* DIÁLOGO: MATRICULAR ESTUDIANTE */}
       <Dialog open={modalMatriculaOpen} onOpenChange={setModalMatriculaOpen}>
-        <DialogContent className="rounded-2xl max-w-md">
+        <DialogContent className="rounded-xl max-w-md">
           {cursoParaMatricula && (
             <form onSubmit={handleMatricularEstudiante} className="space-y-4">
               <DialogHeader>
-                <DialogTitle className="text-base font-bold text-slate-900">
+                <DialogTitle className="text-base font-bold text-foreground">
                   Matricular Estudiante en {cursoParaMatricula.codigo}
                 </DialogTitle>
-                <DialogDescription className="text-xs text-slate-500">
+                <DialogDescription className="text-xs text-muted-foreground">
                   {cursoParaMatricula.nombre} ({cursoParaMatricula.periodo})
                 </DialogDescription>
               </DialogHeader>
@@ -719,7 +729,7 @@ function AdminCursosPage() {
                   value={estudianteSeleccionadoId}
                   onChange={(e) => setEstudianteSeleccionadoId(e.target.value)}
                   required
-                  className="w-full text-xs rounded-lg border border-slate-300 p-2.5 bg-white font-medium"
+                  className="w-full text-xs rounded-md border border-border-strong p-2.5 bg-white font-medium"
                 >
                   <option value="">-- Selecciona un estudiante registrado --</option>
                   {estudiantes.map((est) => (
@@ -729,8 +739,9 @@ function AdminCursosPage() {
                     </option>
                   ))}
                 </select>
-                <p className="text-[11px] text-slate-500">
-                  ¿No encuentras al estudiante? Regístralo en <strong>Usuarios</strong> o conviértelo desde <strong>Inscripciones</strong>.
+                <p className="text-xs text-muted-foreground">
+                  ¿No encuentras al estudiante? Regístralo en <strong>Usuarios</strong> o
+                  conviértelo desde <strong>Inscripciones</strong>.
                 </p>
               </div>
 
@@ -765,32 +776,32 @@ function AdminCursosPage() {
 
       {/* DIÁLOGO: VER Y GESTIONAR ESTUDIANTES MATRICULADOS */}
       <Dialog open={modalVerEstudiantesOpen} onOpenChange={setModalVerEstudiantesOpen}>
-        <DialogContent className="rounded-2xl max-w-xl">
+        <DialogContent className="rounded-xl max-w-xl">
           {cursoViendo && (
             <div className="space-y-4">
               <DialogHeader>
-                <DialogTitle className="text-base font-bold text-slate-900">
+                <DialogTitle className="text-base font-bold text-foreground">
                   Estudiantes Matriculados en {cursoViendo.codigo}
                 </DialogTitle>
-                <DialogDescription className="text-xs text-slate-500">
+                <DialogDescription className="text-xs text-muted-foreground">
                   {cursoViendo.nombre} · Total: {estudiantesCurso.length} inscritos
                 </DialogDescription>
               </DialogHeader>
 
               {cargandoEstudiantesCurso ? (
-                <div className="p-8 text-center text-xs text-slate-500">
-                  <Loader2 className="size-6 animate-spin mx-auto text-emerald-600 mb-2" />
+                <div className="p-8 text-center text-xs text-muted-foreground">
+                  <Loader2 className="size-6 animate-spin mx-auto text-success mb-2" />
                   Consultando actas...
                 </div>
               ) : estudiantesCurso.length === 0 ? (
-                <div className="p-8 text-center text-xs text-slate-500">
+                <div className="p-8 text-center text-xs text-muted-foreground">
                   No hay estudiantes matriculados en este curso todavía.
                 </div>
               ) : (
-                <div className="max-h-80 overflow-y-auto rounded-xl border border-slate-200">
+                <div className="max-h-80 overflow-y-auto rounded-xl border border-border">
                   <Table>
                     <TableHeader>
-                      <TableRow className="bg-slate-50 text-xs">
+                      <TableRow className="bg-surface text-xs">
                         <TableHead>Estudiante</TableHead>
                         <TableHead className="text-center">Estado Académico</TableHead>
                         <TableHead className="text-center">Definitiva</TableHead>
@@ -803,10 +814,10 @@ function AdminCursosPage() {
                         return (
                           <TableRow key={m.id} className="text-xs">
                             <TableCell>
-                              <div className="font-semibold text-slate-900">
+                              <div className="font-semibold text-foreground">
                                 {p.nombre_completo || "Estudiante"}
                               </div>
-                              <div className="text-[10px] text-slate-500">
+                              <div className="text-xs text-muted-foreground">
                                 {p.documento ? `CC ${p.documento} · ` : ""}@{p.usuario || p.email}
                               </div>
                             </TableCell>
@@ -814,7 +825,7 @@ function AdminCursosPage() {
                               <select
                                 value={m.estado}
                                 onChange={(e) => handleCambiarEstadoMatricula(m.id, e.target.value)}
-                                className="text-[11px] rounded-md border border-slate-300 px-2 py-1 bg-white font-semibold capitalize"
+                                className="text-xs rounded-md border border-border-strong px-2 py-1 bg-white font-semibold capitalize"
                               >
                                 <option value="cursando">Cursando</option>
                                 <option value="aprobado">Aprobado</option>
@@ -823,14 +834,16 @@ function AdminCursosPage() {
                               </select>
                             </TableCell>
                             <TableCell className="text-center font-mono font-bold">
-                              {m.nota_definitiva != null ? Number(m.nota_definitiva).toFixed(2) : "—"}
+                              {m.nota_definitiva != null
+                                ? Number(m.nota_definitiva).toFixed(2)
+                                : "—"}
                             </TableCell>
                             <TableCell className="text-right">
                               <Button
                                 variant="ghost"
                                 size="sm"
                                 onClick={() => handleDesmatricular(m.id, p.nombre_completo)}
-                                className="size-7 p-0 text-slate-400 hover:text-destructive"
+                                className="size-7 p-0 text-muted-foreground hover:text-destructive"
                                 title="Desmatricular estudiante"
                               >
                                 <Trash2 className="size-3.5" />
@@ -847,7 +860,7 @@ function AdminCursosPage() {
               <DialogFooter className="flex items-center justify-between sm:justify-between">
                 <Button asChild variant="outline" size="sm" className="text-xs">
                   <Link to="/docente/$cursoId" params={{ cursoId: cursoViendo.id }}>
-                    <ClipboardList className="size-3.5 mr-1.5 text-blue-600" />
+                    <ClipboardList className="size-3.5 mr-1.5 text-info" />
                     Abrir Planilla de Notas
                   </Link>
                 </Button>

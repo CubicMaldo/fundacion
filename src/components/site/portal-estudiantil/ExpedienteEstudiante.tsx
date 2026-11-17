@@ -20,7 +20,7 @@ import {
   UploadCloud,
   User as UserIcon,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { Badge, tonoEstado } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -123,8 +123,7 @@ export function ExpedienteEstudiante({ matriculas, onRefresh }: ExpedienteEstudi
     }
   };
 
-  const matriculaActiva =
-    matriculas.find((m) => m.id === matriculaSeleccionadaId) || matriculas[0];
+  const matriculaActiva = matriculas.find((m) => m.id === matriculaSeleccionadaId) || matriculas[0];
 
   // Cálculos estadísticos
   const cursosAprobados = matriculas.filter((m) => m.estado === "aprobado").length;
@@ -133,7 +132,7 @@ export function ExpedienteEstudiante({ matriculas, onRefresh }: ExpedienteEstudi
   return (
     <div className="space-y-8">
       {/* Resumen Superior del Estudiante */}
-      <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-sm">
+      <div className="rounded-xl border border-border/80 bg-card p-6 ">
         <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
           <div className="flex items-center gap-4">
             <div className="flex size-14 items-center justify-center rounded-xl bg-brand-green/15 text-brand-green border border-brand-green/20 shrink-0">
@@ -144,12 +143,17 @@ export function ExpedienteEstudiante({ matriculas, onRefresh }: ExpedienteEstudi
                 <h2 className="text-xl font-bold font-display text-foreground">
                   {profile?.nombre_completo || "Estudiante FUNASF"}
                 </h2>
-                <Badge variant="outline" className="bg-brand-green/10 text-brand-green-deep border-brand-green/30 text-xs">
+                <Badge
+                  variant="outline"
+                  className="bg-brand-green/10 text-brand-green-deep border-brand-green/30 text-xs"
+                >
                   Activo
                 </Badge>
               </div>
               <p className="text-xs text-muted-foreground mt-0.5">
-                {profile?.documento ? `Doc: ${profile.documento}` : user?.email || "estudiante@edufunasf.org"}
+                {profile?.documento
+                  ? `Doc: ${profile.documento}`
+                  : user?.email || "estudiante@funasf.org"}
                 {profile?.usuario ? ` • Usuario: @${profile.usuario}` : ""}
                 {" • "}Código ID: {profile?.id?.slice(0, 8).toUpperCase() || "FUN-2026"}
               </p>
@@ -159,12 +163,20 @@ export function ExpedienteEstudiante({ matriculas, onRefresh }: ExpedienteEstudi
           <div className="flex flex-wrap items-center gap-2.5">
             <div className="grid grid-cols-2 gap-2.5 sm:flex sm:items-center">
               <div className="rounded-xl bg-muted/50 px-3.5 py-2 text-center border border-border/60">
-                <span className="block text-lg font-bold text-foreground tabular-nums">{cursosEnCurso}</span>
-                <span className="text-[11px] uppercase font-semibold text-muted-foreground">Cursando</span>
+                <span className="block text-lg font-bold text-foreground tabular-nums">
+                  {cursosEnCurso}
+                </span>
+                <span className="text-xs uppercase font-semibold text-muted-foreground">
+                  Cursando
+                </span>
               </div>
               <div className="rounded-xl bg-muted/50 px-3.5 py-2 text-center border border-border/60">
-                <span className="block text-lg font-bold text-foreground tabular-nums">{cursosAprobados}</span>
-                <span className="text-[11px] uppercase font-semibold text-muted-foreground">Aprobados</span>
+                <span className="block text-lg font-bold text-foreground tabular-nums">
+                  {cursosAprobados}
+                </span>
+                <span className="text-xs uppercase font-semibold text-muted-foreground">
+                  Aprobados
+                </span>
               </div>
             </div>
 
@@ -198,7 +210,7 @@ export function ExpedienteEstudiante({ matriculas, onRefresh }: ExpedienteEstudi
               className="text-xs text-foreground hover:bg-muted"
               title="Cambiar contraseña o teléfono"
             >
-              <KeyRound className="size-3.5 text-amber-600" />
+              <KeyRound className="size-3.5 text-warning-deep" />
               Mi Clave
             </Button>
 
@@ -216,11 +228,14 @@ export function ExpedienteEstudiante({ matriculas, onRefresh }: ExpedienteEstudi
       </div>
 
       {matriculas.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-border p-12 text-center">
+        <div className="rounded-xl border border-dashed border-border p-12 text-center">
           <GraduationCap className="size-12 text-muted-foreground/60 mx-auto mb-3" />
-          <h3 className="text-lg font-bold text-foreground">No tienes asignaturas registradas aún</h3>
+          <h3 className="text-lg font-bold text-foreground">
+            No tienes asignaturas registradas aún
+          </h3>
           <p className="text-xs text-muted-foreground max-w-md mx-auto mt-1">
-            Si acabas de legalizar tu matrícula, la secretaría académica estará asignando tus módulos en las próximas 24 horas.
+            Si acabas de legalizar tu matrícula, la secretaría académica estará asignando tus
+            módulos en las próximas 24 horas.
           </p>
         </div>
       ) : (
@@ -252,7 +267,7 @@ export function ExpedienteEstudiante({ matriculas, onRefresh }: ExpedienteEstudi
               {/* Columna Izquierda: Detalle del Curso y Calificaciones */}
               <div className="lg:col-span-8 space-y-6">
                 {/* Cabecera del Curso */}
-                <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-xs">
+                <div className="rounded-xl border border-border/80 bg-card p-6 ">
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                     <div>
                       <span className="text-xs font-bold uppercase tracking-wider text-brand-gold-deep">
@@ -298,8 +313,8 @@ export function ExpedienteEstudiante({ matriculas, onRefresh }: ExpedienteEstudi
                       <span
                         className={`text-2xl font-bold tabular-nums ${
                           (matriculaActiva.notaDefinitiva ?? 0) >= 3.0
-                            ? "text-emerald-600 dark:text-emerald-400"
-                            : "text-amber-600 dark:text-amber-400"
+                            ? "text-success dark:text-success"
+                            : "text-warning-deep dark:text-warning-deep"
                         }`}
                       >
                         {matriculaActiva.notaDefinitiva != null
@@ -311,15 +326,20 @@ export function ExpedienteEstudiante({ matriculas, onRefresh }: ExpedienteEstudi
                 </div>
 
                 {/* Tabla de Evaluaciones Parciales y Malla Curricular */}
-                <div className="rounded-2xl border border-border/80 bg-card overflow-hidden shadow-xs">
+                <div className="rounded-xl border border-border/80 bg-card overflow-hidden ">
                   <div className="border-b border-border/80 px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
-                      <h4 className="text-sm font-bold text-foreground">Malla Evaluativa y Calificaciones</h4>
-                      <p className="text-xs text-muted-foreground">Ponderación de notas oficiales y aportes a la definitiva</p>
+                      <h4 className="text-sm font-bold text-foreground">
+                        Malla Evaluativa y Calificaciones
+                      </h4>
+                      <p className="text-xs text-muted-foreground">
+                        Ponderación de notas oficiales y aportes a la definitiva
+                      </p>
                     </div>
                     {matriculaActiva.desglose && matriculaActiva.desglose.length > 0 && (
-                      <span className="text-xs font-mono font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200 tabular-nums">
-                        {matriculaActiva.desglose.reduce((acc, d) => acc + d.porcentaje, 0)}% Malla Configurada
+                      <span className="text-xs font-mono font-semibold text-success bg-success-soft px-2.5 py-1 rounded-md border border-success-border tabular-nums">
+                        {matriculaActiva.desglose.reduce((acc, d) => acc + d.porcentaje, 0)}% Malla
+                        Configurada
                       </span>
                     )}
                   </div>
@@ -335,7 +355,9 @@ export function ExpedienteEstudiante({ matriculas, onRefresh }: ExpedienteEstudi
                           <TableHead className="text-xs">Componente / Evaluación</TableHead>
                           <TableHead className="text-xs text-center w-24">Peso (%)</TableHead>
                           <TableHead className="text-xs text-center w-24">Calificación</TableHead>
-                          <TableHead className="text-xs text-center w-28">Aporte Definitiva</TableHead>
+                          <TableHead className="text-xs text-center w-28">
+                            Aporte Definitiva
+                          </TableHead>
                           <TableHead className="text-xs">Retroalimentación Docente</TableHead>
                         </TableRow>
                       </TableHeader>
@@ -353,14 +375,16 @@ export function ExpedienteEstudiante({ matriculas, onRefresh }: ExpedienteEstudi
                                 <span
                                   className={`inline-block rounded-md px-2 py-0.5 font-mono ${
                                     item.nota >= (matriculaActiva.curso.notaMinimaAprobacion || 3.0)
-                                      ? "bg-emerald-500/10 text-emerald-600 font-semibold"
+                                      ? "bg-success/10 text-success font-semibold"
                                       : "bg-destructive/10 text-destructive font-semibold"
                                   }`}
                                 >
                                   {item.nota.toFixed(1)}
                                 </span>
                               ) : (
-                                <span className="text-muted-foreground text-xs italic">Pendiente</span>
+                                <span className="text-muted-foreground text-xs italic">
+                                  Pendiente
+                                </span>
                               )}
                             </TableCell>
                             <TableCell className="text-xs text-center font-mono font-medium text-foreground/80">
@@ -377,7 +401,7 @@ export function ExpedienteEstudiante({ matriculas, onRefresh }: ExpedienteEstudi
                 </div>
 
                 {/* Sección de Entregas de Trabajos y Evidencias */}
-                <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-xs space-y-4">
+                <div className="rounded-xl border border-border/80 bg-card p-6 space-y-4">
                   <div className="flex items-center justify-between">
                     <div>
                       <h4 className="text-sm font-bold text-foreground flex items-center gap-2">
@@ -411,16 +435,14 @@ export function ExpedienteEstudiante({ matriculas, onRefresh }: ExpedienteEstudi
                               {entrega.titulo}
                             </span>
                             {entrega.descripcion && (
-                              <p className="text-muted-foreground text-xs">
-                                {entrega.descripcion}
-                              </p>
+                              <p className="text-muted-foreground text-xs">{entrega.descripcion}</p>
                             )}
                             {entrega.retroalimentacion && (
-                              <p className="text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 rounded px-2 py-0.5 w-fit">
+                              <p className="text-xs text-success-deep bg-success-soft border border-success-border rounded px-2 py-0.5 w-fit">
                                 Retroalimentación: {entrega.retroalimentacion}
                               </p>
                             )}
-                            <span className="text-[11px] text-muted-foreground flex items-center gap-1">
+                            <span className="text-xs text-muted-foreground flex items-center gap-1">
                               <Clock className="size-3" />
                               Entregado el: {new Date(entrega.fechaEntrega).toLocaleDateString()}
                             </span>
@@ -438,10 +460,10 @@ export function ExpedienteEstudiante({ matriculas, onRefresh }: ExpedienteEstudi
                             </Button>
                             <Badge
                               variant="outline"
-                              className={`text-[11px] uppercase font-semibold ${
+                              className={`text-xs uppercase font-semibold ${
                                 entrega.estado === "calificado"
-                                  ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/30"
-                                  : "bg-amber-500/10 text-amber-600 border-amber-500/30"
+                                  ? "bg-success/10 text-success border-success/30"
+                                  : "bg-warning/10 text-warning-deep border-warning/30"
                               }`}
                             >
                               {entrega.estado}
@@ -457,9 +479,13 @@ export function ExpedienteEstudiante({ matriculas, onRefresh }: ExpedienteEstudi
                                 variant="ghost"
                                 disabled={eliminandoEntregaId === entrega.id}
                                 onClick={() =>
-                                  handleEliminarEntrega(entrega.id, entrega.archivoUrl, entrega.titulo)
+                                  handleEliminarEntrega(
+                                    entrega.id,
+                                    entrega.archivoUrl,
+                                    entrega.titulo,
+                                  )
                                 }
-                                className="h-7 px-2 text-xs text-slate-400 hover:text-destructive hover:bg-destructive/10"
+                                className="h-7 px-2 text-xs text-muted-foreground hover:text-destructive hover:bg-destructive/10"
                                 title="Retirar entrega (disponible mientras no haya sido calificada)"
                               >
                                 {eliminandoEntregaId === entrega.id ? (
@@ -479,7 +505,7 @@ export function ExpedienteEstudiante({ matriculas, onRefresh }: ExpedienteEstudi
 
               {/* Columna Derecha: Observaciones y Asistencia */}
               <div className="lg:col-span-4 space-y-6">
-                <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-xs space-y-4">
+                <div className="rounded-xl border border-border/80 bg-card p-6 space-y-4">
                   <div className="flex items-center gap-2 text-brand-green font-semibold text-sm">
                     <MessageSquare className="size-4" />
                     <span>Observaciones y Novedades</span>
@@ -498,7 +524,7 @@ export function ExpedienteEstudiante({ matriculas, onRefresh }: ExpedienteEstudi
                         >
                           <div className="flex items-center justify-between">
                             <span className="font-semibold text-foreground">{obs.titulo}</span>
-                            <span className="text-[11px] text-muted-foreground">
+                            <span className="text-xs text-muted-foreground">
                               {new Date(obs.createdAt).toLocaleDateString()}
                             </span>
                           </div>
@@ -511,13 +537,14 @@ export function ExpedienteEstudiante({ matriculas, onRefresh }: ExpedienteEstudi
                   )}
                 </div>
 
-                <div className="rounded-2xl bg-brand-cream/50 border border-brand-gold/30 p-6 space-y-2">
+                <div className="rounded-xl bg-brand-cream/50 border border-brand-gold/30 p-6 space-y-2">
                   <div className="flex items-center gap-2 text-brand-gold-deep font-semibold text-sm">
                     <Award className="size-4" />
                     <span>Progreso del Módulo</span>
                   </div>
                   <p className="text-xs text-foreground/80 leading-relaxed">
-                    Recuerda que para aprobar debes cumplir con un mínimo del 80% de asistencia y una calificación definitiva igual o superior a 3.0.
+                    Recuerda que para aprobar debes cumplir con un mínimo del 80% de asistencia y
+                    una calificación definitiva igual o superior a 3.0.
                   </p>
                 </div>
               </div>
@@ -529,60 +556,92 @@ export function ExpedienteEstudiante({ matriculas, onRefresh }: ExpedienteEstudi
       {/* DIÁLOGO: BOLETÍN OFICIAL DE CALIFICACIONES */}
       <Dialog open={boletinModalOpen} onOpenChange={setBoletinModalOpen}>
         <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto p-0 sm:p-0">
-          <div className="p-6 sm:p-8 space-y-6 bg-white text-slate-900 print:p-0" id="boletin-oficial-print">
+          <div
+            className="p-6 sm:p-8 space-y-6 bg-white text-foreground print:p-0"
+            id="boletin-oficial-print"
+          >
             {/* Membrete Institucional Oficial FUNASF */}
-            <div className="border-b-2 border-slate-800 pb-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+            <div className="border-b-2 border-foreground pb-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
               <div>
-                <h2 className="text-base sm:text-lg font-black tracking-wider uppercase text-slate-900 font-display">
+                <h2 className="text-base sm:text-lg font-black tracking-wider uppercase text-foreground font-display">
                   Fundación Internacional Amigos Sin Fronteras — FUNASF
                 </h2>
-                <p className="text-xs font-semibold text-slate-700">
-                  NIT: 901964394-1 &bull; Personería Jurídica Vigente &bull; Institución de Educación y Desarrollo Humano
+                <p className="text-xs font-semibold text-foreground">
+                  NIT: 901964394-1 &bull; Personería Jurídica Vigente &bull; Institución de
+                  Educación y Desarrollo Humano
                 </p>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-muted-foreground">
                   Sede Principal: CR 96 45 119, Cali, Valle del Cauca &bull; Tel: +57 313 577 9384
                 </p>
               </div>
-              <div className="rounded-xl border border-slate-300 p-2 text-center bg-slate-50 shrink-0">
-                <span className="block text-[11px] uppercase font-bold text-slate-500">Documento</span>
-                <span className="block text-xs font-mono font-bold text-emerald-800">BOLETÍN OFICIAL</span>
+              <div className="rounded-xl border border-border-strong p-2 text-center bg-surface shrink-0">
+                <span className="block text-xs uppercase font-bold text-muted-foreground">
+                  Documento
+                </span>
+                <span className="block text-xs font-mono font-bold text-success-deep">
+                  BOLETÍN OFICIAL
+                </span>
               </div>
             </div>
 
             {/* Datos del Estudiante */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-surface p-4 rounded-xl border border-border text-xs">
               <div>
-                <span className="text-[11px] text-slate-500 uppercase block font-semibold">Estudiante</span>
-                <span className="font-bold text-slate-900">{profile?.nombre_completo || "Estudiante FUNASF"}</span>
+                <span className="text-xs text-muted-foreground uppercase block font-semibold">
+                  Estudiante
+                </span>
+                <span className="font-bold text-foreground">
+                  {profile?.nombre_completo || "Estudiante FUNASF"}
+                </span>
               </div>
               <div>
-                <span className="text-[11px] text-slate-500 uppercase block font-semibold">Documento / ID</span>
-                <span className="font-mono font-bold text-slate-900">{profile?.documento || profile?.id?.slice(0, 8).toUpperCase() || "N/A"}</span>
+                <span className="text-xs text-muted-foreground uppercase block font-semibold">
+                  Documento / ID
+                </span>
+                <span className="font-mono font-bold text-foreground">
+                  {profile?.documento || profile?.id?.slice(0, 8).toUpperCase() || "N/A"}
+                </span>
               </div>
               <div>
-                <span className="text-[11px] text-slate-500 uppercase block font-semibold">Fecha de Emisión</span>
-                <span className="font-semibold text-slate-900">{new Date().toLocaleDateString("es-CO")}</span>
+                <span className="text-xs text-muted-foreground uppercase block font-semibold">
+                  Fecha de Emisión
+                </span>
+                <span className="font-semibold text-foreground">
+                  {new Date().toLocaleDateString("es-CO")}
+                </span>
               </div>
               <div>
-                <span className="text-[11px] text-slate-500 uppercase block font-semibold">Sede y Registro</span>
-                <span className="font-semibold text-slate-900">Valle del Cauca / Atlántico</span>
+                <span className="text-xs text-muted-foreground uppercase block font-semibold">
+                  Sede y Registro
+                </span>
+                <span className="font-semibold text-foreground">Valle del Cauca / Atlántico</span>
               </div>
             </div>
 
             {/* Planilla de Asignaturas y Calificaciones */}
             <div className="space-y-2">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-foreground">
                 Registro de Módulos Académicos Cursados
               </h3>
-              <div className="rounded-xl border border-slate-200 overflow-hidden">
+              <div className="rounded-xl border border-border overflow-hidden">
                 <Table>
                   <TableHeader>
-                    <TableRow className="bg-slate-100 text-slate-800">
-                      <TableHead className="text-xs font-bold text-slate-900">Código & Módulo</TableHead>
-                      <TableHead className="text-xs font-bold text-slate-900 text-center">Periodo</TableHead>
-                      <TableHead className="text-xs font-bold text-slate-900 text-center">Definitiva (0.0 - 5.0)</TableHead>
-                      <TableHead className="text-xs font-bold text-slate-900 text-center">Nivel de Desempeño</TableHead>
-                      <TableHead className="text-xs font-bold text-slate-900 text-center">Estado</TableHead>
+                    <TableRow className="bg-surface-strong text-foreground">
+                      <TableHead className="text-xs font-bold text-foreground">
+                        Código & Módulo
+                      </TableHead>
+                      <TableHead className="text-xs font-bold text-foreground text-center">
+                        Periodo
+                      </TableHead>
+                      <TableHead className="text-xs font-bold text-foreground text-center">
+                        Definitiva (0.0 - 5.0)
+                      </TableHead>
+                      <TableHead className="text-xs font-bold text-foreground text-center">
+                        Nivel de Desempeño
+                      </TableHead>
+                      <TableHead className="text-xs font-bold text-foreground text-center">
+                        Estado
+                      </TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -602,23 +661,29 @@ export function ExpedienteEstudiante({ matriculas, onRefresh }: ExpedienteEstudi
                       return (
                         <TableRow key={mat.id} className="text-xs">
                           <TableCell>
-                            <div className="font-bold text-slate-900">{mat.curso.nombre}</div>
-                            <div className="text-xs text-slate-500 font-mono">{mat.curso.codigo} &bull; {mat.curso.programaNombre}</div>
+                            <div className="font-bold text-foreground">{mat.curso.nombre}</div>
+                            <div className="text-xs text-muted-foreground font-mono">
+                              {mat.curso.codigo} &bull; {mat.curso.programaNombre}
+                            </div>
                           </TableCell>
-                          <TableCell className="text-center font-mono text-slate-700">{mat.curso.periodo}</TableCell>
-                          <TableCell className="text-center font-mono font-bold text-base text-slate-900">
+                          <TableCell className="text-center font-mono text-foreground">
+                            {mat.curso.periodo}
+                          </TableCell>
+                          <TableCell className="text-center font-mono font-bold text-base text-foreground">
                             {def !== null && def !== undefined ? def.toFixed(1) : "—"}
                           </TableCell>
-                          <TableCell className="text-center font-semibold text-slate-700">{desempeno}</TableCell>
+                          <TableCell className="text-center font-semibold text-foreground">
+                            {desempeno}
+                          </TableCell>
                           <TableCell className="text-center">
                             <Badge
                               variant="outline"
-                              className={`text-[11px] uppercase font-bold ${
+                              className={`text-xs uppercase font-bold ${
                                 mat.estado === "aprobado"
-                                  ? "bg-emerald-50 text-emerald-800 border-emerald-300"
+                                  ? tonoEstado.success
                                   : mat.estado === "reprobado"
-                                    ? "bg-rose-50 text-rose-800 border-rose-300"
-                                    : "bg-amber-50 text-amber-800 border-amber-300"
+                                    ? tonoEstado.danger
+                                    : tonoEstado.warning
                               }`}
                             >
                               {mat.estado}
@@ -634,18 +699,20 @@ export function ExpedienteEstudiante({ matriculas, onRefresh }: ExpedienteEstudi
 
             {/* Firmas de Autoridad Académica */}
             <div className="pt-10 grid grid-cols-2 gap-8 text-center text-xs">
-              <div className="border-t border-slate-400 pt-2">
-                <span className="block font-bold text-slate-800">Coordinación Académica</span>
-                <span className="text-xs text-slate-500">FUNASF Colombia</span>
+              <div className="border-t border-muted-foreground pt-2">
+                <span className="block font-bold text-foreground">Coordinación Académica</span>
+                <span className="text-xs text-muted-foreground">FUNASF Colombia</span>
               </div>
-              <div className="border-t border-slate-400 pt-2">
-                <span className="block font-bold text-slate-800">Secretaría General y Registro</span>
-                <span className="text-xs text-slate-500">NIT 901964394-1</span>
+              <div className="border-t border-muted-foreground pt-2">
+                <span className="block font-bold text-foreground">
+                  Secretaría General y Registro
+                </span>
+                <span className="text-xs text-muted-foreground">NIT 901964394-1</span>
               </div>
             </div>
 
             {/* Botones de Acción (no imprimibles) */}
-            <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200 print:hidden">
+            <div className="flex items-center justify-end gap-3 pt-4 border-t border-border print:hidden">
               <Button
                 variant="outline"
                 size="sm"
@@ -670,39 +737,44 @@ export function ExpedienteEstudiante({ matriculas, onRefresh }: ExpedienteEstudi
       {/* DIÁLOGO: CONSTANCIA OFICIAL DE ESTUDIO */}
       <Dialog open={constanciaModalOpen} onOpenChange={setConstanciaModalOpen}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto p-0 sm:p-0">
-          <div className="p-6 sm:p-10 space-y-6 bg-white text-slate-900 print:p-0">
-            <div className="border-b-2 border-slate-800 pb-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+          <div className="p-6 sm:p-10 space-y-6 bg-white text-foreground print:p-0">
+            <div className="border-b-2 border-foreground pb-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
               <div>
-                <h2 className="text-base sm:text-lg font-black tracking-wider uppercase text-slate-900 font-display">
+                <h2 className="text-base sm:text-lg font-black tracking-wider uppercase text-foreground font-display">
                   Fundación Internacional Amigos Sin Fronteras — FUNASF
                 </h2>
-                <p className="text-xs font-semibold text-slate-700">
+                <p className="text-xs font-semibold text-foreground">
                   NIT: 901964394-1 &bull; Institución de Educación y Desarrollo Humano
                 </p>
               </div>
-              <div className="rounded-xl border border-slate-300 p-2 text-center bg-slate-50 shrink-0">
-                <span className="block text-[11px] uppercase font-bold text-slate-500">Certificación</span>
-                <span className="block text-xs font-mono font-bold text-emerald-800">CONSTANCIA DE ESTUDIO</span>
+              <div className="rounded-xl border border-border-strong p-2 text-center bg-surface shrink-0">
+                <span className="block text-xs uppercase font-bold text-muted-foreground">
+                  Certificación
+                </span>
+                <span className="block text-xs font-mono font-bold text-success-deep">
+                  CONSTANCIA DE ESTUDIO
+                </span>
               </div>
             </div>
 
-            <div className="py-4 space-y-4 text-xs sm:text-sm text-slate-800 leading-relaxed text-justify">
-              <p className="font-bold text-center uppercase tracking-wide text-slate-900">
+            <div className="py-4 space-y-4 text-xs sm:text-sm text-foreground leading-relaxed text-justify">
+              <p className="font-bold text-center uppercase tracking-wide text-foreground">
                 LA SECRETARÍA ACADÉMICA DE LA FUNDACIÓN INTERNACIONAL AMIGOS SIN FRONTERAS (FUNASF)
               </p>
-              <p className="font-bold text-center uppercase tracking-widest text-slate-900 py-1">
+              <p className="font-bold text-center uppercase tracking-widest text-foreground py-1">
                 HACE CONSTAR QUE:
               </p>
               <p>
-                El(la) estudiante <strong>{profile?.nombre_completo || "Estudiante FUNASF"}</strong>,
-                identificado(a) con documento y/o registro estudiantil No.{" "}
+                El(la) estudiante <strong>{profile?.nombre_completo || "Estudiante FUNASF"}</strong>
+                , identificado(a) con documento y/o registro estudiantil No.{" "}
                 <strong className="font-mono">
                   {profile?.documento || profile?.id?.slice(0, 8).toUpperCase() || "FUN-2026"}
                 </strong>
-                , se encuentra formalmente registrado(a) en nuestra plataforma académica institucional y cursa / ha cursado los siguientes módulos formativos:
+                , se encuentra formalmente registrado(a) en nuestra plataforma académica
+                institucional y cursa / ha cursado los siguientes módulos formativos:
               </p>
 
-              <ul className="list-disc pl-6 space-y-1.5 font-medium text-slate-900">
+              <ul className="list-disc pl-6 space-y-1.5 font-medium text-foreground">
                 {matriculas.map((mat) => (
                   <li key={mat.id}>
                     <strong>{mat.curso.nombre}</strong> ({mat.curso.programaNombre}) — Código:{" "}
@@ -716,27 +788,25 @@ export function ExpedienteEstudiante({ matriculas, onRefresh }: ExpedienteEstudi
               <p>
                 La presente constancia se expide por solicitud del interesado(a) a los{" "}
                 <strong>{new Date().getDate()}</strong> días del mes de{" "}
-                <strong>
-                  {new Date().toLocaleDateString("es-CO", { month: "long" })}
-                </strong>{" "}
-                de <strong>{new Date().getFullYear()}</strong>.
+                <strong>{new Date().toLocaleDateString("es-CO", { month: "long" })}</strong> de{" "}
+                <strong>{new Date().getFullYear()}</strong>.
               </p>
             </div>
 
             <div className="pt-8 grid grid-cols-2 gap-8 text-center text-xs">
-              <div className="border-t border-slate-400 pt-2">
-                <span className="block font-bold text-slate-800">Secretaría Académica</span>
-                <span className="text-xs text-slate-500">FUNASF — NIT 901964394-1</span>
+              <div className="border-t border-muted-foreground pt-2">
+                <span className="block font-bold text-foreground">Secretaría Académica</span>
+                <span className="text-xs text-muted-foreground">FUNASF — NIT 901964394-1</span>
               </div>
-              <div className="border-t border-slate-400 pt-2">
-                <span className="block font-bold text-slate-800">Código de Verificación</span>
-                <span className="text-xs font-mono text-slate-600">
+              <div className="border-t border-muted-foreground pt-2">
+                <span className="block font-bold text-foreground">Código de Verificación</span>
+                <span className="text-xs font-mono text-muted-foreground">
                   FUNASF-{profile?.id?.slice(0, 8).toUpperCase() || "2026"}
                 </span>
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200 print:hidden">
+            <div className="flex items-center justify-end gap-3 pt-4 border-t border-border print:hidden">
               <Button
                 variant="outline"
                 size="sm"
@@ -768,7 +838,8 @@ export function ExpedienteEstudiante({ matriculas, onRefresh }: ExpedienteEstudi
                 Mi Perfil y Contraseña
               </DialogTitle>
               <DialogDescription className="text-xs text-muted-foreground">
-                Actualiza tu número de contacto o personaliza tu contraseña de acceso al Portal Estudiantil.
+                Actualiza tu número de contacto o personaliza tu contraseña de acceso al Portal
+                Estudiantil.
               </DialogDescription>
             </DialogHeader>
 
@@ -911,7 +982,7 @@ function SubirEvidenciaDialog({
 
         <form onSubmit={handleSubmit} className="space-y-4 mt-2">
           {errorMsg && (
-            <div className="rounded-lg bg-destructive/10 border border-destructive/20 p-2.5 text-xs text-destructive">
+            <div className="rounded-md bg-destructive/10 border border-destructive/20 p-2.5 text-xs text-destructive">
               {errorMsg}
             </div>
           )}
@@ -960,7 +1031,7 @@ function SubirEvidenciaDialog({
           <Button
             type="submit"
             disabled={subiendo}
-            className="w-full bg-brand-green hover:bg-brand-green-deep text-white font-semibold h-10 text-xs shadow-xs"
+            className="w-full bg-brand-green hover:bg-brand-green-deep text-white font-semibold h-10 text-xs "
           >
             {subiendo ? (
               <>

@@ -75,7 +75,7 @@ export function ProgramCatalog({
   return (
     <div className="space-y-6">
       {/* Contenedor de búsqueda y filtros organizados */}
-      <div className="border-border bg-card rounded-xl border p-4 sm:p-5 shadow-xs space-y-4">
+      <div className="border-border bg-card rounded-xl border p-4 sm:p-5 space-y-4">
         {/* Barra de búsqueda accesible */}
         <div className="relative">
           <label htmlFor="buscador-programas" className="sr-only">
@@ -136,7 +136,7 @@ export function ProgramCatalog({
               variant={categoria === "todas" ? "default" : "outline"}
               aria-pressed={categoria === "todas"}
               onClick={() => setCategoria("todas")}
-              className="h-8 px-3 text-xs font-medium rounded-lg transition-colors tabular-nums"
+              className="h-8 px-3 text-xs font-medium rounded-md transition-colors tabular-nums"
             >
               Todas las áreas ({programas.length})
             </Button>
@@ -152,12 +152,12 @@ export function ProgramCatalog({
                   variant={isActive ? "default" : "outline"}
                   aria-pressed={isActive}
                   onClick={() => setCategoria(item.id)}
-                  className="h-8 px-3 text-xs font-medium rounded-lg transition-colors inline-flex items-center gap-1.5"
+                  className="h-8 px-3 text-xs font-medium rounded-md transition-colors inline-flex items-center gap-1.5"
                 >
                   <span>{label}</span>
                   <span
                     className={cn(
-                      "text-[11px] font-semibold px-1.5 py-0.5 rounded-full leading-none tabular-nums",
+                      "text-xs font-semibold px-1.5 py-0.5 rounded-full leading-none tabular-nums",
                       isActive
                         ? "bg-primary-foreground/20 text-primary-foreground"
                         : "bg-muted text-muted-foreground",
@@ -201,14 +201,14 @@ export function ProgramCatalog({
           {resultados.map((programa) => (
             <article
               key={programa.slug}
-              className="border-border bg-card group flex flex-col overflow-hidden rounded-xl border shadow-xs transition-colors hover:border-brand-green/45"
+              className="border-border bg-card group flex flex-col overflow-hidden rounded-xl border transition-colors hover:border-brand-green/45"
             >
               {/* Espacio para imagen del programa (como en la maqueta de referencia) */}
               <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-border bg-brand-sand/40">
                 <img
                   src={resolveProgramImageUrl(programa)}
                   alt={`Formación técnica: ${programa.nombre}`}
-                  className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  className="size-full object-cover transition-transform duration-300 "
                   loading="lazy"
                   decoding="async"
                   width={640}

@@ -215,7 +215,7 @@ export function Header() {
     <header
       className={cn(
         "sticky top-0 z-50 w-full border-b bg-background transition-shadow duration-200",
-        scrolled ? "border-border shadow-xs" : "border-border/60",
+        scrolled ? "border-border " : "border-border/60",
       )}
     >
       {/* 1. Barra superior institucional limpia (contacto + acceso estudiantes) */}
@@ -311,7 +311,7 @@ export function Header() {
                   aria-expanded={isOpen}
                   aria-haspopup="true"
                   className={cn(
-                    "inline-flex h-9 items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-[color,background-color] duration-200 outline-none focus-visible:ring-2 focus-visible:ring-ring/50 cursor-pointer",
+                    "inline-flex h-9 items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-[color,background-color] duration-200 outline-none focus-visible:ring-2 focus-visible:ring-ring/50 cursor-pointer",
                     active || isOpen
                       ? "bg-brand-green/12 text-brand-green-deep"
                       : "text-foreground/80 hover:bg-brand-green-soft/60 hover:text-foreground",
@@ -404,7 +404,7 @@ export function Header() {
                 to={item.to}
                 onClick={closeDropdown}
                 className={cn(
-                  "inline-flex h-9 items-center rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-[color,background-color] duration-200 outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
+                  "inline-flex h-9 items-center rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-[color,background-color] duration-200 outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
                   active
                     ? "bg-brand-green/12 text-brand-green-deep"
                     : "text-foreground/80 hover:bg-brand-green-soft/60 hover:text-foreground",
@@ -421,7 +421,7 @@ export function Header() {
           <Button
             asChild
             size="sm"
-            className="bg-brand-green hover:bg-brand-green-deep text-white hidden sm:inline-flex h-10 rounded-xl px-5 text-xs font-semibold shadow-sm transition-[background-color,box-shadow,transform] hover:shadow-md"
+            className="bg-brand-green hover:bg-brand-green-deep text-white hidden sm:inline-flex h-10 rounded-xl px-5 text-xs font-semibold transition-[background-color,box-shadow,transform] "
           >
             <Link to="/inscripcion" onClick={closeDropdown}>
               Postularme a Beca
@@ -434,7 +434,7 @@ export function Header() {
               <Button
                 variant="ghost"
                 size="icon"
-                className="text-foreground hover:bg-secondary size-11 rounded-lg lg:hidden"
+                className="text-foreground hover:bg-secondary size-11 rounded-md lg:hidden"
                 aria-label="Abrir menú"
               >
                 <Menu className="size-5" aria-hidden="true" />
@@ -451,11 +451,11 @@ export function Header() {
                 </div>
 
                 {/* Llamado a la acción destacado para aspirantes en móvil */}
-                <div className="p-4 border-b border-border/70 bg-emerald-50/60">
+                <div className="p-4 border-b border-border/70 bg-success-soft/60">
                   <Link
                     to="/inscripcion"
                     onClick={() => setAbierto(false)}
-                    className="flex items-center justify-between rounded-xl bg-brand-green p-3 text-white shadow-xs hover:bg-brand-green-deep transition-[background-color,transform] duration-150"
+                    className="flex items-center justify-between rounded-xl bg-brand-green p-3 text-white hover:bg-brand-green-deep transition-[background-color,transform] duration-150"
                   >
                     <div className="flex items-center gap-2.5">
                       <GraduationCap className="size-4 text-brand-gold-on-dark shrink-0" />
@@ -485,7 +485,7 @@ export function Header() {
                         >
                           <AccordionTrigger
                             className={cn(
-                              "px-2 py-3.5 text-sm font-semibold hover:no-underline rounded-lg",
+                              "px-2 py-3.5 text-sm font-semibold hover:no-underline rounded-md",
                               active ? "text-brand-green-deep" : "text-foreground",
                             )}
                           >
@@ -495,7 +495,7 @@ export function Header() {
                             <Link
                               to={item.to}
                               onClick={() => setAbierto(false)}
-                              className="text-primary bg-primary/5 hover:bg-primary/10 block rounded-lg px-3 py-2 text-xs font-semibold transition-colors"
+                              className="text-primary bg-primary/5 hover:bg-primary/10 block rounded-md px-3 py-2 text-xs font-semibold transition-colors"
                             >
                               Ver todo en {item.label}
                             </Link>
@@ -511,7 +511,7 @@ export function Header() {
                                   {...(child.hash ? { hash: child.hash } : {})}
                                   onClick={() => setAbierto(false)}
                                   className={cn(
-                                    "block rounded-lg px-3 py-2 text-xs font-medium transition-colors",
+                                    "block rounded-md px-3 py-2 text-xs font-medium transition-colors",
                                     isChildActive
                                       ? "bg-brand-green/12 text-brand-green-deep"
                                       : "text-foreground/80 hover:bg-brand-green-soft/40 hover:text-foreground",
@@ -529,7 +529,7 @@ export function Header() {
                             to={item.to}
                             onClick={() => setAbierto(false)}
                             className={cn(
-                              "block rounded-lg px-2 py-3.5 text-sm font-semibold transition-colors",
+                              "block rounded-md px-2 py-3.5 text-sm font-semibold transition-colors",
                               active
                                 ? "bg-brand-green/10 text-brand-green-deep"
                                 : "text-foreground hover:text-brand-green",
@@ -550,7 +550,7 @@ export function Header() {
                   <Link
                     to="/portal-estudiantil"
                     onClick={() => setAbierto(false)}
-                    className="flex items-center justify-between rounded-lg border border-border/80 bg-card px-3 py-2.5 text-xs font-medium text-foreground hover:bg-muted transition-colors"
+                    className="flex items-center justify-between rounded-md border border-border/80 bg-card px-3 py-2.5 text-xs font-medium text-foreground hover:bg-muted transition-colors"
                   >
                     <div className="flex items-center gap-1.5 truncate">
                       <GraduationCap className="size-3.5 text-brand-green shrink-0" />
@@ -561,7 +561,7 @@ export function Header() {
                   <Link
                     to="/docente"
                     onClick={() => setAbierto(false)}
-                    className="flex items-center justify-between rounded-lg border border-border/80 bg-card px-3 py-2.5 text-xs font-medium text-foreground hover:bg-muted transition-colors"
+                    className="flex items-center justify-between rounded-md border border-border/80 bg-card px-3 py-2.5 text-xs font-medium text-foreground hover:bg-muted transition-colors"
                   >
                     <div className="flex items-center gap-1.5 truncate">
                       <GraduationCap className="size-3.5 text-brand-gold-deep shrink-0" />

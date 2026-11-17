@@ -56,6 +56,30 @@
   --color-brand-gold-on-dark: var(--brand-gold-on-dark);
   --color-surface: var(--surface);
   --color-surface-strong: var(--surface-strong);
+  --color-border-strong: var(--border-strong);
+  --color-foliage-mist: var(--foliage-mist);
+
+  /* Estados: cada tono tiene fondo suave, borde, color base y tinta profunda */
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-success-border: var(--success-border);
+  --color-success-deep: var(--success-deep);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-border: var(--warning-border);
+  --color-warning-deep: var(--warning-deep);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-border: var(--danger-border);
+  --color-danger-deep: var(--danger-deep);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-info-border: var(--info-border);
+  --color-info-deep: var(--info-deep);
+
+  /* Marca de WhatsApp: solo para su acción */
+  --color-whatsapp: var(--whatsapp);
+  --color-whatsapp-deep: var(--whatsapp-deep);
 
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
@@ -115,6 +139,30 @@
   --brand-gold-on-dark: #fad074;
   --surface: oklch(0.976 0.011 92);
   --surface-strong: oklch(0.95 0.021 88);
+  --border-strong: oklch(0.8 0.025 90);
+  /* Texto secundario sobre verde profundo */
+  --foliage-mist: #d3e0d6;
+
+  /* Estados: derivados de la paleta de marca, sin los verdes ni azules por defecto */
+  --success: oklch(0.45 0.09 155);
+  --success-soft: #eaf2ec;
+  --success-border: oklch(0.82 0.05 155);
+  --success-deep: #193f28;
+  --warning: oklch(0.62 0.13 75);
+  --warning-soft: oklch(0.965 0.04 85);
+  --warning-border: oklch(0.85 0.09 85);
+  --warning-deep: #854d0e;
+  --danger: oklch(0.55 0.2 27);
+  --danger-soft: oklch(0.965 0.025 25);
+  --danger-border: oklch(0.85 0.07 25);
+  --danger-deep: oklch(0.4 0.14 27);
+  --info: oklch(0.5 0.1 245);
+  --info-soft: oklch(0.965 0.02 240);
+  --info-border: oklch(0.85 0.05 240);
+  --info-deep: oklch(0.38 0.09 245);
+
+  --whatsapp: #25d366;
+  --whatsapp-deep: #128c7e;
 
   --gradient-hero: linear-gradient(135deg, #173b24 0%, #285d3d 62%, #3f4b1e 100%);
   --gradient-soft: linear-gradient(160deg, oklch(0.982 0.012 95) 0%, #eaf2ec 100%);
@@ -231,16 +279,11 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
   padding: 1.5rem;
-  box-shadow: var(--shadow-soft);
-  transition:
-    border-color 0.25s ease-out,
-    box-shadow 0.25s ease-out,
-    transform 0.25s ease-out;
+  transition: border-color 0.15s ease-out;
 
-  &:hover {
-    border-color: color-mix(in oklab, var(--color-brand-green) 45%, var(--color-border));
-    box-shadow: var(--shadow-lift);
-    transform: translateY(-2px);
+  /* Plano en reposo; solo reacciona cuando es un enlace */
+  &:is(a):hover {
+    border-color: color-mix(in oklab, var(--color-brand-green) 55%, var(--color-border));
   }
 }
 
@@ -269,6 +312,33 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+/* Ruta de la portada: se traza una sola vez al cargar */
+@keyframes ruta-trazo-v {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes ruta-trazo-h {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ruta-tramo {
+    transform-origin: top;
+    animation: ruta-trazo-v 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  @media (min-width: 1024px) {
+    .ruta-tramo {
+      transform-origin: left;
+      animation-name: ruta-trazo-h;
+    }
   }
 }
 

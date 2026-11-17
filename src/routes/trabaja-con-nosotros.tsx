@@ -85,10 +85,10 @@ function TrabajaConNosotrosPage() {
                 const Icon = perfil.icono;
                 return (
                   <article key={perfil.titulo} className="card-institucional">
-                    <span className="flex size-11 items-center justify-center rounded-lg bg-brand-green-soft text-brand-green-deep">
+                    <span className="flex size-11 items-center justify-center rounded-md bg-brand-green-soft text-brand-green-deep">
                       <Icon className="size-5" />
                     </span>
-                    <span className="mt-4 inline-block text-[11px] font-bold uppercase tracking-wider text-brand-brown">
+                    <span className="mt-4 inline-block text-xs font-bold uppercase tracking-wider text-brand-brown">
                       {perfil.area}
                     </span>
                     <h3 className="text-foreground mt-1 text-lg font-bold">{perfil.titulo}</h3>
@@ -135,7 +135,7 @@ function TrabajaConNosotrosPage() {
           </div>
 
           <aside>
-            <div className="sticky top-28 rounded-xl border border-border bg-card p-6 shadow-xs space-y-5">
+            <div className="sticky top-28 rounded-xl border border-border bg-card p-6 space-y-5">
               <div className="flex items-center gap-3 text-brand-green font-bold text-sm uppercase tracking-wider">
                 <Briefcase className="size-5" />
                 <span>Envía tu Hoja de Vida</span>

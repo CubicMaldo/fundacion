@@ -78,7 +78,10 @@ function BlogPage() {
             <label htmlFor="blog-search" className="sr-only">
               Buscar artículos en el blog
             </label>
-            <Search aria-hidden="true" className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Search
+              aria-hidden="true"
+              className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+            />
             <Input
               id="blog-search"
               type="search"
@@ -89,7 +92,11 @@ function BlogPage() {
             />
           </div>
 
-          <div role="group" className="flex flex-wrap items-center gap-2" aria-label="Filtrar por categoría">
+          <div
+            role="group"
+            className="flex flex-wrap items-center gap-2"
+            aria-label="Filtrar por categoría"
+          >
             <Button
               type="button"
               size="sm"
@@ -130,7 +137,7 @@ function BlogPage() {
             {filtrados.map((articulo) => (
               <article
                 key={articulo.id}
-                className="group flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-xs transition-colors hover:border-brand-green/45"
+                className="group flex flex-col overflow-hidden rounded-xl border border-border bg-card transition-colors hover:border-brand-green/45"
               >
                 {/* Imagen de Portada */}
                 <div className="relative aspect-[16/10] overflow-hidden bg-muted">
@@ -143,7 +150,7 @@ function BlogPage() {
                       <img
                         src={articulo.imagenPortada}
                         alt={articulo.titulo}
-                        className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        className="size-full object-cover transition-transform duration-500 "
                         loading="lazy"
                         decoding="async"
                         width={600}
@@ -163,7 +170,7 @@ function BlogPage() {
                     <div className="flex items-center gap-2 text-xs text-muted-foreground mb-2.5">
                       {articulo.categoria && (
                         <>
-                          <span className="font-semibold text-brand-brown text-[11px] uppercase tracking-wider">
+                          <span className="font-semibold text-brand-brown text-xs uppercase tracking-wider">
                             {articulo.categoria}
                           </span>
                           <span aria-hidden="true">·</span>

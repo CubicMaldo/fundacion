@@ -5,7 +5,7 @@
 //
 // Secrets requeridos (supabase secrets set ...):
 //   RESEND_API_KEY   API key de https://resend.com
-//   NOTIFY_FROM      Remitente verificado, ej: "FUNASF <notificaciones@edufunasf.org>"
+//   NOTIFY_FROM      Remitente verificado, ej: "FUNASF <notificaciones@funasf.org>"
 // Opcional:
 //   NOTIFY_TO        Destinatario interno. Si falta, usa configuracion.contacto.correo
 import { createClient } from "npm:@supabase/supabase-js@2";

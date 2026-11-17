@@ -54,15 +54,15 @@ const indexHtmlContent = `<!doctype html>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>FUNASF Colombia | Fundación Internacional Amigos Sin Fronteras — EduFUNASF</title>
-  <meta name="description" content="Fundación Internacional Amigos Sin Fronteras – FUNASF Colombia (EduFUNASF): educación, formación técnica laboral, becas de hasta el 90 %, emprendimiento y acción comunitaria." />
-  <meta name="author" content="FUNASF Colombia — EduFUNASF" />
-  <meta property="og:site_name" content="EduFUNASF | FUNASF Colombia" />
-  <meta property="og:title" content="FUNASF Colombia | Fundación Internacional Amigos Sin Fronteras — EduFUNASF" />
+  <title>FUNASF Colombia | Fundación Internacional Amigos Sin Fronteras</title>
+  <meta name="description" content="Fundación Internacional Amigos Sin Fronteras – FUNASF Colombia: educación, formación técnica laboral, becas de hasta el 90 %, emprendimiento y acción comunitaria." />
+  <meta name="author" content="FUNASF Colombia" />
+  <meta property="og:site_name" content="FUNASF Colombia" />
+  <meta property="og:title" content="FUNASF Colombia | Fundación Internacional Amigos Sin Fronteras" />
   <meta property="og:description" content="Portal oficial de FUNASF en Colombia. Programas de formación técnica y becas de hasta el 90 % en alianza con instituciones educativas." />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="es_CO" />
-  <meta property="og:url" content="https://edufunasf.org" />
+  <meta property="og:url" content="https://funasf.org" />
   <meta property="og:image" content="/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -116,39 +116,39 @@ if (fs.existsSync(apiSrcDir)) {
 // 6. Generate metadata-catalog.json for dynamic OpenGraph crawler bridge (og.php)
 const metadataCatalog = {
   "/": {
-    title: "FUNASF Colombia | Fundación Internacional Amigos Sin Fronteras — EduFUNASF",
+    title: "FUNASF Colombia | Fundación Internacional Amigos Sin Fronteras",
     description: "Portal oficial de FUNASF en Colombia. Programas de formación técnica y becas de hasta el 90 % en alianza con instituciones educativas.",
-    image: "https://edufunasf.org/og-image.png",
+    image: "https://funasf.org/og-image.png",
     type: "website",
   },
   "/estudia": {
     title: "Convocatoria de Becas del 90% y Programas Técnicos | FUNASF Colombia",
     description: "Accede a formación técnica laboral de alta demanda con becas de hasta el 90%. Sedes en Cali y Atlántico con modalidad virtual y presencial.",
-    image: "https://edufunasf.org/og-image.png",
+    image: "https://funasf.org/og-image.png",
     type: "website",
   },
   "/inscripcion": {
     title: "Postulación a Becas de hasta el 90% | FUNASF Colombia",
     description: "Diligencia tu solicitud en línea para asegurar tu cupo becado en programas de salud, administración, SST y educación.",
-    image: "https://edufunasf.org/og-image.png",
+    image: "https://funasf.org/og-image.png",
     type: "website",
   },
   "/quienes-somos": {
     title: "Quiénes Somos — Nuestra Historia, Misión y Visión | FUNASF Colombia",
     description: "Conoce el propósito social y la trayectoria de la Fundación Internacional Amigos Sin Fronteras transformando vidas a través de la educación.",
-    image: "https://edufunasf.org/og-image.png",
+    image: "https://funasf.org/og-image.png",
     type: "website",
   },
   "/contacto": {
     title: "Contacto Oficial y Sede Cali | FUNASF Colombia",
-    description: "Líneas de atención WhatsApp (+57 313 577 9384), correo info@edufunasf.org y ubicación física de nuestra sede principal en Cali.",
-    image: "https://edufunasf.org/og-image.png",
+    description: "Líneas de atención WhatsApp (+57 313 577 9384), correo info@funasf.org y ubicación física de nuestra sede principal en Cali.",
+    image: "https://funasf.org/og-image.png",
     type: "website",
   },
   "/portal-estudiantil": {
     title: "Portal Estudiantil | FUNASF Colombia — Calificaciones y Aula",
     description: "Acceso exclusivo para estudiantes activos de FUNASF: consulta de notas, cronogramas académicos y aulas virtuales.",
-    image: "https://edufunasf.org/og-image.png",
+    image: "https://funasf.org/og-image.png",
     type: "website",
   },
 };
@@ -167,12 +167,12 @@ try {
       const slug = slugMatch[1];
       const nombre = nombreMatch[1];
       const desc = descMatch ? descMatch[1] : `Programa de formación laboral en ${nombre} con becas institucionales de hasta 90%.`;
-      const img = imgMatch ? imgMatch[1] : "https://edufunasf.org/og-image.png";
+      const img = imgMatch ? imgMatch[1] : "https://funasf.org/og-image.png";
 
       metadataCatalog[`/programas/${slug}`] = {
-        title: `${nombre} | Programa Académico FUNASF — EduFUNASF`,
+        title: `${nombre} | Programa Académico FUNASF`,
         description: desc.slice(0, 190) + "...",
-        image: img.startsWith("http") ? img : `https://edufunasf.org${img}`,
+        image: img.startsWith("http") ? img : `https://funasf.org${img}`,
         type: "article",
       };
     }
@@ -200,7 +200,7 @@ try {
       metadataCatalog[`/blog/${slug}`] = {
         title: `${titulo} | Blog FUNASF`,
         description: desc.slice(0, 190),
-        image: img.startsWith("http") ? img : `https://edufunasf.org${img}`,
+        image: img.startsWith("http") ? img : `https://funasf.org${img}`,
         type: "article",
       };
     }
@@ -216,7 +216,7 @@ fs.writeFileSync(
 );
 console.log(`[postbuild] metadata-catalog.json generado con ${Object.keys(metadataCatalog).length} rutas.`);
 
-// 7. Generate Subdomain directory for Hostinger subcarpeta estudiantes.edufunasf.org
+// 7. Generate Subdomain directory for Hostinger subcarpeta estudiantes.funasf.org
 const estudiantesDir = path.join(distDir, "estudiantes");
 if (!fs.existsSync(estudiantesDir)) {
   fs.mkdirSync(estudiantesDir, { recursive: true });
@@ -227,7 +227,7 @@ fs.writeFileSync(
   `<IfModule mod_rewrite.c>\n  RewriteEngine On\n  RewriteBase /\n  RewriteCond %{REQUEST_FILENAME} -f [OR]\n  RewriteCond %{REQUEST_FILENAME} -d\n  RewriteRule ^ - [L]\n  RewriteRule ^ index.html [L]\n</IfModule>\n`,
   "utf8"
 );
-console.log("[postbuild] Soporte para subdominio estudiantes.edufunasf.org configurado en dist/estudiantes/.");
+console.log("[postbuild] Soporte para subdominio estudiantes.funasf.org configurado en dist/estudiantes/.");
 
 // 8. Cleanup Cloudflare Nitro Server artifacts to save Hostinger inodes & storage
 const serverDir = path.join(distDir, "server");

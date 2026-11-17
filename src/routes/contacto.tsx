@@ -26,10 +26,10 @@ export const Route = createFileRoute("/contacto")({
     createSeoMeta({
       title: "Contacto | FUNASF Colombia — Líneas de Orientación y Sede Cali",
       description:
-        "Canales oficiales de FUNASF Colombia (EduFUNASF). Comunícate por WhatsApp (+57 313 577 9384), correo o en nuestra sede en Cali para orientación sobre programas técnicos, becas de hasta 90 % y alianzas.",
+        "Canales oficiales de FUNASF Colombia. Comunícate por WhatsApp (+57 313 577 9384), correo o en nuestra sede en Cali para orientación sobre programas técnicos, becas de hasta 90 % y alianzas.",
       canonicalPath: "/contacto",
       keywords:
-        "Contacto FUNASF, FUNASF Colombia, EduFUNASF, teléfono FUNASF +57 313 577 9384, sede FUNASF Cali, orientación becas FUNASF Colombia",
+        "Contacto FUNASF, FUNASF Colombia, teléfono FUNASF +57 313 577 9384, sede FUNASF Cali, orientación becas FUNASF Colombia",
       jsonLd: [
         getBreadcrumbSchema([
           { name: "Inicio", path: "/" },
@@ -70,7 +70,9 @@ function Contacto() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!aceptaHabeasData) {
-      setErrorMsg("Debes autorizar el tratamiento de datos personales conforme a la Ley 1581 de 2012 para enviar tu consulta.");
+      setErrorMsg(
+        "Debes autorizar el tratamiento de datos personales conforme a la Ley 1581 de 2012 para enviar tu consulta.",
+      );
       return;
     }
 
@@ -167,10 +169,10 @@ function Contacto() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-border bg-card p-6 md:p-8 shadow-sm">
+          <div className="rounded-xl border border-border bg-card p-6 md:p-8 ">
             {enviadoExito ? (
               <div className="py-10 text-center space-y-3">
-                <div className="flex size-14 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600 mx-auto">
+                <div className="flex size-14 items-center justify-center rounded-full bg-success/10 text-success mx-auto">
                   <CheckCircle2 className="size-8" />
                 </div>
                 <h3 className="text-xl font-bold text-foreground">¡Mensaje enviado con éxito!</h3>
@@ -199,7 +201,7 @@ function Contacto() {
                 {errorMsg && (
                   <div
                     role="alert"
-                    className="rounded-lg bg-destructive/10 border border-destructive/20 p-3 text-xs text-destructive"
+                    className="rounded-md bg-destructive/10 border border-destructive/20 p-3 text-xs text-destructive"
                   >
                     {errorMsg}
                   </div>
@@ -282,7 +284,8 @@ function Contacto() {
                     htmlFor="habeas-data-contacto"
                     className="text-xs text-muted-foreground leading-snug cursor-pointer select-none"
                   >
-                    Autorizo a FUNASF el tratamiento de mis datos personales para responder a mi consulta conforme a la{" "}
+                    Autorizo a FUNASF el tratamiento de mis datos personales para responder a mi
+                    consulta conforme a la{" "}
                     <Link
                       to="/tratamiento-datos"
                       target="_blank"
@@ -326,7 +329,11 @@ function Contacto() {
               <MapPin aria-hidden className="size-4" /> {org.direccionPrincipal}
             </p>
           </div>
-          <Button asChild size="lg" className="bg-brand-green hover:bg-brand-green-deep text-white font-semibold">
+          <Button
+            asChild
+            size="lg"
+            className="bg-brand-green hover:bg-brand-green-deep text-white font-semibold"
+          >
             <Link to="/inscripcion">Formulario de inscripción</Link>
           </Button>
         </div>

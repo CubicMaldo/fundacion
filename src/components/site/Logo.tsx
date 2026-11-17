@@ -206,15 +206,15 @@ export function Logo({
     sm: {
       emblem: "size-8 sm:size-9",
       brandText: "text-base sm:text-lg",
-      sub1: "text-[11px] tracking-[0.06em]",
-      sub2: "text-[11px] tracking-[0.06em]",
+      sub1: "text-xs tracking-[0.06em]",
+      sub2: "text-xs tracking-[0.06em]",
       gap: "gap-2.5",
     },
     md: {
       emblem: "size-10 sm:size-11",
       brandText: "text-lg sm:text-xl",
-      sub1: "text-[11px] tracking-[0.06em]",
-      sub2: "text-[11px] tracking-[0.06em]",
+      sub1: "text-xs tracking-[0.06em]",
+      sub2: "text-xs tracking-[0.06em]",
       gap: "gap-3",
     },
     lg: {
@@ -258,7 +258,7 @@ export function Logo({
           </span>
           <span
             className={cn(
-              "mt-1.5 text-[11px] font-bold tracking-wider uppercase leading-tight",
+              "mt-1.5 text-xs font-bold tracking-wider uppercase leading-tight",
               invert ? "text-brand-gold-on-dark" : "text-brand-brown",
             )}
           >

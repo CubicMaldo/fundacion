@@ -62,11 +62,11 @@ function PortalInformativo() {
             />
             <Lista items={educacionSinFronteras.items} />
           </div>
-          <div className="aspect-[4/3] w-full overflow-hidden rounded-2xl border border-border shadow-md bg-muted">
+          <div className="aspect-[4/3] w-full overflow-hidden rounded-xl border border-border shadow-md bg-muted">
             <img
               src="https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=800&q=80"
               alt="Talleres prácticos y formación técnica FUNASF"
-              className="size-full object-cover transition-transform duration-500 hover:scale-105"
+              className="size-full object-cover transition-transform duration-500 "
               loading="lazy"
               decoding="async"
               referrerPolicy="no-referrer"
@@ -121,11 +121,7 @@ function PortalInformativo() {
       </Section>
 
       <Section id="voluntariado" tone="deep">
-        <SectionHeading
-          invert
-          title={voluntariado.titulo}
-          description={voluntariado.intro}
-        />
+        <SectionHeading invert title={voluntariado.titulo} description={voluntariado.intro} />
         <div className="mt-10 grid gap-10 lg:grid-cols-2">
           <div>
             <h3 className="text-brand-gold-on-dark text-sm font-bold tracking-[0.14em] uppercase">
@@ -148,17 +144,16 @@ function PortalInformativo() {
             </ul>
           </div>
         </div>
-        <p className="text-brand-gold-on-dark mt-10 text-xl font-medium italic">{voluntariado.destacado}</p>
+        <p className="text-brand-gold-on-dark mt-10 text-xl font-medium italic">
+          {voluntariado.destacado}
+        </p>
         <Button asChild className="mt-8" variant="gold">
           <Link to="/contacto">Quiero ser voluntario</Link>
         </Button>
       </Section>
 
       <Section id="alianzas">
-        <SectionHeading
-          title="Construimos juntos"
-          description={alianzas.intro}
-        />
+        <SectionHeading title="Construimos juntos" description={alianzas.intro} />
         <div className="mt-10 flex flex-wrap gap-3">
           {alianzas.tipos.map((t) => (
             <span
@@ -169,7 +164,7 @@ function PortalInformativo() {
             </span>
           ))}
         </div>
-        <div className="surface-soft mt-12 rounded-2xl p-8">
+        <div className="surface-soft mt-12 rounded-xl p-8">
           <h3 className="text-foreground text-2xl">{alianzas.cta}</h3>
           <p className="text-muted-foreground mt-3">{alianzas.ctaTexto}</p>
           <Button asChild className="mt-6">

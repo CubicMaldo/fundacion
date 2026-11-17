@@ -34,13 +34,13 @@ export const Route = createFileRoute("/programas/$slug")({
     }
 
     const title = `${programa.nombre} | Becas hasta 90 % — FUNASF Colombia`;
-    const description = `${programa.descripcion} Modalidad: ${programa.modalidades.join(" / ")}. Formación técnica en convenio con instituciones aliadas y becas solidarias de FUNASF Colombia (EduFUNASF).`;
+    const description = `${programa.descripcion} Modalidad: ${programa.modalidades.join(" / ")}. Formación técnica en convenio con instituciones aliadas y becas solidarias de FUNASF Colombia.`;
 
     return createSeoMeta({
       title,
       description,
       canonicalPath: `/programas/${programa.slug}`,
-      keywords: `${programa.nombre}, estudiar ${programa.nombre} Colombia, beca ${programa.nombre}, carrera técnica ${programa.nombre}, FUNASF Colombia, EduFUNASF, ${programa.categoria}`,
+      keywords: `${programa.nombre}, estudiar ${programa.nombre} Colombia, beca ${programa.nombre}, carrera técnica ${programa.nombre}, FUNASF Colombia, ${programa.categoria}`,
       jsonLd: [
         getBreadcrumbSchema([
           { name: "Inicio", path: "/" },
@@ -63,7 +63,7 @@ function DetallePrograma() {
   if (!programa) {
     return (
       <div className="container-page py-20 text-center">
-        <div className="max-w-md mx-auto rounded-2xl border border-border bg-card p-8">
+        <div className="max-w-md mx-auto rounded-xl border border-border bg-card p-8">
           <BookOpen className="size-12 text-muted-foreground mx-auto" />
           <h1 className="mt-4 text-2xl font-bold text-foreground">Programa no encontrado</h1>
           <p className="mt-2 text-sm text-muted-foreground">
@@ -141,7 +141,7 @@ function DetallePrograma() {
           <div className="space-y-10">
             {/* Foto institucional del programa */}
             {imagenUrl && (
-              <div className="aspect-[16/9] w-full overflow-hidden rounded-2xl border border-border bg-muted shadow-sm">
+              <div className="aspect-[16/9] w-full overflow-hidden rounded-xl border border-border bg-muted ">
                 <img
                   src={imagenUrl}
                   alt={`Estudiantes del programa ${programa.nombre} en FUNASF`}
@@ -155,9 +155,9 @@ function DetallePrograma() {
             )}
 
             {/* Objetivo del programa */}
-            <section className="rounded-2xl border border-border bg-card p-6 md:p-8 shadow-sm">
+            <section className="rounded-xl border border-border bg-card p-6 md:p-8 ">
               <div className="flex items-center gap-3">
-                <span className="flex size-10 items-center justify-center rounded-lg bg-brand-green-soft text-brand-green-deep">
+                <span className="flex size-10 items-center justify-center rounded-md bg-brand-green-soft text-brand-green-deep">
                   <BookOpen className="size-5" />
                 </span>
                 <h2 className="text-xl font-bold text-foreground">Objetivo formativo</h2>
@@ -168,9 +168,9 @@ function DetallePrograma() {
             </section>
 
             {/* Perfil ocupacional */}
-            <section className="rounded-2xl border border-border bg-card p-6 md:p-8 shadow-sm">
+            <section className="rounded-xl border border-border bg-card p-6 md:p-8 ">
               <div className="flex items-center gap-3">
-                <span className="flex size-10 items-center justify-center rounded-lg bg-brand-brown-soft text-brand-brown">
+                <span className="flex size-10 items-center justify-center rounded-md bg-brand-brown-soft text-brand-brown">
                   <Briefcase className="size-5" />
                 </span>
                 <h2 className="text-xl font-bold text-foreground">Perfil y campos de desempeño</h2>
@@ -192,9 +192,9 @@ function DetallePrograma() {
             </section>
 
             {/* Requisitos de admisión */}
-            <section className="rounded-2xl border border-border bg-card p-6 md:p-8 shadow-sm">
+            <section className="rounded-xl border border-border bg-card p-6 md:p-8 ">
               <div className="flex items-center gap-3">
-                <span className="flex size-10 items-center justify-center rounded-lg bg-brand-green-soft text-brand-green-deep">
+                <span className="flex size-10 items-center justify-center rounded-md bg-brand-green-soft text-brand-green-deep">
                   <GraduationCap className="size-5" />
                 </span>
                 <h2 className="text-xl font-bold text-foreground">Requisitos de inscripción</h2>
@@ -212,7 +212,7 @@ function DetallePrograma() {
             </section>
 
             {/* Transparencia y certificación por institución aliada */}
-            <section className="rounded-2xl border border-brand-green/20 bg-brand-green-soft/30 p-6 md:p-8">
+            <section className="rounded-xl border border-brand-green/20 bg-brand-green-soft/30 p-6 md:p-8">
               <div className="flex items-start gap-3.5">
                 <ShieldCheck className="size-6 text-brand-green shrink-0 mt-0.5" />
                 <div className="space-y-2">
@@ -237,9 +237,9 @@ function DetallePrograma() {
           {/* Columna lateral / Sidebar de postulación */}
           <aside className="space-y-6">
             {/* Tarjeta de postulación a beca */}
-            <div className="sticky top-28 rounded-2xl border border-border bg-card p-6 shadow-md">
+            <div className="sticky top-28 rounded-xl border border-border bg-card p-6 shadow-md">
               <div className="rounded-xl bg-brand-green-deep p-4 text-primary-foreground text-center">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-brand-gold">
+                <span className="text-xs font-bold uppercase tracking-wider text-brand-gold">
                   Oportunidad de estudio
                 </span>
                 <p className="text-2xl font-bold mt-1">Beca hasta 90 %</p>
@@ -277,7 +277,7 @@ function DetallePrograma() {
                 <Button
                   asChild
                   size="lg"
-                  className="w-full bg-brand-green hover:bg-brand-green-deep text-primary-foreground font-semibold shadow-xs"
+                  className="w-full bg-brand-green hover:bg-brand-green-deep text-primary-foreground font-semibold "
                 >
                   <Link to="/inscripcion" search={{ programa: programa.slug }}>
                     <span>Postularme a esta beca</span>
@@ -330,14 +330,14 @@ function DetallePrograma() {
                 return (
                   <article
                     key={rel.slug}
-                    className="group flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-xs transition-colors hover:border-brand-green/45"
+                    className="group flex flex-col overflow-hidden rounded-xl border border-border bg-card transition-colors hover:border-brand-green/45"
                   >
                     {relImg && (
                       <div className="aspect-[16/10] w-full overflow-hidden border-b border-border bg-brand-sand/40">
                         <img
                           src={relImg}
                           alt={rel.nombre}
-                          className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
+                          className="size-full object-cover transition-transform duration-300 "
                           loading="lazy"
                           decoding="async"
                           width={400}

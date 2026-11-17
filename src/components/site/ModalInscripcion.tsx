@@ -47,15 +47,12 @@ export function ModalInscripcion({
             Formulario de Postulación a Beca
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">
-            Diligencia tus datos para iniciar el proceso de selección y validación de cobertura de hasta el 90%.
+            Diligencia tus datos para iniciar el proceso de selección y validación de cobertura de
+            hasta el 90%.
           </DialogDescription>
         </DialogHeader>
 
-        <InscripcionForm
-          programaNombre={programaNombre}
-          programaId={programaId}
-          className="mt-2"
-        />
+        <InscripcionForm programaNombre={programaNombre} programaId={programaId} className="mt-2" />
       </DialogContent>
     </Dialog>
   );

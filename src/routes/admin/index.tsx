@@ -150,10 +150,7 @@ function AdminDashboard() {
             .select("id", { count: "exact", head: true })
             .eq("leido", false),
           supabase.from("articulos").select("id", { count: "exact", head: true }),
-          supabase
-            .from("cursos")
-            .select("id", { count: "exact", head: true })
-            .eq("activo", true),
+          supabase.from("cursos").select("id", { count: "exact", head: true }).eq("activo", true),
           supabase
             .from("perfiles")
             .select("id", { count: "exact", head: true })
@@ -234,7 +231,7 @@ function AdminDashboard() {
             <CardTitle className="text-sm font-medium text-muted-foreground">
               Programas Académicos
             </CardTitle>
-            <div className="rounded-lg bg-brand-green/10 p-2 text-brand-green">
+            <div className="rounded-md bg-brand-green/10 p-2 text-brand-green">
               <GraduationCap className="size-4" />
             </div>
           </CardHeader>
@@ -260,7 +257,7 @@ function AdminDashboard() {
             <CardTitle className="text-sm font-medium text-muted-foreground">
               Inscripciones Nuevas
             </CardTitle>
-            <div className="rounded-lg bg-brand-gold/15 p-2 text-brand-gold-deep">
+            <div className="rounded-md bg-brand-gold/15 p-2 text-brand-gold-deep">
               <UserCheck className="size-4" />
             </div>
           </CardHeader>
@@ -268,7 +265,7 @@ function AdminDashboard() {
             <div className="text-2xl font-bold text-foreground flex items-center gap-2">
               {stats.inscripcionesNuevas}
               {stats.inscripcionesNuevas > 0 && (
-                <Badge className="bg-amber-500 text-white text-[10px]">Por revisar</Badge>
+                <Badge className="bg-warning text-white text-xs">Por revisar</Badge>
               )}
             </div>
             <p className="text-xs text-muted-foreground mt-1">
@@ -293,7 +290,7 @@ function AdminDashboard() {
             <CardTitle className="text-sm font-medium text-muted-foreground">
               Mensajes de Contacto
             </CardTitle>
-            <div className="rounded-lg bg-blue-500/10 p-2 text-blue-600">
+            <div className="rounded-md bg-info/10 p-2 text-info">
               <Inbox className="size-4" />
             </div>
           </CardHeader>
@@ -301,14 +298,14 @@ function AdminDashboard() {
             <div className="text-2xl font-bold text-foreground flex items-center gap-2">
               {stats.mensajesNoLeidos}
               {stats.mensajesNoLeidos > 0 && (
-                <Badge variant="destructive" className="text-[10px]">
+                <Badge variant="destructive" className="text-xs">
                   Sin leer
                 </Badge>
               )}
             </div>
             <p className="text-xs text-muted-foreground mt-1">Consultas desde la web pública</p>
             <div className="mt-3">
-              <Button asChild variant="link" size="sm" className="p-0 h-auto text-blue-600 text-xs">
+              <Button asChild variant="link" size="sm" className="p-0 h-auto text-info text-xs">
                 <Link to="/admin/mensajes">Abrir buzón &rarr;</Link>
               </Button>
             </div>
@@ -321,7 +318,7 @@ function AdminDashboard() {
             <CardTitle className="text-sm font-medium text-muted-foreground">
               Artículos & Noticias
             </CardTitle>
-            <div className="rounded-lg bg-brand-brown-soft p-2 text-brand-brown">
+            <div className="rounded-md bg-brand-brown-soft p-2 text-brand-brown">
               <Newspaper className="size-4" />
             </div>
           </CardHeader>
@@ -343,14 +340,14 @@ function AdminDashboard() {
       </div>
 
       {/* Resumen del Sistema Académico (Portal Estudiantil & Docente) */}
-      <div className="mt-6 rounded-2xl border border-emerald-200/80 bg-emerald-50/40 p-5">
+      <div className="mt-6 rounded-xl border border-success-border/80 bg-success-soft/40 p-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <div>
-            <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+            <h2 className="text-sm font-bold text-foreground flex items-center gap-2">
               <BookOpen className="size-4 text-brand-green" />
               Estado del Sistema Académico (Estudiantes & Docentes)
             </h2>
-            <p className="text-xs text-slate-600">
+            <p className="text-xs text-muted-foreground">
               Indicadores en vivo de asignaturas abiertas, cuentas activas y entregas en plataforma.
             </p>
           </div>
@@ -358,28 +355,42 @@ function AdminDashboard() {
             <Button asChild size="sm" variant="outline" className="h-8 text-xs bg-white">
               <Link to="/admin/cursos">Cursos y Matrículas</Link>
             </Button>
-            <Button asChild size="sm" className="h-8 text-xs bg-brand-green hover:bg-brand-green-deep text-white">
+            <Button
+              asChild
+              size="sm"
+              className="h-8 text-xs bg-brand-green hover:bg-brand-green-deep text-white"
+            >
               <Link to="/admin/usuarios">Cuentas y Roles</Link>
             </Button>
           </div>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="rounded-xl bg-white border border-slate-200/80 p-3.5">
-            <span className="text-[11px] font-semibold text-slate-500 block">Cursos Activos</span>
-            <span className="text-xl font-bold text-slate-900">{stats.cursosActivosCount}</span>
+          <div className="rounded-xl bg-white border border-border/80 p-3.5">
+            <span className="text-xs font-semibold text-muted-foreground block">
+              Cursos Activos
+            </span>
+            <span className="text-xl font-bold text-foreground">{stats.cursosActivosCount}</span>
           </div>
-          <div className="rounded-xl bg-white border border-slate-200/80 p-3.5">
-            <span className="text-[11px] font-semibold text-slate-500 block">Estudiantes Activos</span>
-            <span className="text-xl font-bold text-emerald-700">{stats.estudiantesCount}</span>
+          <div className="rounded-xl bg-white border border-border/80 p-3.5">
+            <span className="text-xs font-semibold text-muted-foreground block">
+              Estudiantes Activos
+            </span>
+            <span className="text-xl font-bold text-success">{stats.estudiantesCount}</span>
           </div>
-          <div className="rounded-xl bg-white border border-slate-200/80 p-3.5">
-            <span className="text-[11px] font-semibold text-slate-500 block">Docentes Titulares</span>
-            <span className="text-xl font-bold text-blue-700">{stats.docentesCount}</span>
+          <div className="rounded-xl bg-white border border-border/80 p-3.5">
+            <span className="text-xs font-semibold text-muted-foreground block">
+              Docentes Titulares
+            </span>
+            <span className="text-xl font-bold text-info">{stats.docentesCount}</span>
           </div>
-          <div className="rounded-xl bg-white border border-slate-200/80 p-3.5">
-            <span className="text-[11px] font-semibold text-slate-500 block">Entregas por Calificar</span>
-            <span className="text-xl font-bold text-amber-700">{stats.entregasPendientesCount}</span>
+          <div className="rounded-xl bg-white border border-border/80 p-3.5">
+            <span className="text-xs font-semibold text-muted-foreground block">
+              Entregas por Calificar
+            </span>
+            <span className="text-xl font-bold text-warning-deep">
+              {stats.entregasPendientesCount}
+            </span>
           </div>
         </div>
       </div>
@@ -477,14 +488,14 @@ function AdminDashboard() {
                       <p className="text-xs text-muted-foreground truncate">
                         {item.programa_nombre}
                       </p>
-                      <p className="text-[11px] text-muted-foreground flex items-center gap-1 mt-0.5">
+                      <p className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
                         <Clock className="size-3" /> {formatDate(item.created_at)}
                       </p>
                     </div>
                     <div className="shrink-0 flex items-center gap-2">
                       <Badge
                         variant={item.estado === "nuevo" ? "default" : "secondary"}
-                        className="capitalize text-[11px]"
+                        className="capitalize text-xs"
                       >
                         {item.estado}
                       </Badge>
@@ -537,14 +548,11 @@ function AdminDashboard() {
                           {item.nombre}
                         </p>
                         {!item.leido && (
-                          <span
-                            className="size-2 rounded-full bg-blue-600 shrink-0"
-                            title="No leído"
-                          />
+                          <span className="size-2 rounded-full bg-info shrink-0" title="No leído" />
                         )}
                       </div>
                       <p className="text-xs text-muted-foreground truncate">{item.asunto}</p>
-                      <p className="text-[11px] text-muted-foreground flex items-center gap-1 mt-0.5">
+                      <p className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
                         <Mail className="size-3" /> {item.correo}
                       </p>
                     </div>

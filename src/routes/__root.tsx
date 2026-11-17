@@ -80,20 +80,20 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "FUNASF Colombia | Fundación Internacional Amigos Sin Fronteras — EduFUNASF" },
+      { title: "FUNASF Colombia | Fundación Internacional Amigos Sin Fronteras" },
       {
         name: "description",
         content:
-          "Fundación Internacional Amigos Sin Fronteras – FUNASF Colombia (EduFUNASF): educación, formación técnica laboral, becas de hasta el 90 %, emprendimiento y acción comunitaria.",
+          "Fundación Internacional Amigos Sin Fronteras – FUNASF Colombia: educación, formación técnica laboral, becas de hasta el 90 %, emprendimiento y acción comunitaria.",
       },
-      { name: "author", content: "FUNASF Colombia — EduFUNASF" },
+      { name: "author", content: "FUNASF Colombia" },
       {
         property: "og:site_name",
-        content: "EduFUNASF | FUNASF Colombia",
+        content: "FUNASF Colombia",
       },
       {
         property: "og:title",
-        content: "FUNASF Colombia | Fundación Internacional Amigos Sin Fronteras — EduFUNASF",
+        content: "FUNASF Colombia | Fundación Internacional Amigos Sin Fronteras",
       },
       {
         property: "og:description",
@@ -209,7 +209,8 @@ function RootComponent() {
   const [isStudentSub, setIsStudentSub] = useState(false);
 
   useEffect(() => {
-    const searchStr = typeof search === "object" ? new URLSearchParams(search as any).toString() : (search || "");
+    const searchStr =
+      typeof search === "object" ? new URLSearchParams(search as any).toString() : search || "";
     setIsStudentSub(isStudentSubdomain(undefined, searchStr));
   }, [pathname, search]);
 

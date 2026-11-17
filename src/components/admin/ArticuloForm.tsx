@@ -211,7 +211,7 @@ export function ArticuloForm({ initialData, isEdit }: ArticuloFormProps) {
       <div className="grid gap-8 lg:grid-cols-3">
         {/* Contenido Principal (2 cols) */}
         <div className="space-y-6 lg:col-span-2">
-          <div className="rounded-xl border border-border bg-card p-6 shadow-xs space-y-4">
+          <div className="rounded-xl border border-border bg-card p-6 space-y-4">
             <div className="space-y-2">
               <Label htmlFor="art-titulo">Título del artículo *</Label>
               <Input
@@ -263,10 +263,10 @@ export function ArticuloForm({ initialData, isEdit }: ArticuloFormProps) {
           </div>
 
           {/* Bloque de Contacto Directo */}
-          <div className="rounded-xl border-2 border-brand-green/20 bg-card p-6 shadow-xs space-y-5">
+          <div className="rounded-xl border-2 border-brand-green/20 bg-card p-6 space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-border pb-4">
               <div className="flex items-center gap-2.5">
-                <div className="flex size-9 items-center justify-center rounded-lg bg-[#25D366]/15 text-[#128C7E] dark:text-[#25D366]">
+                <div className="flex size-9 items-center justify-center rounded-md bg-whatsapp/15 text-whatsapp-deep dark:text-whatsapp">
                   <MessageCircle className="size-5 fill-current" />
                 </div>
                 <div>
@@ -298,7 +298,7 @@ export function ArticuloForm({ initialData, isEdit }: ArticuloFormProps) {
             {contactoActivo && (
               <div className="space-y-5 pt-1">
                 {/* Botones de ayuda rápida */}
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-muted/60 p-3 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-muted/60 p-3 text-xs">
                   <span className="text-muted-foreground flex items-center gap-1.5 font-medium">
                     <ShieldCheck className="size-3.5 text-brand-green" />
                     Líneas oficiales FUNASF disponibles:
@@ -312,7 +312,7 @@ export function ArticuloForm({ initialData, isEdit }: ArticuloFormProps) {
                           setContactoWhatsapp(tel);
                           setContactoTelefono(tel);
                         }}
-                        className="rounded-md border border-border bg-background px-2 py-1 text-[11px] font-mono hover:border-brand-green hover:text-brand-green transition-colors"
+                        className="rounded-md border border-border bg-background px-2 py-1 text-xs font-mono hover:border-brand-green hover:text-brand-green transition-colors"
                         title={`Usar línea ${idx + 1}`}
                       >
                         Línea {idx + 1}: {tel}
@@ -321,7 +321,7 @@ export function ArticuloForm({ initialData, isEdit }: ArticuloFormProps) {
                     <button
                       type="button"
                       onClick={handleCargarContactosOficiales}
-                      className="rounded-md bg-brand-green/10 text-brand-green px-2 py-1 text-[11px] font-semibold hover:bg-brand-green/20 transition-colors flex items-center gap-1"
+                      className="rounded-md bg-brand-green/10 text-brand-green px-2 py-1 text-xs font-semibold hover:bg-brand-green/20 transition-colors flex items-center gap-1"
                     >
                       <RotateCcw className="size-3" /> Restaurar todo
                     </button>
@@ -335,7 +335,7 @@ export function ArticuloForm({ initialData, isEdit }: ArticuloFormProps) {
                       htmlFor="art-wa"
                       className="flex items-center gap-1.5 font-medium text-foreground"
                     >
-                      <MessageCircle className="size-3.5 text-[#25D366] fill-current" />
+                      <MessageCircle className="size-3.5 text-whatsapp fill-current" />
                       Número de WhatsApp Directo *
                     </Label>
                     <Input
@@ -345,7 +345,7 @@ export function ArticuloForm({ initialData, isEdit }: ArticuloFormProps) {
                       placeholder="+57 313 577 9384"
                       className="font-mono text-sm"
                     />
-                    <p className="text-[11px] text-muted-foreground">
+                    <p className="text-xs text-muted-foreground">
                       Con código de país (+57). Puede ser una línea de admisiones o la principal.
                     </p>
                   </div>
@@ -366,7 +366,7 @@ export function ArticuloForm({ initialData, isEdit }: ArticuloFormProps) {
                       placeholder="+57 313 577 9384"
                       className="font-mono text-sm"
                     />
-                    <p className="text-[11px] text-muted-foreground">
+                    <p className="text-xs text-muted-foreground">
                       Permite iniciar llamada telefónica en 1 toque.
                     </p>
                   </div>
@@ -385,7 +385,7 @@ export function ArticuloForm({ initialData, isEdit }: ArticuloFormProps) {
                       type="email"
                       value={contactoCorreo}
                       onChange={(e) => setContactoCorreo(e.target.value)}
-                      placeholder="info@edufunasf.org"
+                      placeholder="info@funasf.org"
                       className="text-sm"
                     />
                   </div>
@@ -420,7 +420,7 @@ export function ArticuloForm({ initialData, isEdit }: ArticuloFormProps) {
                       variant="ghost"
                       size="sm"
                       onClick={handleAutoGenerarMensajeWa}
-                      className="h-7 text-[11px] text-brand-green hover:text-brand-green-deep p-1 gap-1"
+                      className="h-7 text-xs text-brand-green hover:text-brand-green-deep p-1 gap-1"
                     >
                       <Wand2 className="size-3" /> Auto-completar con título
                     </Button>
@@ -433,7 +433,7 @@ export function ArticuloForm({ initialData, isEdit }: ArticuloFormProps) {
                     rows={2}
                     className="text-sm"
                   />
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     Aparecerá escrito automáticamente cuando el usuario abra WhatsApp para que solo
                     deba presionar Enviar.
                   </p>
@@ -474,7 +474,7 @@ export function ArticuloForm({ initialData, isEdit }: ArticuloFormProps) {
 
         {/* Parámetros de Publicación (1 col) */}
         <div className="space-y-6">
-          <div className="rounded-xl border border-border bg-card p-6 shadow-xs space-y-4">
+          <div className="rounded-xl border border-border bg-card p-6 space-y-4">
             <h3 className="font-semibold text-base text-foreground">Estado de Publicación</h3>
 
             <div className="flex items-center justify-between">
@@ -495,7 +495,7 @@ export function ArticuloForm({ initialData, isEdit }: ArticuloFormProps) {
                 id="art-cat"
                 value={categoria}
                 onChange={(e) => setCategoria(e.target.value)}
-                className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm shadow-xs"
+                className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm "
               >
                 {CATEGORIAS_BLOG.map((c) => (
                   <option key={c} value={c}>

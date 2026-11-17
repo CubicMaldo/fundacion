@@ -33,7 +33,7 @@ if (!empty($data['website_empresa'])) {
 }
 
 $tipo = isset($data['tipo']) && is_string($data['tipo']) ? trim($data['tipo']) : 'inscripcion';
-$correoDestino = 'info@edufunasf.org';
+$correoDestino = 'info@funasf.org';
 $fecha = date('Y-m-d H:i:s');
 $ip = $_SERVER['REMOTE_ADDR'] ?? 'Desconocida';
 
@@ -105,7 +105,7 @@ HTML;
     $headers = [
         'MIME-Version: 1.0',
         'Content-Type: text/html; charset=UTF-8',
-        'From: FUNASF Notificaciones <no-reply@edufunasf.org>',
+        'From: FUNASF Notificaciones <no-reply@funasf.org>',
         "Reply-To: {$nombre} <{$correo}>",
         'X-Mailer: PHP/' . phpversion(),
     ];
@@ -144,7 +144,7 @@ HTML;
     </div>
     <div style="background-color: #f1f5f9; padding: 15px; text-align: center; font-size: 12px; color: #64748b;">
       FUNASF — Porque la educación no tiene fronteras.<br>
-      Cali, Valle del Cauca — Colombia | www.edufunasf.org
+      Cali, Valle del Cauca — Colombia | funasf.org
     </div>
   </div>
 </body>
@@ -153,8 +153,8 @@ HTML;
         $headersEstudiante = [
             'MIME-Version: 1.0',
             'Content-Type: text/html; charset=UTF-8',
-            'From: Admisiones FUNASF <info@edufunasf.org>',
-            'Reply-To: FUNASF <info@edufunasf.org>',
+            'From: Admisiones FUNASF <info@funasf.org>',
+            'Reply-To: FUNASF <info@funasf.org>',
             'X-Mailer: PHP/' . phpversion(),
         ];
         @mail($correo, $asuntoEstudiante, $cuerpoEstudianteHtml, implode("\r\n", $headersEstudiante));
@@ -164,7 +164,7 @@ HTML;
     // Formulario de Contacto general
     $nombre = htmlspecialchars(trim((string)($data['nombre'] ?? 'Remitente')), ENT_QUOTES, 'UTF-8');
     $correoRaw = trim((string)($data['correo'] ?? ''));
-    $correo = filter_var($correoRaw, FILTER_VALIDATE_EMAIL) ? $correoRaw : 'no-reply@edufunasf.org';
+    $correo = filter_var($correoRaw, FILTER_VALIDATE_EMAIL) ? $correoRaw : 'no-reply@funasf.org';
     $telefono = htmlspecialchars(trim((string)($data['telefono'] ?? 'No especificado')), ENT_QUOTES, 'UTF-8');
     $asuntoTema = htmlspecialchars(trim((string)($data['asunto'] ?? 'Consulta general')), ENT_QUOTES, 'UTF-8');
     $mensaje = nl2br(htmlspecialchars(trim((string)($data['mensaje'] ?? '')), ENT_QUOTES, 'UTF-8'));
@@ -197,7 +197,7 @@ HTML;
     $headers = [
         'MIME-Version: 1.0',
         'Content-Type: text/html; charset=UTF-8',
-        'From: FUNASF Notificaciones <no-reply@edufunasf.org>',
+        'From: FUNASF Notificaciones <no-reply@funasf.org>',
         "Reply-To: {$nombre} <{$correo}>",
         'X-Mailer: PHP/' . phpversion(),
     ];

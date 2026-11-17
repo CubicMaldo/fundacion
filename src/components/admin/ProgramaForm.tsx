@@ -236,7 +236,7 @@ export function ProgramaForm({ initialData, isEdit }: ProgramaFormProps) {
         {/* Columna Izquierda: Información General (2 columnas) */}
         <div className="space-y-6 lg:col-span-2">
           {/* Tarjeta Datos Básicos */}
-          <div className="rounded-xl border border-border bg-card p-6 shadow-xs space-y-4">
+          <div className="rounded-xl border border-border bg-card p-6 space-y-4">
             <h3 className="font-semibold text-base text-foreground">Datos Básicos</h3>
 
             <div className="space-y-2">
@@ -277,7 +277,7 @@ export function ProgramaForm({ initialData, isEdit }: ProgramaFormProps) {
                   id="categoriaId"
                   {...register("categoriaId")}
                   onChange={(e) => handleCategoriaChange(e.target.value)}
-                  className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm shadow-xs"
+                  className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm "
                 >
                   {CATEGORIAS_PREDEFINIDAS.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -320,7 +320,7 @@ export function ProgramaForm({ initialData, isEdit }: ProgramaFormProps) {
           </div>
 
           {/* Tarjeta Perfil Ocupacional */}
-          <div className="rounded-xl border border-border bg-card p-6 shadow-xs space-y-4">
+          <div className="rounded-xl border border-border bg-card p-6 space-y-4">
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="font-semibold text-base text-foreground">Perfil Ocupacional</h3>
@@ -364,7 +364,7 @@ export function ProgramaForm({ initialData, isEdit }: ProgramaFormProps) {
           </div>
 
           {/* Tarjeta Requisitos */}
-          <div className="rounded-xl border border-border bg-card p-6 shadow-xs space-y-4">
+          <div className="rounded-xl border border-border bg-card p-6 space-y-4">
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="font-semibold text-base text-foreground">Requisitos de Ingreso</h3>
@@ -411,7 +411,7 @@ export function ProgramaForm({ initialData, isEdit }: ProgramaFormProps) {
         {/* Columna Derecha: Configuración Lateral (1 columna) */}
         <div className="space-y-6">
           {/* Publicación & Estado */}
-          <div className="rounded-xl border border-border bg-card p-6 shadow-xs space-y-5">
+          <div className="rounded-xl border border-border bg-card p-6 space-y-5">
             <h3 className="font-semibold text-base text-foreground">Estado y Publicación</h3>
 
             <div className="flex items-center justify-between">
@@ -435,14 +435,14 @@ export function ProgramaForm({ initialData, isEdit }: ProgramaFormProps) {
             <div className="space-y-2 pt-2 border-t border-border">
               <Label htmlFor="orden">Orden en el catálogo</Label>
               <Input id="orden" type="number" min={1} {...register("orden")} className="h-10" />
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 Determina la posición en la lista (1 = primero).
               </p>
             </div>
           </div>
 
           {/* Modalidades */}
-          <div className="rounded-xl border border-border bg-card p-6 shadow-xs space-y-4">
+          <div className="rounded-xl border border-border bg-card p-6 space-y-4">
             <h3 className="font-semibold text-base text-foreground">Modalidades Disponibles</h3>
             <p className="text-xs text-muted-foreground">
               Selecciona las modalidades aplicables para este programa.
@@ -456,7 +456,7 @@ export function ProgramaForm({ initialData, isEdit }: ProgramaFormProps) {
                     key={mod}
                     type="button"
                     onClick={() => toggleModalidad(mod)}
-                    className={`flex w-full items-center justify-between rounded-lg border p-3 text-sm transition-colors ${
+                    className={`flex w-full items-center justify-between rounded-md border p-3 text-sm transition-colors ${
                       checked
                         ? "border-brand-green bg-brand-green/10 text-brand-green-deep font-medium"
                         : "border-border bg-background text-muted-foreground hover:bg-muted"
@@ -476,7 +476,7 @@ export function ProgramaForm({ initialData, isEdit }: ProgramaFormProps) {
           </div>
 
           {/* Duración y Certificación */}
-          <div className="rounded-xl border border-border bg-card p-6 shadow-xs space-y-4">
+          <div className="rounded-xl border border-border bg-card p-6 space-y-4">
             <h3 className="font-semibold text-base text-foreground">Condiciones Académicas</h3>
 
             <div className="space-y-2">

@@ -46,13 +46,14 @@ export function ModalDonacion({ triggerButton }: ModalDonacionProps) {
         <div className="py-4 space-y-5">
           <div className="bg-brand-green/5 rounded-xl p-5 border border-brand-green/20">
             <h4 className="font-semibold text-brand-green-deep mb-2 flex items-center gap-2 text-sm">
-              <ShieldCheck className="size-4 text-brand-green" /> Identificación Institucional Oficial (RUT)
+              <ShieldCheck className="size-4 text-brand-green" /> Identificación Institucional
+              Oficial (RUT)
             </h4>
             <p className="text-xs text-muted-foreground mb-3 leading-relaxed">
               Los aportes solidarios se gestionan directamente con la coordinación institucional de
               la fundación bajo personería jurídica registrada en Colombia:
             </p>
-            <div className="space-y-2 text-xs bg-background p-3.5 rounded-lg border border-border">
+            <div className="space-y-2 text-xs bg-background p-3.5 rounded-md border border-border">
               <div className="flex justify-between gap-4">
                 <span className="text-muted-foreground shrink-0">Razón social:</span>
                 <span className="font-medium text-right">{org.nombre}</span>
@@ -76,12 +77,12 @@ export function ModalDonacion({ triggerButton }: ModalDonacionProps) {
             </div>
           </div>
 
-          <div className="bg-amber-500/10 border border-amber-500/20 rounded-xl p-4 text-xs text-amber-800 dark:text-amber-300">
+          <div className="bg-warning/10 border border-warning/20 rounded-xl p-4 text-xs text-warning-deep dark:text-warning-border">
             <p className="font-medium mb-1 flex items-center gap-1.5">
-              <CheckCircle2 className="size-3.5 text-amber-600 shrink-0" />
+              <CheckCircle2 className="size-3.5 text-warning-deep shrink-0" />
               Canal directo de aportes y alianzas
             </p>
-            <p className="text-xs leading-relaxed text-amber-700/90 dark:text-amber-400">
+            <p className="text-xs leading-relaxed text-warning-deep/90 dark:text-warning-deep">
               Para recibir orientación sobre aportes solidarios, convenios o donaciones en especie,
               comunícate directamente con nuestro canal oficial de atención en WhatsApp.
             </p>

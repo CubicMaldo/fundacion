@@ -32,7 +32,7 @@ function TratamientoDatosPage() {
 
       <Section>
         <div className="mx-auto max-w-2xl space-y-10 text-foreground/90">
-          <div className="rounded-xl border border-border bg-card p-6 md:p-8 shadow-xs space-y-3">
+          <div className="rounded-xl border border-border bg-card p-6 md:p-8 space-y-3">
             <div className="flex items-center gap-3 text-brand-green font-bold text-sm uppercase tracking-wider">
               <FileText className="size-5" />
               <span>Marco Legal Aplicable</span>
@@ -94,14 +94,14 @@ function TratamientoDatosPage() {
                 cancelación de sus datos siguiendo este procedimiento:
               </p>
               <div className="grid gap-3 sm:grid-cols-2 mt-2">
-                <div className="rounded-lg border border-border bg-surface p-4">
+                <div className="rounded-md border border-border bg-surface p-4">
                   <span className="font-bold text-foreground block text-sm">Consultas</span>
                   <p className="text-xs text-muted-foreground mt-1">
                     Serán atendidas en un término máximo de diez (10) días hábiles contados a partir
                     de la fecha de recibo.
                   </p>
                 </div>
-                <div className="rounded-lg border border-border bg-surface p-4">
+                <div className="rounded-md border border-border bg-surface p-4">
                   <span className="font-bold text-foreground block text-sm">
                     Reclamos y Correcciones
                   </span>

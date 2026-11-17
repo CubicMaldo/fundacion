@@ -10,12 +10,12 @@ import { createSeoMeta, getBreadcrumbSchema } from "@/lib/seo";
 export const Route = createFileRoute("/programas/")({
   head: () =>
     createSeoMeta({
-      title: "Programas Técnicos y Carreras | FUNASF Colombia — EduFUNASF",
+      title: "Programas Técnicos y Carreras | FUNASF Colombia",
       description:
         "Catálogo oficial de programas de formación técnica y laboral de FUNASF Colombia en convenio con instituciones aliadas: salud, administración, seguridad laboral y oficios. Becas de hasta el 90 %.",
       canonicalPath: "/programas",
       keywords:
-        "programas técnicos FUNASF, EduFUNASF, FUNASF Colombia, carreras técnicas becas, auxiliar de enfermería Colombia, servicios farmacéuticos, validación bachillerato Cali Atlántico",
+        "programas técnicos FUNASF, FUNASF Colombia, carreras técnicas becas, auxiliar de enfermería Colombia, servicios farmacéuticos, validación bachillerato Cali Atlántico",
       jsonLd: getBreadcrumbSchema([
         { name: "Inicio", path: "/" },
         { name: "Programas", path: "/programas" },
@@ -87,7 +87,7 @@ function ProgramasIndexComponent() {
         <ProgramCatalog programas={programas} />
 
         {/* Bloque explicativo de cómo funciona la alianza educativa */}
-        <section className="mt-16 rounded-2xl border border-border bg-card p-6 md:p-10 shadow-sm">
+        <section className="mt-16 rounded-xl border border-border bg-card p-6 md:p-10 ">
           <div className="grid gap-8 lg:grid-cols-2 lg:items-center">
             <div>
               <h3 className="text-foreground text-xl font-bold sm:text-2xl">
@@ -119,7 +119,7 @@ function ProgramasIndexComponent() {
         </section>
 
         {/* Llamado a la acción: Becas */}
-        <section className="mt-16 rounded-2xl bg-brand-green-deep p-8 md:p-12 text-primary-foreground text-center">
+        <section className="mt-16 rounded-xl bg-brand-green-deep p-8 md:p-12 text-primary-foreground text-center">
           <div className="max-w-2xl mx-auto space-y-4">
             <span className="inline-block rounded-full bg-brand-gold/20 px-4 py-1 text-xs font-semibold text-brand-gold-on-dark uppercase tracking-wider">
               {becas.porcentaje}

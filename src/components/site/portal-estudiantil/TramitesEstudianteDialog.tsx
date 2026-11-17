@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { whatsappLink } from "@/data/funasf";
-import { useAuth } from "@/lib/auth-context";
+import { useAuth, LOGIN_EMAIL_DOMAIN } from "@/lib/auth-context";
 import { enviarMensajeContacto } from "@/services/api";
 
 export type TipoTramite =
@@ -50,7 +50,7 @@ export function TramitesEstudianteDialog({
       setTelefono(profile.telefono);
     }
     const rawEmail = profile?.email || user?.email || "";
-    const isSynthetic = rawEmail.endsWith("@usuarios.edufunasf.org");
+    const isSynthetic = rawEmail.endsWith(`@${LOGIN_EMAIL_DOMAIN}`);
     if (rawEmail && !isSynthetic && !correo) {
       setCorreo(rawEmail);
     }
@@ -74,7 +74,9 @@ export function TramitesEstudianteDialog({
     if (res.ok) {
       setEnviado(true);
     } else {
-      setErrorMsg(res.error || "No se pudo radicar la solicitud. Intenta por WhatsApp o nuevamente.");
+      setErrorMsg(
+        res.error || "No se pudo radicar la solicitud. Intenta por WhatsApp o nuevamente.",
+      );
     }
   };
 
@@ -107,23 +109,32 @@ export function TramitesEstudianteDialog({
             Ventanilla de Trámites y Solicitudes
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">
-            Radica tu requerimiento académico directamente ante la secretaría y coordinación de FUNASF.
+            Radica tu requerimiento académico directamente ante la secretaría y coordinación de
+            FUNASF.
           </DialogDescription>
         </DialogHeader>
 
         {enviado ? (
           <div className="py-6 text-center space-y-4">
-            <div className="flex size-14 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600 mx-auto">
+            <div className="flex size-14 items-center justify-center rounded-full bg-success/10 text-success mx-auto">
               <CheckCircle2 className="size-8" />
             </div>
             <div className="space-y-1">
-              <h4 className="font-bold text-base text-foreground">¡Solicitud Radicada con Éxito!</h4>
+              <h4 className="font-bold text-base text-foreground">
+                ¡Solicitud Radicada con Éxito!
+              </h4>
               <p className="text-xs text-muted-foreground leading-relaxed">
-                Hemos recibido tu solicitud de <strong>{tipo}</strong>. Tu número de radicación interno se enviará a tu correo electrónico en un plazo máximo de 24 a 48 horas hábiles.
+                Hemos recibido tu solicitud de <strong>{tipo}</strong>. Tu número de radicación
+                interno se enviará a tu correo electrónico en un plazo máximo de 24 a 48 horas
+                hábiles.
               </p>
             </div>
             <div className="pt-2 flex flex-col sm:flex-row gap-2 justify-center">
-              <Button asChild size="sm" className="bg-brand-green hover:bg-brand-green-deep text-white">
+              <Button
+                asChild
+                size="sm"
+                className="bg-brand-green hover:bg-brand-green-deep text-white"
+              >
                 <a href={waUrl} target="_blank" rel="noreferrer">
                   <MessageCircle className="size-4 mr-1.5" />
                   Notificar por WhatsApp
@@ -137,7 +148,7 @@ export function TramitesEstudianteDialog({
         ) : (
           <form onSubmit={handleSubmit} className="space-y-3.5 mt-2">
             {errorMsg && (
-              <div className="rounded-lg bg-destructive/10 border border-destructive/20 p-2.5 text-xs text-destructive">
+              <div className="rounded-md bg-destructive/10 border border-destructive/20 p-2.5 text-xs text-destructive">
                 {errorMsg}
               </div>
             )}
@@ -150,7 +161,7 @@ export function TramitesEstudianteDialog({
                 id="tramite-tipo"
                 value={tipo}
                 onChange={(e) => setTipo(e.target.value as TipoTramite)}
-                className="h-9 w-full rounded-md border border-input bg-background px-3 text-xs shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                className="h-9 w-full rounded-md border border-input bg-background px-3 text-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
               >
                 <option value="Constancia de Estudio">Constancia de Estudio</option>
                 <option value="Renovación de Beca">Renovación o Postulación de Beca</option>
@@ -224,7 +235,7 @@ export function TramitesEstudianteDialog({
               <Button
                 type="submit"
                 disabled={enviando}
-                className="w-full bg-brand-green hover:bg-brand-green-deep text-white font-semibold h-10 text-xs shadow-xs"
+                className="w-full bg-brand-green hover:bg-brand-green-deep text-white font-semibold h-10 text-xs "
               >
                 {enviando ? (
                   <>

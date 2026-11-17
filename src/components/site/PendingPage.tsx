@@ -18,7 +18,7 @@ export function PendingPage({
       <PageHero eyebrow={eyebrow} title={title} description={description} />
       <Section>
         <div className="mx-auto max-w-2xl text-center">
-          <span className="bg-brand-brown-soft text-brand-brown mx-auto flex size-12 items-center justify-center rounded-lg">
+          <span className="bg-brand-brown-soft text-brand-brown mx-auto flex size-12 items-center justify-center rounded-md">
             <Clock3 aria-hidden className="size-5" />
           </span>
           <h2 className="text-foreground mt-6 text-3xl">Contenido en preparación</h2>

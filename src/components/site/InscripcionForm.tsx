@@ -53,7 +53,9 @@ export function InscripcionForm({
     }
 
     if (!aceptaHabeasData) {
-      setErrorMsg("Debes autorizar el tratamiento de datos personales conforme a la Ley 1581 de 2012.");
+      setErrorMsg(
+        "Debes autorizar el tratamiento de datos personales conforme a la Ley 1581 de 2012.",
+      );
       return;
     }
 
@@ -103,7 +105,7 @@ export function InscripcionForm({
   if (enviadoExito) {
     return (
       <div className="py-8 text-center space-y-5">
-        <div className="flex size-16 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600 mx-auto">
+        <div className="flex size-16 items-center justify-center rounded-full bg-success/10 text-success mx-auto">
           <CheckCircle2 className="size-10" />
         </div>
         <div className="space-y-2">
@@ -112,12 +114,17 @@ export function InscripcionForm({
           </h3>
           <p className="text-sm text-muted-foreground max-w-md mx-auto leading-relaxed">
             Hemos recibido correctamente tus datos para el programa{" "}
-            <strong className="text-foreground">{effectivePrograma}</strong>. Uno de nuestros orientadores se pondrá en contacto contigo vía WhatsApp o llamada telefónica.
+            <strong className="text-foreground">{effectivePrograma}</strong>. Uno de nuestros
+            orientadores se pondrá en contacto contigo vía WhatsApp o llamada telefónica.
           </p>
         </div>
 
         <div className="pt-3 flex flex-col sm:flex-row gap-3 justify-center">
-          <Button asChild size="lg" className="bg-brand-green hover:bg-brand-green-deep text-white font-semibold">
+          <Button
+            asChild
+            size="lg"
+            className="bg-brand-green hover:bg-brand-green-deep text-white font-semibold"
+          >
             <a href={waUrl} target="_blank" rel="noreferrer">
               <MessageCircle className="size-4" />
               Contactar por WhatsApp ahora
@@ -135,11 +142,10 @@ export function InscripcionForm({
     <form onSubmit={handleSubmit} className={`space-y-4 ${className}`}>
       {showHeader && (
         <div className="mb-2">
-          <h2 className="text-xl font-bold font-display text-foreground">
-            Datos del Postulante
-          </h2>
+          <h2 className="text-xl font-bold font-display text-foreground">Datos del Postulante</h2>
           <p className="text-xs text-muted-foreground mt-1">
-            Todos los campos marcados con (*) son indispensables para formalizar tu solicitud de beca.
+            Todos los campos marcados con (*) son indispensables para formalizar tu solicitud de
+            beca.
           </p>
         </div>
       )}
@@ -159,7 +165,7 @@ export function InscripcionForm({
       {errorMsg && (
         <div
           role="alert"
-          className="rounded-lg bg-destructive/10 border border-destructive/20 p-3 text-xs text-destructive"
+          className="rounded-md bg-destructive/10 border border-destructive/20 p-3 text-xs text-destructive"
         >
           {errorMsg}
         </div>
@@ -175,7 +181,7 @@ export function InscripcionForm({
             id="form-programa"
             value={programaSeleccionado}
             onChange={(e) => setProgramaSeleccionado(e.target.value)}
-            className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
             required
           >
             {programasAcademicos.map((prog) => (
@@ -183,8 +189,12 @@ export function InscripcionForm({
                 {prog.nombre} — {prog.categoria}
               </option>
             ))}
-            <option value="Validación del Bachillerato">Validación del Bachillerato (Básica y Media)</option>
-            <option value="Orientación Vocacional General">Deseo recibir orientación general</option>
+            <option value="Validación del Bachillerato">
+              Validación del Bachillerato (Básica y Media)
+            </option>
+            <option value="Orientación Vocacional General">
+              Deseo recibir orientación general
+            </option>
           </select>
         </div>
       )}
@@ -212,7 +222,7 @@ export function InscripcionForm({
             id="form-tipo-doc"
             value={documentoTipo}
             onChange={(e) => setDocumentoTipo(e.target.value)}
-            className="h-10 w-full rounded-md border border-input bg-background px-2 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            className="h-10 w-full rounded-md border border-input bg-background px-2 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
           >
             <option value="CC">C.C.</option>
             <option value="TI">T.I.</option>
@@ -292,7 +302,7 @@ export function InscripcionForm({
             id="form-modalidad"
             value={modalidadDeseada}
             onChange={(e) => setModalidadDeseada(e.target.value)}
-            className="h-10 w-full rounded-md border border-input bg-background px-2 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            className="h-10 w-full rounded-md border border-input bg-background px-2 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
           >
             <option value="Virtual">Virtual / A distancia</option>
             <option value="Presencial Cali">Presencial (Sede Cali)</option>
@@ -309,11 +319,9 @@ export function InscripcionForm({
           onCheckedChange={(checked) => setAceptaHabeasData(checked === true)}
         />
         <div className="text-xs text-muted-foreground leading-snug">
-          <label
-            htmlFor="habeas-data-inscripcion"
-            className="cursor-pointer select-none"
-          >
-            Autorizo a FUNASF el tratamiento de mis datos personales para fines de admisión y orientación conforme a la Ley 1581 de 2012. *
+          <label htmlFor="habeas-data-inscripcion" className="cursor-pointer select-none">
+            Autorizo a FUNASF el tratamiento de mis datos personales para fines de admisión y
+            orientación conforme a la Ley 1581 de 2012. *
           </label>{" "}
           <Link
             to="/tratamiento-datos"
@@ -329,7 +337,7 @@ export function InscripcionForm({
         <Button
           type="submit"
           disabled={enviando}
-          className="w-full bg-brand-green hover:bg-brand-green-deep text-white font-semibold h-11 text-base shadow-sm"
+          className="w-full bg-brand-green hover:bg-brand-green-deep text-white font-semibold h-11 text-base "
         >
           {enviando ? (
             <>
@@ -342,7 +350,8 @@ export function InscripcionForm({
 
         <div className="text-center pt-1">
           <p className="text-xs text-muted-foreground">
-            Al enviar autorizas el tratamiento de tus datos personales conforme a nuestra política de privacidad.
+            Al enviar autorizas el tratamiento de tus datos personales conforme a nuestra política
+            de privacidad.
           </p>
           <p className="text-xs text-muted-foreground mt-1">
             ¿Deseas diligenciar el formulario externo?{" "}

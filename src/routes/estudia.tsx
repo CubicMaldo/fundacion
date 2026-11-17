@@ -17,12 +17,12 @@ import { createSeoMeta, getBreadcrumbSchema, getFaqSchema } from "@/lib/seo";
 export const Route = createFileRoute("/estudia")({
   head: () =>
     createSeoMeta({
-      title: "Estudia con FUNASF Colombia | Becas de hasta 90 % — EduFUNASF",
+      title: "Estudia con FUNASF Colombia | Becas de hasta 90 %",
       description:
         "Accede a programas de formación técnica y laboral en alianza: salud, administración, seguridad en el trabajo y validación de bachillerato. Convocatorias de becas de hasta el 90 % en Colombia.",
       canonicalPath: "/estudia",
       keywords:
-        "estudiar con FUNASF, becas FUNASF Colombia, EduFUNASF, becas 90 por ciento, programas tecnicos Cali Atlantico, capacitacion laboral, validacion bachillerato",
+        "estudiar con FUNASF, becas FUNASF Colombia, becas 90 por ciento, programas tecnicos Cali Atlantico, capacitacion laboral, validacion bachillerato",
       jsonLd: [
         getBreadcrumbSchema([
           { name: "Inicio", path: "/" },
@@ -132,7 +132,10 @@ function Estudia() {
             <ul className="text-muted-foreground mt-3 space-y-2 text-sm leading-relaxed">
               {educacionSinFronteras.items.slice(0, 5).map((item) => (
                 <li key={item} className="flex items-start gap-2">
-                  <span aria-hidden className="bg-brand-gold mt-1.5 size-1.5 shrink-0 rounded-full" />
+                  <span
+                    aria-hidden
+                    className="bg-brand-gold mt-1.5 size-1.5 shrink-0 rounded-full"
+                  />
                   <span>{item}</span>
                 </li>
               ))}
@@ -143,7 +146,10 @@ function Estudia() {
             <ul className="text-muted-foreground mt-3 space-y-2 text-sm leading-relaxed">
               {educacionSinFronteras.items.slice(5).map((item) => (
                 <li key={item} className="flex items-start gap-2">
-                  <span aria-hidden className="bg-brand-gold mt-1.5 size-1.5 shrink-0 rounded-full" />
+                  <span
+                    aria-hidden
+                    className="bg-brand-gold mt-1.5 size-1.5 shrink-0 rounded-full"
+                  />
                   <span>{item}</span>
                 </li>
               ))}
@@ -166,10 +172,12 @@ function Estudia() {
           <div>
             <SectionHeading invert title={becas.titulo} description={becas.intro} />
             <p className="text-primary-foreground/80 mt-5 leading-relaxed">{becas.proposito}</p>
-            <p className="text-brand-gold-on-dark mt-8 text-2xl font-semibold">{becas.porcentaje}</p>
+            <p className="text-brand-gold-on-dark mt-8 text-2xl font-semibold">
+              {becas.porcentaje}
+            </p>
             <p className="text-primary-foreground/80 mt-2 text-xs">{becas.aclaracion}</p>
           </div>
-          <div className="bg-primary-foreground/5 rounded-2xl border border-white/10 p-8 backdrop-blur-xs">
+          <div className="bg-primary-foreground/5 rounded-xl border border-white/10 p-8 backdrop-blur-xs">
             <h3 className="font-display text-xl font-semibold text-white">
               Beneficios del programa de apoyo
             </h3>
@@ -191,17 +199,17 @@ function Estudia() {
       </Section>
 
       <Section id="modelo">
-        <SectionHeading
-          title="Cómo funciona nuestra labor"
-          description={modeloAlianzas.intro}
-        />
+        <SectionHeading title="Cómo funciona nuestra labor" description={modeloAlianzas.intro} />
         <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {modeloAlianzas.objetivos.map((obj) => (
             <div
               key={obj}
-              className="bg-card rounded-2xl border border-border p-6 shadow-xs flex items-start gap-3.5"
+              className="bg-card rounded-xl border border-border p-6 flex items-start gap-3.5"
             >
-              <CheckCircle2 className="size-5 text-brand-green shrink-0 mt-0.5" aria-hidden="true" />
+              <CheckCircle2
+                className="size-5 text-brand-green shrink-0 mt-0.5"
+                aria-hidden="true"
+              />
               <p className="text-foreground font-semibold leading-snug">{obj}</p>
             </div>
           ))}
@@ -209,9 +217,7 @@ function Estudia() {
       </Section>
 
       <Section id="faq" tone="soft">
-        <SectionHeading
-          title="Resolvemos tus dudas sobre becas y estudio"
-        />
+        <SectionHeading title="Resolvemos tus dudas sobre becas y estudio" />
         <div className="mt-12 max-w-3xl mx-auto">
           <Accordion type="single" collapsible className="w-full">
             {faq.map((item, i) => (

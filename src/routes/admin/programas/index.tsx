@@ -202,7 +202,7 @@ function AdminProgramasIndex() {
           <select
             value={categoriaFiltro}
             onChange={(e) => setCategoriaFiltro(e.target.value)}
-            className="h-10 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs focus:ring-1 focus:ring-ring"
+            className="h-10 rounded-md border border-input bg-background px-3 py-1 text-sm focus:ring-1 focus:ring-ring"
           >
             <option value="todas">Todas las áreas ({programas.length})</option>
             {categorias.map(([id, label]) => (
@@ -226,7 +226,7 @@ function AdminProgramasIndex() {
       </div>
 
       {/* Tabla de Programas */}
-      <div className="mt-6 rounded-xl border border-border bg-card overflow-hidden shadow-xs">
+      <div className="mt-6 rounded-xl border border-border bg-card overflow-hidden ">
         <Table>
           <TableHeader>
             <TableRow>
@@ -273,7 +273,7 @@ function AdminProgramasIndex() {
                       {item.modalidades.map((m) => (
                         <span
                           key={m}
-                          className="rounded-md bg-muted px-1.5 py-0.5 text-[11px] text-muted-foreground"
+                          className="rounded-md bg-muted px-1.5 py-0.5 text-xs text-muted-foreground"
                         >
                           {m}
                         </span>
@@ -288,7 +288,7 @@ function AdminProgramasIndex() {
                       title="Haz clic para activar o pausar"
                     >
                       {item.activo !== false ? (
-                        <span className="inline-flex items-center gap-1 text-emerald-600 bg-emerald-500/10 px-2 py-0.5 rounded-full">
+                        <span className="inline-flex items-center gap-1 text-success bg-success/10 px-2 py-0.5 rounded-full">
                           <CheckCircle className="size-3" /> Activo
                         </span>
                       ) : (

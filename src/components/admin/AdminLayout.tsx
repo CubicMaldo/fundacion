@@ -42,7 +42,7 @@ export function AdminLayout({ children, title, subtitle }: AdminLayoutProps) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-4 text-center">
-          <div className="flex size-14 items-center justify-center rounded-2xl bg-brand-green/10 text-brand-green">
+          <div className="flex size-14 items-center justify-center rounded-xl bg-brand-green/10 text-brand-green">
             <Loader2 className="size-7 animate-spin" />
           </div>
           <div>

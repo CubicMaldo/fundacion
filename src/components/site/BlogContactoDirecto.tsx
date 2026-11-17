@@ -1,12 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import {
-  MessageCircle,
-  Phone,
-  Mail,
-  GraduationCap,
-  ExternalLink,
-  ShieldCheck,
-} from "lucide-react";
+import { MessageCircle, Phone, Mail, GraduationCap, ExternalLink, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { org, telefonoPrincipal } from "@/data/funasf";
 import type { InfoContactoPost } from "@/services/api";
@@ -46,25 +39,21 @@ export function BlogContactoDirecto({ contacto, postTitulo, categoria }: BlogCon
   const enlaceExterno = contacto?.enlacePostulacion;
 
   return (
-    <section className="my-10 rounded-2xl border border-brand-green/20 bg-gradient-to-br from-emerald-500/5 via-brand-green/5 to-amber-500/5 p-6 sm:p-8 shadow-xs">
+    <section className="my-10 rounded-xl border border-brand-green/20 bg-gradient-to-br from-success/5 via-brand-green/5 to-warning/5 p-6 sm:p-8 ">
       <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
         <div className="max-w-2xl space-y-3">
           <div className="inline-flex items-center gap-2 rounded-full bg-brand-green/10 px-3 py-1 text-xs font-semibold text-brand-green">
             <MessageCircle className="size-3.5" />
             <span>Canal Directo de Orientación</span>
           </div>
-          <h3 className="font-display text-2xl font-bold text-foreground">
-            {tituloBloque}
-          </h3>
-          <p className="text-sm text-muted-foreground leading-relaxed">
-            {descBloque}
-          </p>
+          <h3 className="font-display text-2xl font-bold text-foreground">{tituloBloque}</h3>
+          <p className="text-sm text-muted-foreground leading-relaxed">{descBloque}</p>
         </div>
 
         <div className="flex flex-col sm:flex-row lg:flex-col gap-2.5 shrink-0">
           <Button
             asChild
-            className="bg-brand-green hover:bg-brand-green-deep text-white font-semibold shadow-xs"
+            className="bg-brand-green hover:bg-brand-green-deep text-white font-semibold "
           >
             <a href={waHref} target="_blank" rel="noreferrer">
               <MessageCircle className="size-4 mr-2" />
@@ -80,7 +69,11 @@ export function BlogContactoDirecto({ contacto, postTitulo, categoria }: BlogCon
               </a>
             </Button>
           ) : (
-            <Button asChild variant="outline" className="border-brand-green/30 text-brand-green-deep hover:bg-brand-green/10">
+            <Button
+              asChild
+              variant="outline"
+              className="border-brand-green/30 text-brand-green-deep hover:bg-brand-green/10"
+            >
               <Link to="/inscripcion">
                 <GraduationCap className="size-4 mr-2" />
                 Postularme a Beca
@@ -96,11 +89,14 @@ export function BlogContactoDirecto({ contacto, postTitulo, categoria }: BlogCon
           <Phone className="size-3.5 text-brand-green" />
           <span>{telBloque}</span>
         </a>
-        <a href={`mailto:${correoBloque}`} className="inline-flex items-center gap-1.5 hover:text-foreground">
+        <a
+          href={`mailto:${correoBloque}`}
+          className="inline-flex items-center gap-1.5 hover:text-foreground"
+        >
           <Mail className="size-3.5 text-brand-green" />
           <span>{correoBloque}</span>
         </a>
-        <span className="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400">
+        <span className="inline-flex items-center gap-1.5 text-success dark:text-success">
           <ShieldCheck className="size-3.5" />
           <span>Atención Institucional FUNASF</span>
         </span>

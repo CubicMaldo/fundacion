@@ -164,7 +164,7 @@ export function Footer() {
             <div className="shrink-0">
               <Link
                 to="/admin/login"
-                className="inline-flex items-center gap-2 rounded-lg border border-primary-foreground/20 bg-primary-foreground/5 px-3.5 py-2 text-xs font-medium text-primary-foreground/85 transition-colors hover:bg-primary-foreground/15 hover:text-white hover:border-brand-gold/40 shadow-2xs"
+                className="inline-flex items-center gap-2 rounded-md border border-primary-foreground/20 bg-primary-foreground/5 px-3.5 py-2 text-xs font-medium text-primary-foreground/85 transition-colors hover:bg-primary-foreground/15 hover:text-white hover:border-brand-gold/40 "
               >
                 <Lock className="size-3.5 text-brand-gold-on-dark" />
                 <span>Panel Administrativo</span>
@@ -178,7 +178,7 @@ export function Footer() {
               Todos los derechos reservados.
             </p>
             <p className="text-xs text-primary-foreground/75">
-              EduFUNASF · Gestión Institucional & Académica
+              FUNASF · Gestión Institucional & Académica
             </p>
           </div>
         </div>

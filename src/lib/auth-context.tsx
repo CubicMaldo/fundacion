@@ -4,7 +4,7 @@ import { supabase, isSupabaseConfigured } from "@/integrations/supabase/client";
 
 export { isSupabaseConfigured } from "@/integrations/supabase/client";
 
-export const LOGIN_EMAIL_DOMAIN = "usuarios.edufunasf.org";
+export const LOGIN_EMAIL_DOMAIN = "usuarios.funasf.org";
 
 export type UserRole = "admin" | "editor" | "docente" | "estudiante";
 
@@ -30,7 +30,11 @@ interface AuthContextType {
   isEstudiante: boolean;
   isLoading: boolean;
   isConfigured: boolean;
-  signIn: (identifier: string, password: string, roleHint?: UserRole) => Promise<{ error?: string }>;
+  signIn: (
+    identifier: string,
+    password: string,
+    roleHint?: UserRole,
+  ) => Promise<{ error?: string }>;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
   updateOwnAccount: (params: {
@@ -214,7 +218,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!password) return { error: "Ingresa tu contraseña." };
 
     // Resolver identificador (email directo, o buscar por usuario/documento vía RPC seguro)
-    let emailToUse = raw.includes("@") ? raw.toLowerCase() : `${raw.toLowerCase()}@${LOGIN_EMAIL_DOMAIN}`;
+    let emailToUse = raw.includes("@")
+      ? raw.toLowerCase()
+      : `${raw.toLowerCase()}@${LOGIN_EMAIL_DOMAIN}`;
 
     if (configured) {
       try {
@@ -245,7 +251,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           const p = await fetchProfile(data.user.id, data.user.email ?? "");
           if (p.activo === false) {
             await supabase.auth.signOut();
-            return { error: "Tu cuenta ha sido desactivada temporalmente. Contacta a coordinación académica." };
+            return {
+              error:
+                "Tu cuenta ha sido desactivada temporalmente. Contacta a coordinación académica.",
+            };
           }
           setUser(data.user);
           setProfile(p);
@@ -255,7 +264,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         return { error: "No se pudo obtener la sesión del usuario." };
       } catch (err) {
-        return { error: (err as Error).message || "Error al conectar con el servidor de autenticación." };
+        return {
+          error: (err as Error).message || "Error al conectar con el servidor de autenticación.",
+        };
       }
     }
 

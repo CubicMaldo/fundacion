@@ -100,31 +100,31 @@ function GaleriaPage() {
                 type="button"
                 onClick={() => setSelectedItem(foto)}
                 aria-label={`Ampliar fotografía: ${foto.titulo}`}
-                className="group relative text-left cursor-pointer overflow-hidden rounded-xl border border-border bg-card shadow-xs transition-[border-color,box-shadow] duration-200 hover:border-brand-green/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="group relative text-left cursor-pointer overflow-hidden rounded-xl border border-border bg-card transition-[border-color,box-shadow] duration-200 hover:border-brand-green/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <div className="relative aspect-4/3 overflow-hidden bg-muted">
                   <img
                     src={foto.imagenUrl}
                     alt={foto.altText || foto.titulo}
-                    className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    className="size-full object-cover transition-transform duration-500 "
                     loading="lazy"
                   />
                   {/* Overlay en hover / focus */}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 flex flex-col justify-end p-4 text-white">
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-brand-gold-on-dark">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-brand-gold-on-dark">
                       {foto.categoria}
                     </span>
                     <h2 className="font-semibold text-sm leading-snug mt-0.5 line-clamp-2 text-white">
                       {foto.titulo}
                     </h2>
-                    <div className="mt-2 flex items-center gap-1 text-[11px] text-white/80">
+                    <div className="mt-2 flex items-center gap-1 text-xs text-white/80">
                       <Maximize2 className="size-3" aria-hidden="true" /> Ver en grande
                     </div>
                   </div>
                 </div>
 
                 <div className="p-3.5 block group-hover:hidden sm:hidden">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-brand-brown">
+                  <span className="text-xs font-bold uppercase tracking-wider text-brand-brown">
                     {foto.categoria}
                   </span>
                   <p className="font-medium text-xs text-foreground truncate mt-0.5">
@@ -140,7 +140,7 @@ function GaleriaPage() {
       {/* Lightbox Modal de Imagen en Pantalla Completa */}
       <Dialog open={Boolean(selectedItem)} onOpenChange={() => setSelectedItem(null)}>
         {selectedItem && (
-          <DialogContent className="max-w-4xl p-0 overflow-hidden bg-black/95 border-neutral-800 text-white">
+          <DialogContent className="max-w-4xl p-0 overflow-hidden bg-black/95 border-foreground text-white">
             <div className="relative flex flex-col">
               <div className="relative max-h-[75vh] w-full flex items-center justify-center bg-black">
                 <img

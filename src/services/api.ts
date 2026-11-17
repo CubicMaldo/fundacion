@@ -219,7 +219,7 @@ export const ARTICULOS_DEFAULT: ArticuloBlog[] = [
       mensajeWhatsapp:
         "Hola FUNASF, me interesa postularme a la Beca del 90% en Seguridad y Salud en el Trabajo con diplomados incluidos.",
       telefono: "3232946184",
-      correo: "contacto@edufunasf.org",
+      correo: "contacto@funasf.org",
       enlacePostulacion: "https://forms.gle/kYUoX2v1dewKUrMX8",
     },
   },
@@ -244,7 +244,7 @@ export const ARTICULOS_DEFAULT: ArticuloBlog[] = [
       mensajeWhatsapp:
         "Hola FUNASF, deseo recibir información sobre la modalidad virtual de Seguridad y Salud en el Trabajo.",
       telefono: "3135779384",
-      correo: "contacto@edufunasf.org",
+      correo: "contacto@funasf.org",
       enlacePostulacion: "https://forms.gle/kYUoX2v1dewKUrMX8",
     },
   },
@@ -964,13 +964,6 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   becas: funasfData.becas,
 };
 
-export function sanitizeDomain(str: string): string {
-  if (!str) return str;
-  return str
-    .replace(/@funasf\.org/gi, "@edufunasf.org")
-    .replace(/www\.funasf\.org/gi, "www.edufunasf.org");
-}
-
 export function saveLocalSiteSettingsOverride(partial: {
   contacto?: Partial<SiteContactoConfig> | undefined;
   institucional?: Partial<SiteInstitucionalConfig> | undefined;
@@ -1064,8 +1057,7 @@ export async function getSiteSettings(): Promise<SiteSettings> {
     const telefonoPrincipal = telefonos[0] || DEFAULT_SITE_SETTINGS.contacto.telefonoPrincipal;
     const whatsappLink = `https://wa.me/${cleanPhoneDigits(telefonoPrincipal)}`;
 
-    const rawCorreo = (rawContacto["correo"] as string) || DEFAULT_SITE_SETTINGS.contacto.correo;
-    const correo = sanitizeDomain(rawCorreo);
+    const correo = (rawContacto["correo"] as string) || DEFAULT_SITE_SETTINGS.contacto.correo;
 
     let contacto: SiteContactoConfig = {
       telefonos,

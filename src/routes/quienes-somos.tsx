@@ -24,7 +24,7 @@ export const Route = createFileRoute("/quienes-somos")({
         "Reseña histórica de FUNASF nacida en Panamá y desarrollada en Colombia: misión, visión, sede en Cali, labor comunitaria y proyección en el departamento del Atlántico y Valledupar.",
       canonicalPath: "/quienes-somos",
       keywords:
-        "Quiénes somos FUNASF, FUNASF Colombia, historia FUNASF Panamá Colombia, misión visión FUNASF, sede FUNASF Cali, presencia Atlántico Soledad, EduFUNASF",
+        "Quiénes somos FUNASF, FUNASF Colombia, historia FUNASF Panamá Colombia, misión visión FUNASF, sede FUNASF Cali, presencia Atlántico Soledad",
       jsonLd: [
         getBreadcrumbSchema([
           { name: "Inicio", path: "/" },
@@ -76,11 +76,11 @@ function QuienesSomos() {
               {quienesSomos.destacado}
             </p>
           </div>
-          <div className="aspect-[4/3] w-full overflow-hidden rounded-2xl border border-border shadow-md bg-muted">
+          <div className="aspect-[4/3] w-full overflow-hidden rounded-xl border border-border shadow-md bg-muted">
             <img
               src="/images/sedes/sede-cali.jpg"
               alt="Compromiso social y formación en la sede de FUNASF en Cali, Colombia"
-              className="size-full object-cover transition-transform duration-500 hover:scale-105"
+              className="size-full object-cover transition-transform duration-500 "
               loading="lazy"
               decoding="async"
               width={800}
@@ -138,11 +138,11 @@ function QuienesSomos() {
               ))}
             </div>
           </div>
-          <div className="aspect-[3/4] w-full overflow-hidden rounded-2xl border border-border shadow-md bg-muted">
+          <div className="aspect-[3/4] w-full overflow-hidden rounded-xl border border-border shadow-md bg-muted">
             <img
               src="/images/sedes/sede-panama.jpg"
               alt="Historia y proyección internacional FUNASF — Orígenes en Panamá y expansión a Colombia"
-              className="size-full object-cover transition-transform duration-500 hover:scale-105"
+              className="size-full object-cover transition-transform duration-500 "
               loading="lazy"
               decoding="async"
               width={800}
@@ -153,10 +153,7 @@ function QuienesSomos() {
       </Section>
 
       <Section id="proposito" tone="surface">
-        <SectionHeading
-          title={proposito.titulo}
-          description={proposito.intro}
-        />
+        <SectionHeading title={proposito.titulo} description={proposito.intro} />
         <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {proposito.ejes.map((e) => (
             <article key={e.nombre} className="card-institucional">
@@ -180,10 +177,7 @@ function QuienesSomos() {
       </Section>
 
       <Section id="alcance" tone="soft">
-        <SectionHeading
-          title="Dónde estamos"
-          description={alcance.intro}
-        />
+        <SectionHeading title="Dónde estamos" description={alcance.intro} />
         <div className="mt-10 grid gap-6 sm:grid-cols-2">
           <div className="card-institucional">
             <h3 className="text-brand-green-deep text-base">Presencia actual</h3>
@@ -215,7 +209,7 @@ function QuienesSomos() {
                   <img
                     src={s.imagenUrl as string}
                     alt={`Sede ${s.ciudad}, ${s.pais}`}
-                    className="size-full object-cover transition-transform duration-300 hover:scale-105"
+                    className="size-full object-cover transition-transform duration-300 "
                     loading="lazy"
                     decoding="async"
                     referrerPolicy="no-referrer"

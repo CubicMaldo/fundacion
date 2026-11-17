@@ -134,7 +134,7 @@ function ArticuloDetailPage() {
   if (!articulo) {
     return (
       <div className="container-page py-24 text-center">
-        <div className="max-w-md mx-auto rounded-2xl border border-border bg-card p-8">
+        <div className="max-w-md mx-auto rounded-xl border border-border bg-card p-8">
           <h1 className="text-2xl font-bold text-foreground">Artículo no encontrado</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             El contenido que buscas no existe o ha sido despublicado.
@@ -213,7 +213,7 @@ function ArticuloDetailPage() {
       {/* Imagen Destacada */}
       {articulo.imagenPortada && (
         <div className="container-page max-w-4xl -mt-6 sm:-mt-10">
-          <div className="overflow-hidden rounded-2xl border border-border shadow-lg aspect-21/9 bg-muted">
+          <div className="overflow-hidden rounded-xl border border-border shadow-lg aspect-21/9 bg-muted">
             <picture>
               <source
                 srcSet={articulo.imagenPortada.replace(/\.jpeg$/i, ".webp")}

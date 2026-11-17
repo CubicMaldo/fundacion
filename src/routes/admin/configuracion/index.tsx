@@ -27,7 +27,6 @@ import { useSiteSettings } from "@/lib/site-settings-context";
 import {
   saveLocalSiteSettingsOverride,
   getLocalSiteSettingsOverride,
-  sanitizeDomain,
 } from "@/services/api";
 import { toast } from "sonner";
 import { org, becas, sedes } from "@/data/funasf";
@@ -77,7 +76,7 @@ function AdminConfiguracionPage() {
         if (localOverride.contacto) {
           const c = localOverride.contacto;
           if (c.telefonos) setTelefonos(c.telefonos);
-          if (c.correo) setCorreo(sanitizeDomain(c.correo));
+          if (c.correo) setCorreo(c.correo);
           if (c.instagram) setInstagram(c.instagram);
           if (c.instagramUrl) setInstagramUrl(c.instagramUrl);
           if (c.direccionPrincipal) setDireccionPrincipal(c.direccionPrincipal);
@@ -113,7 +112,7 @@ function AdminConfiguracionPage() {
             const v = row.valor as any;
             if (row.clave === "contacto" && v) {
               if (v.telefonos && !localOverride?.contacto?.telefonos) setTelefonos(v.telefonos);
-              if (v.correo && !localOverride?.contacto?.correo) setCorreo(sanitizeDomain(v.correo));
+              if (v.correo && !localOverride?.contacto?.correo) setCorreo(v.correo);
               if (v.instagram && !localOverride?.contacto?.instagram) setInstagram(v.instagram);
               if (v.instagramUrl && !localOverride?.contacto?.instagramUrl)
                 setInstagramUrl(v.instagramUrl);
@@ -185,7 +184,7 @@ function AdminConfiguracionPage() {
 
     const configContacto = {
       telefonos: telefonos.filter((t) => t.trim().length > 0),
-      correo: sanitizeDomain(correo),
+      correo,
       instagram,
       instagramUrl,
       direccionPrincipal,
@@ -279,7 +278,7 @@ function AdminConfiguracionPage() {
       </div>
 
       {!isAdmin && (
-        <div className="mt-4 rounded-lg bg-amber-500/10 border border-amber-500/20 p-3 text-xs text-amber-800 dark:text-amber-300">
+        <div className="mt-4 rounded-md bg-warning/10 border border-warning/20 p-3 text-xs text-warning-deep dark:text-warning-border">
           Nota: Estás conectado con rol de Editor. Solo los Administradores tienen permisos para
           modificar la configuración institucional.
         </div>
@@ -294,7 +293,7 @@ function AdminConfiguracionPage() {
 
         {/* TAB 1: CONTACTO */}
         <TabsContent value="contacto" className="mt-6 space-y-6">
-          <div className="rounded-xl border border-border bg-card p-6 shadow-xs space-y-6">
+          <div className="rounded-xl border border-border bg-card p-6 space-y-6">
             <h3 className="font-semibold text-base text-foreground">
               Líneas de Atención y Canales Digitales
             </h3>
@@ -437,7 +436,7 @@ function AdminConfiguracionPage() {
 
         {/* TAB 2: INSTITUCIONAL */}
         <TabsContent value="institucional" className="mt-6 space-y-6">
-          <div className="rounded-xl border border-border bg-card p-6 shadow-xs space-y-4">
+          <div className="rounded-xl border border-border bg-card p-6 space-y-4">
             <h3 className="font-semibold text-base text-foreground">Identidad Legal y Eslóganes</h3>
 
             <div className="grid gap-4 sm:grid-cols-3">
@@ -495,7 +494,7 @@ function AdminConfiguracionPage() {
 
         {/* TAB 3: BECAS */}
         <TabsContent value="becas" className="mt-6 space-y-6">
-          <div className="rounded-xl border border-border bg-card p-6 shadow-xs space-y-4">
+          <div className="rounded-xl border border-border bg-card p-6 space-y-4">
             <h3 className="font-semibold text-base text-foreground">
               Parámetros del Programa de Becas
             </h3>

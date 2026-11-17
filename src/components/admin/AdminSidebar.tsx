@@ -65,21 +65,21 @@ export function AdminSidebar({ mobileOpen = false, onCloseMobile }: AdminSidebar
 
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex h-full w-64 flex-col border-r border-border bg-card text-card-foreground shadow-sm transition-transform duration-200 md:static md:translate-x-0",
+          "fixed inset-y-0 left-0 z-50 flex h-full w-64 flex-col border-r border-border bg-card text-card-foreground transition-transform duration-200 md:sticky md:top-0 md:h-screen md:shrink-0 md:translate-x-0",
           mobileOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0",
         )}
       >
         {/* Cabecera Sidebar */}
         <div className="flex h-16 items-center justify-between border-b border-border px-4">
           <Link to="/admin" className="flex items-center gap-2.5">
-            <div className="flex size-9 items-center justify-center rounded-lg bg-white border border-border/80 p-1 shadow-xs shrink-0">
+            <div className="flex size-9 items-center justify-center rounded-md bg-white border border-border/80 p-1 shrink-0">
               <EmblemSvg />
             </div>
             <div>
               <span className="block text-sm font-semibold tracking-tight text-foreground">
                 FUNASF CMS
               </span>
-              <span className="block text-[11px] text-muted-foreground font-medium">
+              <span className="block text-xs text-muted-foreground font-medium">
                 Panel Administrativo
               </span>
             </div>
@@ -110,7 +110,7 @@ export function AdminSidebar({ mobileOpen = false, onCloseMobile }: AdminSidebar
               <div className="flex items-center gap-1.5 mt-0.5">
                 <span
                   className={cn(
-                    "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-wide uppercase",
+                    "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold tracking-wide uppercase",
                     isAdmin
                       ? "bg-brand-green/15 text-brand-green-deep"
                       : "bg-brand-brown/15 text-brand-brown",
@@ -124,7 +124,7 @@ export function AdminSidebar({ mobileOpen = false, onCloseMobile }: AdminSidebar
           </div>
 
           {!isConfigured && (
-            <div className="mt-3 rounded-md bg-amber-500/10 border border-amber-500/20 p-2 text-[11px] text-amber-700 dark:text-amber-400">
+            <div className="mt-3 rounded-md bg-warning/10 border border-warning/20 p-2 text-xs text-warning-deep dark:text-warning-deep">
               Modo local / demostración activo.
             </div>
           )}
@@ -143,9 +143,9 @@ export function AdminSidebar({ mobileOpen = false, onCloseMobile }: AdminSidebar
                   to={item.to}
                   onClick={onCloseMobile}
                   className={cn(
-                    "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+                    "flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors",
                     active
-                      ? "bg-brand-green text-primary-foreground font-semibold shadow-xs"
+                      ? "bg-brand-green text-primary-foreground font-semibold "
                       : "text-muted-foreground hover:bg-muted hover:text-foreground",
                   )}
                 >
@@ -167,7 +167,7 @@ export function AdminSidebar({ mobileOpen = false, onCloseMobile }: AdminSidebar
             href="/"
             target="_blank"
             rel="noreferrer"
-            className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+            className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
           >
             <ExternalLink className="size-4 shrink-0" />
             <span>Ver sitio web</span>
@@ -175,7 +175,7 @@ export function AdminSidebar({ mobileOpen = false, onCloseMobile }: AdminSidebar
           <button
             type="button"
             onClick={() => signOut()}
-            className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-destructive hover:bg-destructive/10 transition-colors"
+            className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm text-destructive hover:bg-destructive/10 transition-colors"
           >
             <LogOut className="size-4 shrink-0" />
             <span>Cerrar sesión</span>

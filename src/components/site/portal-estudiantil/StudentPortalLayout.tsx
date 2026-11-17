@@ -17,10 +17,30 @@ import { org } from "@/data/funasf";
 import { useAuth } from "@/lib/auth-context";
 
 const PORTAL_TABS = [
-  { hash: "#expediente", label: "Registro de Notas", mobileLabel: "Consulta de Notas", icon: GraduationCap },
-  { hash: "#plataformas", label: "Aulas Virtuales", mobileLabel: "Aulas y Plataformas", icon: Laptop },
-  { hash: "#tramites", label: "Trámites y Certificados", mobileLabel: "Trámites y Certificados", icon: FileText },
-  { hash: "#calendario", label: "Calendario Académico", mobileLabel: "Calendario Académico", icon: Calendar },
+  {
+    hash: "#expediente",
+    label: "Registro de Notas",
+    mobileLabel: "Consulta de Notas",
+    icon: GraduationCap,
+  },
+  {
+    hash: "#plataformas",
+    label: "Aulas Virtuales",
+    mobileLabel: "Aulas y Plataformas",
+    icon: Laptop,
+  },
+  {
+    hash: "#tramites",
+    label: "Trámites y Certificados",
+    mobileLabel: "Trámites y Certificados",
+    icon: FileText,
+  },
+  {
+    hash: "#calendario",
+    label: "Calendario Académico",
+    mobileLabel: "Calendario Académico",
+    icon: Calendar,
+  },
 ] as const;
 
 export function StudentPortalLayout({ children }: { children: React.ReactNode }) {
@@ -44,7 +64,7 @@ export function StudentPortalLayout({ children }: { children: React.ReactNode })
   return (
     <div className="min-h-screen flex flex-col bg-background font-sans text-foreground">
       {/* 1. Header Superior Específico del Portal de Estudiantes */}
-      <header className="sticky top-0 z-40 bg-card border-b border-border/90 shadow-2xs">
+      <header className="sticky top-0 z-40 bg-card border-b border-border/90 ">
         <div className="container-page flex h-16 items-center justify-between gap-4">
           {/* Identidad de Marca Institucional */}
           <div className="flex items-center gap-3">
@@ -52,19 +72,19 @@ export function StudentPortalLayout({ children }: { children: React.ReactNode })
               to="/portal-estudiantil"
               className="flex items-center gap-2.5 transition-opacity hover:opacity-90"
             >
-              <div className="flex size-9 items-center justify-center rounded-xl bg-brand-green text-white shadow-xs">
+              <div className="flex size-9 items-center justify-center rounded-xl bg-brand-green text-white ">
                 <GraduationCap className="size-5" />
               </div>
               <div className="flex flex-col">
                 <div className="flex items-center gap-1.5">
                   <span className="font-display font-bold text-sm text-foreground tracking-tight">
-                    EduFUNASF
+                    FUNASF
                   </span>
-                  <span className="inline-flex items-center rounded-md bg-brand-green/10 px-1.5 py-0.5 text-[11px] font-semibold text-brand-green ring-1 ring-brand-green/20">
+                  <span className="inline-flex items-center rounded-md bg-brand-green/10 px-1.5 py-0.5 text-xs font-semibold text-brand-green ring-1 ring-brand-green/20">
                     Estudiantes
                   </span>
                 </div>
-                <span className="text-[11px] text-muted-foreground -mt-0.5">
+                <span className="text-xs text-muted-foreground -mt-0.5">
                   Fundación Amigos Sin Fronteras
                 </span>
               </div>
@@ -88,9 +108,7 @@ export function StudentPortalLayout({ children }: { children: React.ReactNode })
                   <span className="text-xs font-semibold text-foreground leading-tight">
                     {profile?.nombre_completo || "Estudiante"}
                   </span>
-                  <span className="text-[11px] text-muted-foreground leading-tight">
-                    {user.email}
-                  </span>
+                  <span className="text-xs text-muted-foreground leading-tight">{user.email}</span>
                 </div>
                 <Button
                   variant="outline"
@@ -144,7 +162,7 @@ export function StudentPortalLayout({ children }: { children: React.ReactNode })
                     setMenuAbierto(false);
                   }}
                   aria-current={isActive ? "location" : undefined}
-                  className={`block rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
+                  className={`block rounded-md px-3 py-2 text-xs font-semibold transition-colors ${
                     isActive
                       ? "bg-brand-green/10 text-brand-green-deep"
                       : "text-foreground/80 hover:bg-muted"
@@ -157,7 +175,7 @@ export function StudentPortalLayout({ children }: { children: React.ReactNode })
             <div className="border-t border-border pt-2">
               <a
                 href={mainSiteUrl}
-                className="block rounded-lg px-3 py-2 text-xs text-brand-green font-medium"
+                className="block rounded-md px-3 py-2 text-xs text-brand-green font-medium"
               >
                 ← Volver al sitio web principal
               </a>
@@ -169,7 +187,7 @@ export function StudentPortalLayout({ children }: { children: React.ReactNode })
       {/* 2. Barra de Navegación de Pestañas del Portal (Optimizada para Móvil y Desktop) */}
       <nav
         aria-label="Navegación del portal de estudiantes"
-        className="bg-card border-b border-border/80 sticky top-16 z-30 shadow-2xs"
+        className="bg-card border-b border-border/80 sticky top-16 z-30 "
       >
         <div className="container-page flex items-center gap-2 overflow-x-auto py-2 scrollbar-none">
           {PORTAL_TABS.map((tab) => {
@@ -181,9 +199,9 @@ export function StudentPortalLayout({ children }: { children: React.ReactNode })
                 href={tab.hash}
                 onClick={() => setActiveHash(tab.hash)}
                 aria-current={isActive ? "location" : undefined}
-                className={`inline-flex shrink-0 items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg border transition-colors ${
+                className={`inline-flex shrink-0 items-center gap-1.5 px-3 py-1.5 text-xs rounded-md border transition-colors ${
                   isActive
-                    ? "bg-brand-green text-white border-brand-green font-semibold shadow-2xs"
+                    ? "bg-brand-green text-white border-brand-green font-semibold "
                     : "font-medium text-foreground/80 hover:text-brand-green hover:bg-muted/60 border-border/70"
                 }`}
               >
@@ -202,7 +220,7 @@ export function StudentPortalLayout({ children }: { children: React.ReactNode })
       <footer className="border-t border-border bg-card py-8 text-xs text-muted-foreground">
         <div className="container-page flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <span className="font-bold text-foreground">EduFUNASF</span>
+            <span className="font-bold text-foreground">FUNASF</span>
             <span>—</span>
             <span>Campus Virtual & Secretaría Académica</span>
           </div>

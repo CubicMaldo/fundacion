@@ -6,7 +6,7 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
-const INTERNAL_DOMAIN = "usuarios.edufunasf.org";
+const INTERNAL_DOMAIN = "usuarios.funasf.org";
 
 function slugifyUsername(text: string): string {
   return text

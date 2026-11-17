@@ -19,7 +19,7 @@ import { AdminLayout } from "@/components/admin/AdminLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
+import { Badge, tonoEstado } from "@/components/ui/badge";
 import {
   Table,
   TableBody,
@@ -177,9 +177,7 @@ function AdminUsuariosPage() {
 
   const cambiarRol = async (userId: string, targetRol: UserRole) => {
     const prev = [...usuarios];
-    setUsuarios((current) =>
-      current.map((u) => (u.id === userId ? { ...u, rol: targetRol } : u)),
-    );
+    setUsuarios((current) => current.map((u) => (u.id === userId ? { ...u, rol: targetRol } : u)));
 
     const res = await actualizarUsuarioBackend({ id: userId, rol: targetRol });
     if (!res.ok) {
@@ -263,7 +261,10 @@ function AdminUsuariosPage() {
       toast.error("El número de documento es obligatorio para estudiantes y docentes.");
       return;
     }
-    const cleanUser = nuevoUsuario.trim().toLowerCase().replace(/[^a-z0-9._-]/g, "");
+    const cleanUser = nuevoUsuario
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9._-]/g, "");
     const pass = nuevoPassword.trim() || cleanDoc || "Funasf2026*";
     if (pass.length < 6) {
       toast.error("La contraseña o documento debe tener al menos 6 caracteres.");
@@ -317,10 +318,10 @@ function AdminUsuariosPage() {
     const identificador = cred.documento || cred.usuario;
     const portalUrl =
       cred.rol === "estudiante"
-        ? "https://edufunasf.org/portal-estudiantil"
+        ? "https://funasf.org/portal-estudiantil"
         : cred.rol === "docente"
-          ? "https://edufunasf.org/docente"
-          : "https://edufunasf.org/admin/login";
+          ? "https://funasf.org/docente"
+          : "https://funasf.org/admin/login";
     const texto = `Credenciales FUNASF - ${cred.nombre}\nPortal: ${portalUrl}\nDocumento / Usuario: ${identificador}\nContraseña: ${cred.password}`;
     navigator.clipboard.writeText(texto);
     toast.success("Credenciales copiadas al portapapeles.");
@@ -330,7 +331,7 @@ function AdminUsuariosPage() {
     return (
       <AdminLayout title="Acceso Restringido">
         <div className="py-12">
-          <Alert variant="destructive" className="max-w-xl mx-auto rounded-2xl">
+          <Alert variant="destructive" className="max-w-xl mx-auto rounded-xl">
             <ShieldAlert className="size-5" />
             <AlertTitle className="text-base font-bold">Permisos insuficientes</AlertTitle>
             <AlertDescription className="text-xs mt-1">
@@ -361,7 +362,7 @@ function AdminUsuariosPage() {
       subtitle="Administración centralizada de Estudiantes, Docentes, Editores y Administradores de FUNASF."
     >
       {/* Controles y Botón de Creación */}
-      <div className="mb-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+      <div className="mb-6 rounded-xl border border-border bg-white p-5 ">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-1.5">
             <Button
@@ -376,7 +377,7 @@ function AdminUsuariosPage() {
               size="sm"
               variant={filtroRol === "estudiante" ? "default" : "outline"}
               onClick={() => setFiltroRol("estudiante")}
-              className={`text-xs h-8 ${filtroRol === "estudiante" ? "bg-emerald-600 hover:bg-emerald-700 text-white" : ""}`}
+              className={`text-xs h-8 ${filtroRol === "estudiante" ? "bg-success hover:bg-success text-white" : ""}`}
             >
               <GraduationCap className="size-3.5 mr-1" />
               Estudiantes ({usuarios.filter((u) => u.rol === "estudiante").length})
@@ -385,7 +386,7 @@ function AdminUsuariosPage() {
               size="sm"
               variant={filtroRol === "docente" ? "default" : "outline"}
               onClick={() => setFiltroRol("docente")}
-              className={`text-xs h-8 ${filtroRol === "docente" ? "bg-blue-600 hover:bg-blue-700 text-white" : ""}`}
+              className={`text-xs h-8 ${filtroRol === "docente" ? "bg-info hover:bg-info text-white" : ""}`}
             >
               <BookOpen className="size-3.5 mr-1" />
               Docentes ({usuarios.filter((u) => u.rol === "docente").length})
@@ -394,7 +395,7 @@ function AdminUsuariosPage() {
               size="sm"
               variant={filtroRol === "admin" ? "default" : "outline"}
               onClick={() => setFiltroRol("admin")}
-              className={`text-xs h-8 ${filtroRol === "admin" ? "bg-amber-600 hover:bg-amber-700 text-white" : ""}`}
+              className={`text-xs h-8 ${filtroRol === "admin" ? "bg-warning hover:bg-warning text-white" : ""}`}
             >
               <Shield className="size-3.5 mr-1" />
               Admins ({usuarios.filter((u) => u.rol === "admin").length})
@@ -403,7 +404,7 @@ function AdminUsuariosPage() {
 
           <div className="flex items-center gap-2">
             <div className="relative w-full sm:w-60">
-              <Search className="absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-slate-400" />
+              <Search className="absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
               <Input
                 placeholder="Buscar por nombre, usuario, cédula..."
                 value={busqueda}
@@ -417,7 +418,7 @@ function AdminUsuariosPage() {
                 setCredencialesCreadas(null);
                 setModalCrearOpen(true);
               }}
-              className="bg-brand-green hover:bg-brand-green-deep text-white text-xs font-semibold h-8 shrink-0 shadow-xs"
+              className="bg-brand-green hover:bg-brand-green-deep text-white text-xs font-semibold h-8 shrink-0 "
             >
               <UserPlus className="size-3.5 mr-1.5" />
               Nueva Cuenta
@@ -427,28 +428,34 @@ function AdminUsuariosPage() {
       </div>
 
       {/* Tabla de Usuarios */}
-      <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-xs">
+      <div className="rounded-xl border border-border bg-white overflow-hidden ">
         <Table>
           <TableHeader>
-            <TableRow className="bg-slate-50/70">
-              <TableHead className="text-xs font-bold text-slate-800">Usuario / Nombre</TableHead>
-              <TableHead className="text-xs font-bold text-slate-800">Identificación / Teléfono</TableHead>
-              <TableHead className="text-xs font-bold text-slate-800 text-center">Rol</TableHead>
-              <TableHead className="text-xs font-bold text-slate-800 text-center">Estado</TableHead>
-              <TableHead className="text-xs font-bold text-slate-800 text-right">Acciones</TableHead>
+            <TableRow className="bg-surface/70">
+              <TableHead className="text-xs font-bold text-foreground">Usuario / Nombre</TableHead>
+              <TableHead className="text-xs font-bold text-foreground">
+                Identificación / Teléfono
+              </TableHead>
+              <TableHead className="text-xs font-bold text-foreground text-center">Rol</TableHead>
+              <TableHead className="text-xs font-bold text-foreground text-center">
+                Estado
+              </TableHead>
+              <TableHead className="text-xs font-bold text-foreground text-right">
+                Acciones
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {loading ? (
               <TableRow>
-                <TableCell colSpan={5} className="text-center py-12 text-slate-500 text-xs">
-                  <Loader2 className="size-6 animate-spin mx-auto text-emerald-600 mb-2" />
+                <TableCell colSpan={5} className="text-center py-12 text-muted-foreground text-xs">
+                  <Loader2 className="size-6 animate-spin mx-auto text-success mb-2" />
                   Consultando base de datos de usuarios...
                 </TableCell>
               </TableRow>
             ) : usuariosFiltrados.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={5} className="text-center py-12 text-slate-500 text-xs">
+                <TableCell colSpan={5} className="text-center py-12 text-muted-foreground text-xs">
                   No se encontraron usuarios registrados con el filtro actual.
                 </TableCell>
               </TableRow>
@@ -456,34 +463,32 @@ function AdminUsuariosPage() {
               usuariosFiltrados.map((u) => {
                 const esYo = user && u.id === user.id;
                 return (
-                  <TableRow key={u.id} className="hover:bg-slate-50/60">
+                  <TableRow key={u.id} className="hover:bg-surface/60">
                     <TableCell>
                       <div className="flex items-center gap-3">
                         <div
                           className={`flex size-8 items-center justify-center rounded-full font-bold text-xs ${
                             u.rol === "admin"
-                              ? "bg-amber-100 text-amber-900"
+                              ? "bg-warning-soft text-warning-deep"
                               : u.rol === "docente"
-                                ? "bg-blue-100 text-blue-900"
-                                : "bg-emerald-100 text-emerald-900"
+                                ? "bg-info-soft text-info-deep"
+                                : "bg-success-soft text-success-deep"
                           }`}
                         >
                           {(u.nombre_completo?.[0] || u.email[0] || "U").toUpperCase()}
                         </div>
                         <div>
-                          <p className="font-semibold text-xs text-slate-900 flex items-center gap-1.5">
+                          <p className="font-semibold text-xs text-foreground flex items-center gap-1.5">
                             {u.nombre_completo || "Usuario"}
                             {esYo && (
-                              <span className="rounded-md bg-slate-100 px-1.5 py-0.2 text-[9px] font-bold text-slate-600">
+                              <span className="rounded-md bg-surface-strong px-1.5 py-0.2 text-xs font-bold text-muted-foreground">
                                 Tú
                               </span>
                             )}
                           </p>
-                          <div className="flex items-center gap-1.5 text-[10px] text-slate-500">
+                          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                             {u.usuario && (
-                              <span className="font-mono font-bold text-emerald-700">
-                                @{u.usuario}
-                              </span>
+                              <span className="font-mono font-bold text-success">@{u.usuario}</span>
                             )}
                             <span className="truncate max-w-[180px]">{u.email}</span>
                           </div>
@@ -491,30 +496,30 @@ function AdminUsuariosPage() {
                       </div>
                     </TableCell>
 
-                    <TableCell className="text-xs text-slate-600">
+                    <TableCell className="text-xs text-muted-foreground">
                       <div>
                         {u.documento ? (
                           <span className="font-mono font-medium">CC {u.documento}</span>
                         ) : (
-                          <span className="text-slate-400 italic">Sin documento</span>
+                          <span className="text-muted-foreground italic">Sin documento</span>
                         )}
                       </div>
                       {u.telefono && (
-                        <div className="text-[10px] text-slate-500">{u.telefono}</div>
+                        <div className="text-xs text-muted-foreground">{u.telefono}</div>
                       )}
                     </TableCell>
 
                     <TableCell className="text-center">
                       <Badge
                         variant="outline"
-                        className={`capitalize text-[10px] font-semibold ${
+                        className={`capitalize text-xs font-semibold ${
                           u.rol === "admin"
-                            ? "bg-amber-50 text-amber-800 border-amber-300"
+                            ? tonoEstado.warning
                             : u.rol === "docente"
-                              ? "bg-blue-50 text-blue-800 border-blue-300"
+                              ? tonoEstado.info
                               : u.rol === "editor"
-                                ? "bg-purple-50 text-purple-800 border-purple-300"
-                                : "bg-emerald-50 text-emerald-800 border-emerald-300"
+                                ? tonoEstado.info
+                                : tonoEstado.success
                         }`}
                       >
                         {u.rol === "admin" ? (
@@ -530,15 +535,15 @@ function AdminUsuariosPage() {
 
                     <TableCell className="text-center">
                       {esYo ? (
-                        <Badge className="bg-emerald-600 text-white text-[10px]">Activo</Badge>
+                        <Badge className="bg-success text-white text-xs">Activo</Badge>
                       ) : (
                         <button
                           type="button"
                           onClick={() => toggleActivo(u.id, u.activo)}
-                          className={`text-[10px] font-bold px-2 py-0.5 rounded-full border transition-all ${
+                          className={`text-xs font-bold px-2 py-0.5 rounded-full border transition-all ${
                             u.activo
-                              ? "bg-emerald-50 text-emerald-700 border-emerald-300 hover:bg-emerald-100"
-                              : "bg-slate-100 text-slate-400 border-slate-300 hover:bg-slate-200"
+                              ? "bg-success-soft text-success border-success-border hover:bg-success-soft"
+                              : "bg-surface-strong text-muted-foreground border-border-strong hover:bg-border"
                           }`}
                         >
                           {u.activo ? "Activo" : "Inactivo"}
@@ -553,7 +558,7 @@ function AdminUsuariosPage() {
                           variant="outline"
                           size="sm"
                           onClick={() => abrirModalEdicion(u)}
-                          className="h-7 px-2.5 text-[11px] font-medium"
+                          className="h-7 px-2.5 text-xs font-medium"
                         >
                           <Pencil className="size-3 mr-1" />
                           Editar / Clave
@@ -562,7 +567,7 @@ function AdminUsuariosPage() {
                           <select
                             value={u.rol}
                             onChange={(e) => cambiarRol(u.id, e.target.value as UserRole)}
-                            className="text-xs border border-slate-300 rounded-lg px-2 py-1 bg-white text-slate-800 font-medium h-7"
+                            className="text-xs border border-border-strong rounded-md px-2 py-1 bg-white text-foreground font-medium h-7"
                           >
                             <option value="estudiante">Estudiante</option>
                             <option value="docente">Docente</option>
@@ -582,12 +587,14 @@ function AdminUsuariosPage() {
 
       {/* DIÁLOGO: CREAR NUEVA CUENTA DE USUARIO */}
       <Dialog open={modalCrearOpen} onOpenChange={setModalCrearOpen}>
-        <DialogContent className="rounded-2xl max-w-md">
+        <DialogContent className="rounded-xl max-w-md">
           <DialogHeader>
-            <DialogTitle className="text-base font-bold text-slate-900">
-              {credencialesCreadas ? "Credenciales de Acceso Generadas" : "Crear Nueva Cuenta de Usuario"}
+            <DialogTitle className="text-base font-bold text-foreground">
+              {credencialesCreadas
+                ? "Credenciales de Acceso Generadas"
+                : "Crear Nueva Cuenta de Usuario"}
             </DialogTitle>
-            <DialogDescription className="text-xs text-slate-500">
+            <DialogDescription className="text-xs text-muted-foreground">
               {credencialesCreadas
                 ? "Comparte estos datos de ingreso con el usuario. Puede ingresar con su número de documento o su nombre de usuario."
                 : "Registra un estudiante, docente o administrador para habilitar su acceso inmediato al portal."}
@@ -596,33 +603,33 @@ function AdminUsuariosPage() {
 
           {credencialesCreadas ? (
             <div className="space-y-4 py-2">
-              <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-4 space-y-2 text-xs">
-                <div className="flex items-center gap-2 text-emerald-800 font-bold text-sm">
-                  <CheckCircle2 className="size-4 text-emerald-600" />
+              <div className="rounded-xl bg-success-soft border border-success-border p-4 space-y-2 text-xs">
+                <div className="flex items-center gap-2 text-success-deep font-bold text-sm">
+                  <CheckCircle2 className="size-4 text-success" />
                   {credencialesCreadas.nombre}
                 </div>
                 <div className="grid grid-cols-2 gap-2 pt-1">
                   <div>
-                    <span className="text-[10px] uppercase font-bold text-slate-500 block">
+                    <span className="text-xs uppercase font-bold text-muted-foreground block">
                       Documento de Ingreso
                     </span>
-                    <span className="font-mono font-bold text-slate-900">
+                    <span className="font-mono font-bold text-foreground">
                       {credencialesCreadas.documento || "N/A"}
                     </span>
                   </div>
                   <div>
-                    <span className="text-[10px] uppercase font-bold text-slate-500 block">
+                    <span className="text-xs uppercase font-bold text-muted-foreground block">
                       Usuario Alterno
                     </span>
-                    <span className="font-mono font-bold text-emerald-700">
+                    <span className="font-mono font-bold text-success">
                       @{credencialesCreadas.usuario}
                     </span>
                   </div>
-                  <div className="col-span-2 pt-1 border-t border-emerald-200/60">
-                    <span className="text-[10px] uppercase font-bold text-slate-500 block">
+                  <div className="col-span-2 pt-1 border-t border-success-border/60">
+                    <span className="text-xs uppercase font-bold text-muted-foreground block">
                       Contraseña Inicial
                     </span>
-                    <span className="font-mono font-bold text-sm text-slate-900">
+                    <span className="font-mono font-bold text-sm text-foreground">
                       {credencialesCreadas.password}
                     </span>
                   </div>
@@ -644,11 +651,11 @@ function AdminUsuariosPage() {
                   <Button
                     asChild
                     size="sm"
-                    className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs"
+                    className="flex-1 bg-success hover:bg-success text-white text-xs"
                   >
                     <a
                       href={`https://wa.me/${cleanPhoneDigits(credencialesCreadas.telefono)}?text=${encodeURIComponent(
-                        `Hola ${credencialesCreadas.nombre}, tu cuenta académica en FUNASF ha sido habilitada.\n\n📌 Ingresa con tu documento: ${credencialesCreadas.documento || credencialesCreadas.usuario}\n🔑 Contraseña inicial: ${credencialesCreadas.password}\n🌐 Portal: https://edufunasf.org/${credencialesCreadas.rol === "docente" ? "docente" : "portal-estudiantil"}`,
+                        `Hola ${credencialesCreadas.nombre}, tu cuenta académica en FUNASF ha sido habilitada.\n\n📌 Ingresa con tu documento: ${credencialesCreadas.documento || credencialesCreadas.usuario}\n🔑 Contraseña inicial: ${credencialesCreadas.password}\n🌐 Portal: https://funasf.org/${credencialesCreadas.rol === "docente" ? "docente" : "portal-estudiantil"}`,
                       )}`}
                       target="_blank"
                       rel="noreferrer"
@@ -668,7 +675,7 @@ function AdminUsuariosPage() {
                     setCredencialesCreadas(null);
                     setModalCrearOpen(false);
                   }}
-                  className="w-full bg-slate-900 text-white text-xs"
+                  className="w-full bg-foreground text-white text-xs"
                 >
                   Cerrar
                 </Button>
@@ -681,7 +688,7 @@ function AdminUsuariosPage() {
                 <select
                   value={nuevoRol}
                   onChange={(e) => setNuevoRol(e.target.value as UserRole)}
-                  className="w-full text-xs rounded-lg border border-slate-300 p-2 bg-white font-medium"
+                  className="w-full text-xs rounded-md border border-border-strong p-2 bg-white font-medium"
                 >
                   <option value="estudiante">Estudiante</option>
                   <option value="docente">Docente</option>
@@ -704,7 +711,8 @@ function AdminUsuariosPage() {
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <Label className="text-xs font-semibold">
-                    Documento (CC/TI) {nuevoRol === "estudiante" || nuevoRol === "docente" ? "*" : ""}
+                    Documento (CC/TI){" "}
+                    {nuevoRol === "estudiante" || nuevoRol === "docente" ? "*" : ""}
                   </Label>
                   <Input
                     placeholder="1005847291"
@@ -749,8 +757,9 @@ function AdminUsuariosPage() {
                 </div>
               </div>
 
-              <p className="text-[11px] text-slate-500 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
-                El usuario podrá iniciar sesión ingresando su <strong>Número de Documento</strong> (o usuario) y su contraseña inicial.
+              <p className="text-xs text-muted-foreground bg-surface p-2.5 rounded-md border border-border">
+                El usuario podrá iniciar sesión ingresando su <strong>Número de Documento</strong>{" "}
+                (o usuario) y su contraseña inicial.
               </p>
 
               <DialogFooter className="pt-2">
@@ -787,12 +796,12 @@ function AdminUsuariosPage() {
         open={Boolean(usuarioEditando)}
         onOpenChange={(open) => !open && setUsuarioEditando(null)}
       >
-        <DialogContent className="rounded-2xl max-w-md">
+        <DialogContent className="rounded-xl max-w-md">
           <DialogHeader>
-            <DialogTitle className="text-base font-bold text-slate-900">
+            <DialogTitle className="text-base font-bold text-foreground">
               Editar Usuario y Contraseña
             </DialogTitle>
-            <DialogDescription className="text-xs text-slate-500">
+            <DialogDescription className="text-xs text-muted-foreground">
               Actualiza los datos de identificación o asigna una nueva contraseña de acceso para{" "}
               <strong>{usuarioEditando?.nombre_completo || usuarioEditando?.email}</strong>.
             </DialogDescription>
@@ -837,7 +846,7 @@ function AdminUsuariosPage() {
                 value={editRol}
                 onChange={(e) => setEditRol(e.target.value as UserRole)}
                 disabled={Boolean(user && usuarioEditando?.id === user.id)}
-                className="w-full text-xs rounded-lg border border-slate-300 p-2 bg-white font-medium disabled:opacity-60"
+                className="w-full text-xs rounded-md border border-border-strong p-2 bg-white font-medium disabled:opacity-60"
               >
                 <option value="estudiante">Estudiante</option>
                 <option value="docente">Docente</option>
@@ -846,9 +855,9 @@ function AdminUsuariosPage() {
               </select>
             </div>
 
-            <div className="rounded-xl bg-amber-50/70 border border-amber-200 p-3 space-y-1.5">
-              <Label className="text-xs font-bold text-amber-950 flex items-center gap-1.5">
-                <KeyRound className="size-3.5 text-amber-700" />
+            <div className="rounded-xl bg-warning-soft/70 border border-warning-border p-3 space-y-1.5">
+              <Label className="text-xs font-bold text-warning-deep flex items-center gap-1.5">
+                <KeyRound className="size-3.5 text-warning-deep" />
                 Restablecer Contraseña (Opcional)
               </Label>
               <Input
@@ -862,7 +871,7 @@ function AdminUsuariosPage() {
                 <button
                   type="button"
                   onClick={() => setEditPassword(editDocumento.trim())}
-                  className="text-[11px] font-semibold text-amber-800 underline hover:text-amber-950"
+                  className="text-xs font-semibold text-warning-deep underline hover:text-warning-deep"
                 >
                   Usar número de documento ({editDocumento.trim()}) como nueva contraseña
                 </button>

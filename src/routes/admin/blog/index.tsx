@@ -181,7 +181,7 @@ function AdminBlogIndexPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-1 border border-border rounded-lg p-1 bg-background">
+          <div className="flex items-center gap-1 border border-border rounded-md p-1 bg-background">
             <Button
               type="button"
               size="sm"
@@ -223,7 +223,7 @@ function AdminBlogIndexPage() {
         </div>
       </div>
 
-      <div className="mt-6 rounded-xl border border-border bg-card overflow-hidden shadow-xs">
+      <div className="mt-6 rounded-xl border border-border bg-card overflow-hidden ">
         <Table>
           <TableHeader>
             <TableRow>
@@ -274,11 +274,11 @@ function AdminBlogIndexPage() {
                       title="Haz clic para cambiar entre publicado y borrador"
                     >
                       {item.estado === "publicado" ? (
-                        <span className="inline-flex items-center gap-1 text-emerald-600 bg-emerald-500/10 px-2 py-0.5 rounded-full text-xs font-medium">
+                        <span className="inline-flex items-center gap-1 text-success bg-success/10 px-2 py-0.5 rounded-full text-xs font-medium">
                           <CheckCircle className="size-3" /> Publicado
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-amber-600 bg-amber-500/10 px-2 py-0.5 rounded-full text-xs font-medium">
+                        <span className="inline-flex items-center gap-1 text-warning-deep bg-warning/10 px-2 py-0.5 rounded-full text-xs font-medium">
                           <Clock className="size-3" /> Borrador
                         </span>
                       )}

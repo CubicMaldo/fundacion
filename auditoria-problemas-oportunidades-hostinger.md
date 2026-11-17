@@ -5,7 +5,7 @@
 
 ## 1. Resumen Ejecutivo y Diagnóstico Global
 
-El proyecto de la **Fundación Internacional Amigos Sin Fronteras (FUNASF / EduFUNASF)** es una plataforma web completa que integra:
+El proyecto de la **Fundación Internacional Amigos Sin Fronteras (FUNASF)** es una plataforma web completa que integra:
 1. **Sitio Institucional Público:** Catálogo de programas técnicos laborales, sistema de becas (hasta el 90 %), blog de noticias, galería, sedes e información institucional.
 2. **Módulo de Admisiones y Captación:** Formularios de inscripción a becas, donaciones y contacto directo con integración a WhatsApp.
 3. **Portal Estudiantil / Intranet Académica:** Consulta de asignaturas matriculadas, calificaciones parciales y definitivas, entregas de trabajos prácticos, observaciones docentes y plataformas virtuales.
@@ -28,7 +28,7 @@ Actualmente, el proyecto está estructurado como una aplicación **TanStack Star
 | **ENV-01** | Pérdida silenciosa de leads e inscripciones sin Supabase | Negocio/Datos | 🔴 Crítico | Bajo | Alto |
 | **TYP-01** | 15 errores de compilación TypeScript (`tsc --noEmit`) | Calidad/Código | 🟠 Alto | Medio | Alto |
 | **SEO-01** | Ausencia de SSR/OG dinámico en previews de WhatsApp/Redes | Marketing/SEO | 🟠 Alto | Medio | Alto |
-| **SUB-01** | Desajuste de subdominios (`estudiantes.edufunasf.org`) en Hostinger | Hosting/DNS | 🟠 Alto | Medio | Medio |
+| **SUB-01** | Desajuste de subdominios (`estudiantes.funasf.org`) en Hostinger | Hosting/DNS | 🟠 Alto | Medio | Medio |
 | **NOT-01** | Ausencia de alertas inmediatas por correo (SMTP) al recibir inscripciones | Conversión | 🟡 Medio | Medio | Alto |
 | **SPM-01** | Formularios desprotegidos contra bots y ataques de spam | Seguridad | 🟡 Medio | Bajo | Medio |
 | **DAT-01** | Marcadores `PENDIENTE` en donaciones y configuración en LocalStorage | UX/Finanzas | 🟡 Medio | Bajo | Medio |
@@ -46,7 +46,7 @@ Actualmente, el proyecto está estructurado como una aplicación **TanStack Star
 2. **Inyección de Variables de Entorno en Hostinger:**
    - En un hosting compartido, el servidor web LiteSpeed solo sirve archivos estáticos (`index.html`, `.js`, `.css`). No existe un proceso Node.js en tiempo de ejecución leyendo archivos `.env`.
    - **Dolor:** Si el proyecto no se construye localmente con las variables `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` ya quemadas en los scripts empaquetados por Vite, al subir el sitio a Hostinger la web cargará en blanco con una excepción irrecuperable: `Missing Supabase environment variable(s)`.
-3. **Subdominios en Hostinger (`estudiantes.edufunasf.org`):**
+3. **Subdominios en Hostinger (`estudiantes.funasf.org`):**
    - El código en `src/lib/subdomain.ts` detecta el host y redirige la experiencia al portal estudiantil.
    - En Hostinger, crear un subdominio crea por defecto una carpeta separada en el disco (ej. `public_html/estudiantes`). Si los archivos de la aplicación no están en esa carpeta o si no se configura un alias/document root compartido mediante `.htaccess` o symlink, los estudiantes que ingresen al subdominio recibirán un error `403 Forbidden` o `404 Not Found`.
 4. **Desconexión con la Infraestructura de Hostinger:**
@@ -96,7 +96,7 @@ El comando de validación de tipos detectó 15 errores formales que comprometen 
 ### 3.4. Dolores de Negocio, UX y Conversión
 
 1. **Compartir en WhatsApp y Redes Sociales (Open Graph Ciego):**
-   - Cuando un asesor comercial o un usuario comparte un enlace por WhatsApp (ej. `edufunasf.org/programas/auxiliar-enfermeria` o una convocatoria de becas), el bot de WhatsApp no ejecuta JavaScript.
+   - Cuando un asesor comercial o un usuario comparte un enlace por WhatsApp (ej. `funasf.org/programas/auxiliar-enfermeria` o una convocatoria de becas), el bot de WhatsApp no ejecuta JavaScript.
    - Dado que Hostinger sirve la SPA estática mediante rewrite en `.htaccess`, WhatsApp lee las metaetiquetas estáticas generales del `index.html`. El prospecto ve el logo genérico de la fundación en lugar de la foto, título y descripción del programa de enfermería.
 2. **Textos y Cuentas Incompletas:**
    - En `ModalDonacion.tsx`, el número de cuenta Bancolombia dice textualmente: `PENDIENTE (Añadir cuenta)`. Si un donante potencial abre el diálogo para apoyar la fundación, encuentra una cuenta vacía, dañando la confianza institucional.
@@ -119,7 +119,7 @@ graph TD
     PHP_OG -->|Lee datos| Cache["JSON Cache / Supabase REST"]
     HTML -->|Consultas y Auth| Supabase["Supabase BaaS (BD, Auth, Storage)"]
     HTML -->|Envío de Formularios| PHP_Mail["Micro-endpoint PHP (Hostinger Mail / SMTP)"]
-    PHP_Mail -->|Notificación instantánea| AdminMail["Correo Asesores FUNASF (info@edufunasf.org)"]
+    PHP_Mail -->|Notificación instantánea| AdminMail["Correo Asesores FUNASF (info@funasf.org)"]
     PHP_Mail -->|Copia de bienvenida| StudentMail["Correo del Aspirante"]
 ```
 
@@ -128,7 +128,7 @@ graph TD
 - Este script inyecta el título, resumen e imagen del programa técnico o artículo antes de enviar la respuesta, logrando tarjetas visuales atractivas en WhatsApp sin cambiar la SPA.
 
 ### 2. Notificaciones Automáticas por Correo usando el SMTP de Hostinger
-- El plan ilimitado de Hostinger incluye buzones de correo institucionales (`info@edufunasf.org`, `admisiones@edufunasf.org`).
+- El plan ilimitado de Hostinger incluye buzones de correo institucionales (`info@funasf.org`, `admisiones@funasf.org`).
 - Implementar un endpoint PHP simple (`api/notificar-inscripcion.php`) que reciba los datos del formulario de inscripción y envíe de inmediato:
   - Una notificación al WhatsApp/correo del coordinador de admisiones con los datos del aspirante.
   - Un correo automático de confirmación al estudiante con los requisitos y pasos de la beca.
@@ -153,7 +153,7 @@ graph TD
 
 ### Fase 2: Optimización para Hostinger y Subdominios
 1. **Limpiar el Build de Nitro innecesario:** Optimizar el script de empaquetado para que el artefacto final sea una SPA 100% limpia y ligera para LiteSpeed, sin archivos basura de Cloudflare Workers.
-2. **Configuración de Subdominio en Hostinger:** Definir en `.htaccess` o mediante configuración de Hostinger la ruta adecuada para que `estudiantes.edufunasf.org` sirva el Portal Estudiantil correctamente.
+2. **Configuración de Subdominio en Hostinger:** Definir en `.htaccess` o mediante configuración de Hostinger la ruta adecuada para que `estudiantes.funasf.org` sirva el Portal Estudiantil correctamente.
 3. **Completar Datos Pendientes:** Reemplazar el marcador `PENDIENTE (Añadir cuenta)` en `ModalDonacion.tsx` con la información oficial de la fundación.
 
 ### Fase 3: Potenciación Comercial y Conversión

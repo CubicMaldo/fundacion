@@ -7,7 +7,7 @@
 import { org, faq, mision } from "@/data/funasf";
 import type { ProgramaAcademico } from "@/data/programas";
 
-export const SITE_URL = "https://www.edufunasf.org";
+export const SITE_URL = "https://funasf.org";
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.png`;
 
 export function toAbsoluteUrl(url?: string | null): string {
@@ -48,20 +48,20 @@ export function createSeoMeta({
   const meta: Array<Record<string, string>> = [
     { title },
     { name: "description", content: description },
-    { name: "author", content: `${org.sigla} Colombia — EduFUNASF` },
+    { name: "author", content: `${org.sigla} Colombia` },
     {
       name: "robots",
       content: noindex ? "noindex, nofollow" : "index, follow, max-image-preview:large",
     },
     // Open Graph
-    { property: "og:site_name", content: `EduFUNASF | ${org.sigla} Colombia` },
+    { property: "og:site_name", content: `${org.sigla} Colombia` },
     { property: "og:title", content: title },
     { property: "og:description", content: description },
     { property: "og:url", content: canonicalUrl },
     { property: "og:type", content: ogType },
     { property: "og:locale", content: "es_CO" },
     { property: "og:image", content: absoluteOgImage },
-    { property: "og:image:alt", content: `EduFUNASF — ${org.eslogan}` },
+    { property: "og:image:alt", content: `${org.sigla} — ${org.eslogan}` },
     { property: "og:image:width", content: "1200" },
     { property: "og:image:height", content: "630" },
     // Twitter Card
@@ -93,14 +93,14 @@ export function createSeoMeta({
 }
 
 /**
- * Esquema Schema.org de EducationalOrganization / NGO oficial para FUNASF Colombia (edufunasf.org)
+ * Esquema Schema.org de EducationalOrganization / NGO oficial para FUNASF Colombia (funasf.org)
  */
 export function getOrganizationSchema() {
   return {
     "@context": "https://schema.org",
     "@type": ["EducationalOrganization", "NGO"],
     name: "Fundación Internacional Amigos Sin Fronteras – FUNASF Colombia",
-    alternateName: ["FUNASF", "EduFUNASF", "FUNASF Colombia", "Fundación Amigos Sin Fronteras"],
+    alternateName: ["FUNASF", "FUNASF Colombia", "Fundación Amigos Sin Fronteras"],
     legalName: org.razonSocial,
     url: SITE_URL,
     logo: `${SITE_URL}/images/logo.svg`,

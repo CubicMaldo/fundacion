@@ -49,10 +49,10 @@ export function FloatingWhatsApp() {
     >
       {/* Tooltip flotante con llamada a la acción */}
       {shouldShowTooltip && (
-        <div className="flex items-center gap-2 rounded-2xl bg-card border border-border/80 px-4 py-2.5 shadow-xl shadow-black/10 backdrop-blur-md animate-in fade-in slide-in-from-bottom-2 duration-300">
+        <div className="flex items-center gap-2 rounded-xl bg-card border border-border/80 px-4 py-2.5 shadow-xl shadow-black/10 backdrop-blur-md animate-in fade-in slide-in-from-bottom-2 duration-300">
           <div className="flex flex-col text-left">
             <span className="text-xs font-bold text-foreground flex items-center gap-1.5">
-              <span className="size-2 rounded-full bg-emerald-500" />
+              <span className="size-2 rounded-full bg-success" />
               Admisiones FUNASF
             </span>
             <span className="text-xs text-muted-foreground">
@@ -76,14 +76,14 @@ export function FloatingWhatsApp() {
         href={defaultWaUrl}
         target="_blank"
         rel="noreferrer"
-        className="group relative flex size-14 items-center justify-center rounded-full bg-emerald-600 text-white shadow-xl shadow-emerald-900/25 transition-[transform,background-color,box-shadow] duration-200 hover:scale-105 hover:bg-emerald-500 active:scale-95"
+        className="group relative flex size-14 items-center justify-center rounded-full bg-success text-white shadow-xl shadow-success-deep/25 transition-[transform,background-color,box-shadow] duration-200 hover:bg-success active:scale-95"
         aria-label="Contactar a admisiones de FUNASF por WhatsApp"
       >
         <span className="absolute -top-1 -right-1 flex size-3.5">
-          <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-          <span className="relative inline-flex size-3.5 rounded-full bg-emerald-500 border-2 border-white" />
+          <span className="absolute inline-flex size-full animate-ping rounded-full bg-success opacity-75" />
+          <span className="relative inline-flex size-3.5 rounded-full bg-success border-2 border-white" />
         </span>
-        <MessageCircle className="size-7 fill-white/10 group-hover:scale-105 transition-transform" />
+        <MessageCircle className="size-7 fill-white/10 transition-transform" />
       </a>
     </div>
   );

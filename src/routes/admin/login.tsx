@@ -99,32 +99,32 @@ function AdminLogin() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-slate-100/60 px-4 py-10">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-surface-strong/60 px-4 py-10">
       <div className="w-full max-w-md">
         {/* Enlace para volver */}
         <div className="mb-5 flex items-center justify-between text-xs">
           <Link
             to="/"
-            className="inline-flex items-center gap-1.5 text-slate-600 hover:text-slate-900 transition-colors font-medium"
+            className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground transition-colors font-medium"
           >
             <ArrowLeft className="size-3.5" />
             Volver al portal principal
           </Link>
-          <span className="text-slate-400">Campus FUNASF</span>
+          <span className="text-muted-foreground">Campus FUNASF</span>
         </div>
 
         {/* Tarjeta de Login */}
-        <div className="overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-xl">
+        <div className="overflow-hidden rounded-xl border border-border/90 bg-white shadow-xl">
           {/* Encabezado contextual */}
-          <div className="border-b border-emerald-950/20 bg-linear-to-br from-emerald-900 via-emerald-850 to-emerald-950 p-6 sm:p-7 text-center text-white">
+          <div className="border-b border-success-deep/20 bg-linear-to-br from-success-deep via-success-deep to-success-deep p-6 sm:p-7 text-center text-white">
             <Logo variant="vertical" invert size="md" showSubtitle className="mx-auto" />
-            <p className="mt-2 text-xs text-emerald-200/90 font-medium">
+            <p className="mt-2 text-xs text-success-border/90 font-medium">
               Intranet & Servicios Académicos Oficiales
             </p>
           </div>
 
           {/* Selector de Pestaña de Acceso (Estudiante / Docente / Admin) */}
-          <div className="grid grid-cols-3 border-b border-slate-200 bg-slate-50/70 p-1.5 gap-1 text-xs">
+          <div className="grid grid-cols-3 border-b border-border bg-surface/70 p-1.5 gap-1 text-xs">
             <button
               type="button"
               onClick={() => {
@@ -133,11 +133,11 @@ function AdminLogin() {
               }}
               className={`flex items-center justify-center gap-1.5 py-2 px-1 rounded-xl font-bold transition-all ${
                 activeTab === "estudiante"
-                  ? "bg-white text-emerald-800 shadow-xs border border-slate-200/80"
-                  : "text-slate-600 hover:text-slate-900"
+                  ? "bg-white text-success-deep border border-border/80"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              <GraduationCap className="size-3.5 text-emerald-600" />
+              <GraduationCap className="size-3.5 text-success" />
               <span>Estudiantes</span>
             </button>
 
@@ -149,11 +149,11 @@ function AdminLogin() {
               }}
               className={`flex items-center justify-center gap-1.5 py-2 px-1 rounded-xl font-bold transition-all ${
                 activeTab === "docente"
-                  ? "bg-white text-emerald-800 shadow-xs border border-slate-200/80"
-                  : "text-slate-600 hover:text-slate-900"
+                  ? "bg-white text-success-deep border border-border/80"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              <BookOpen className="size-3.5 text-emerald-600" />
+              <BookOpen className="size-3.5 text-success" />
               <span>Docentes</span>
             </button>
 
@@ -165,11 +165,11 @@ function AdminLogin() {
               }}
               className={`flex items-center justify-center gap-1.5 py-2 px-1 rounded-xl font-bold transition-all ${
                 activeTab === "admin"
-                  ? "bg-white text-emerald-800 shadow-xs border border-slate-200/80"
-                  : "text-slate-600 hover:text-slate-900"
+                  ? "bg-white text-success-deep border border-border/80"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              <Shield className="size-3.5 text-emerald-600" />
+              <Shield className="size-3.5 text-success" />
               <span>Administrativo</span>
             </button>
           </div>
@@ -178,48 +178,55 @@ function AdminLogin() {
           <div className="p-6 sm:p-8">
             {/* Aviso Contextual por Tipo de Portal */}
             {activeTab === "estudiante" && (
-              <div className="mb-5 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-3.5 text-xs text-emerald-950 leading-relaxed">
-                <p className="font-bold text-emerald-900 flex items-center gap-1.5">
-                  <GraduationCap className="size-3.5 text-emerald-600" />
+              <div className="mb-5 rounded-xl border border-success-border bg-success-soft/70 p-3.5 text-xs text-success-deep leading-relaxed">
+                <p className="font-bold text-success-deep flex items-center gap-1.5">
+                  <GraduationCap className="size-3.5 text-success" />
                   Portal Estudiantil
                 </p>
-                <p className="mt-1 text-emerald-850">
-                  Ingresa con tu <strong>usuario</strong> o <strong>correo registrado</strong>. Tu contraseña inicial corresponde a tu documento de identidad (o la asignada por coordinación).
+                <p className="mt-1 text-success-deep">
+                  Ingresa con tu <strong>usuario</strong> o <strong>correo registrado</strong>. Tu
+                  contraseña inicial corresponde a tu documento de identidad (o la asignada por
+                  coordinación).
                 </p>
               </div>
             )}
 
             {activeTab === "docente" && (
-              <div className="mb-5 rounded-2xl border border-blue-200 bg-blue-50/70 p-3.5 text-xs text-blue-950 leading-relaxed">
-                <p className="font-bold text-blue-900 flex items-center gap-1.5">
-                  <BookOpen className="size-3.5 text-blue-600" />
+              <div className="mb-5 rounded-xl border border-info-border bg-info-soft/70 p-3.5 text-xs text-info-deep leading-relaxed">
+                <p className="font-bold text-info-deep flex items-center gap-1.5">
+                  <BookOpen className="size-3.5 text-info" />
                   Módulo Docente
                 </p>
-                <p className="mt-1 text-blue-850">
-                  Acceso exclusivo para docentes FUNASF: gestiona mallas de evaluación, asienta notas parciales y emite actas de cierre.
+                <p className="mt-1 text-info-deep">
+                  Acceso exclusivo para docentes FUNASF: gestiona mallas de evaluación, asienta
+                  notas parciales y emite actas de cierre.
                 </p>
               </div>
             )}
 
             {activeTab === "admin" && (
-              <div className="mb-5 rounded-2xl border border-amber-200 bg-amber-50/70 p-3.5 text-xs text-amber-950 leading-relaxed">
-                <p className="font-bold text-amber-900 flex items-center gap-1.5">
-                  <Shield className="size-3.5 text-amber-600" />
+              <div className="mb-5 rounded-xl border border-warning-border bg-warning-soft/70 p-3.5 text-xs text-warning-deep leading-relaxed">
+                <p className="font-bold text-warning-deep flex items-center gap-1.5">
+                  <Shield className="size-3.5 text-warning-deep" />
                   Panel Administrativo y CMS
                 </p>
-                <p className="mt-1 text-amber-850">
-                  Gestión integral de admisiones, matrículas, usuarios, cursos, artículos de blog y parámetros institucionales.
+                <p className="mt-1 text-warning-deep">
+                  Gestión integral de admisiones, matrículas, usuarios, cursos, artículos de blog y
+                  parámetros institucionales.
                 </p>
               </div>
             )}
 
             {/* Sesión ya activa con rol cruzado */}
             {user && (
-              <div className="mb-5 rounded-2xl border border-slate-200 bg-slate-50 p-3.5 text-xs text-slate-700">
+              <div className="mb-5 rounded-xl border border-border bg-surface p-3.5 text-xs text-foreground">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="font-semibold text-slate-900">Sesión activa ({user.email})</p>
-                    <p className="text-[11px] text-slate-500">Rol: <span className="capitalize font-bold text-emerald-700">{role || "Usuario"}</span></p>
+                    <p className="font-semibold text-foreground">Sesión activa ({user.email})</p>
+                    <p className="text-xs text-muted-foreground">
+                      Rol:{" "}
+                      <span className="capitalize font-bold text-success">{role || "Usuario"}</span>
+                    </p>
                   </div>
                   <Button
                     type="button"
@@ -244,7 +251,7 @@ function AdminLogin() {
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-1.5">
-                <Label htmlFor="identifier" className="text-xs font-semibold text-slate-800">
+                <Label htmlFor="identifier" className="text-xs font-semibold text-foreground">
                   {activeTab === "estudiante"
                     ? "Usuario o Correo de Estudiante"
                     : activeTab === "docente"
@@ -252,7 +259,7 @@ function AdminLogin() {
                       : "Correo o Usuario Administrador"}
                 </Label>
                 <div className="relative">
-                  <User className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+                  <User className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                   <Input
                     id="identifier"
                     type="text"
@@ -261,7 +268,7 @@ function AdminLogin() {
                         ? "estudiante.camila o correo@..."
                         : activeTab === "docente"
                           ? "docente.carlos o correo@..."
-                          : "admin@edufunasf.org"
+                          : "admin@funasf.org"
                     }
                     value={identifier}
                     onChange={(e) => setIdentifier(e.target.value)}
@@ -274,17 +281,17 @@ function AdminLogin() {
 
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <Label htmlFor="password" className="text-xs font-semibold text-slate-800">
+                  <Label htmlFor="password" className="text-xs font-semibold text-foreground">
                     Contraseña
                   </Label>
                   {activeTab === "estudiante" && (
-                    <span className="text-[10px] text-slate-500">
+                    <span className="text-xs text-muted-foreground">
                       (N° Documento por defecto)
                     </span>
                   )}
                 </div>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+                  <Lock className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                   <Input
                     id="password"
                     type="password"
@@ -301,7 +308,7 @@ function AdminLogin() {
               <Button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full h-11 bg-brand-green hover:bg-brand-green-deep text-white font-semibold text-xs mt-2 shadow-xs"
+                className="w-full h-11 bg-brand-green hover:bg-brand-green-deep text-white font-semibold text-xs mt-2 "
               >
                 {isSubmitting ? (
                   <>
@@ -319,8 +326,8 @@ function AdminLogin() {
             </form>
 
             {/* Ayuda y Soporte */}
-            <div className="mt-6 pt-5 border-t border-slate-100 text-center">
-              <p className="text-xs text-slate-500">
+            <div className="mt-6 pt-5 border-t border-surface-strong text-center">
+              <p className="text-xs text-muted-foreground">
                 ¿Problemas para acceder a tu cuenta o aula virtual?
               </p>
               <a
@@ -337,8 +344,9 @@ function AdminLogin() {
         </div>
 
         {/* Pie */}
-        <p className="mt-6 text-center text-[11px] text-slate-500">
-          Fundación Internacional Amigos Sin Fronteras &copy; {new Date().getFullYear()} · Todos los derechos reservados
+        <p className="mt-6 text-center text-xs text-muted-foreground">
+          Fundación Internacional Amigos Sin Fronteras &copy; {new Date().getFullYear()} · Todos los
+          derechos reservados
         </p>
       </div>
     </div>

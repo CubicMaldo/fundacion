@@ -42,9 +42,7 @@ export function AdminHeader({ onOpenMobile, title, subtitle }: AdminHeaderProps)
 
       <div className="flex items-center gap-3">
         <div className="flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs">
-          <span
-            className={`size-2 rounded-full ${isConfigured ? "bg-emerald-500" : "bg-amber-500"}`}
-          />
+          <span className={`size-2 rounded-full ${isConfigured ? "bg-success" : "bg-warning"}`} />
           <span className="text-muted-foreground hidden sm:inline">
             {isConfigured ? "Cloud conectado" : "Modo local"}
           </span>

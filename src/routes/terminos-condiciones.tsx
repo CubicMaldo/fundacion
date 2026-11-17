@@ -9,7 +9,7 @@ import { createSeoMeta, getBreadcrumbSchema } from "@/lib/seo";
 export const Route = createFileRoute("/terminos-condiciones")({
   head: () =>
     createSeoMeta({
-      title: "Términos y Condiciones | FUNASF Colombia — EduFUNASF",
+      title: "Términos y Condiciones | FUNASF Colombia",
       description:
         "Términos y condiciones de uso del portal web, convocatorias de becas solidarias y programas formativos en convenio de la Fundación Internacional Amigos Sin Fronteras.",
       canonicalPath: "/terminos-condiciones",
@@ -32,7 +32,7 @@ function TerminosCondicionesPage() {
 
       <Section>
         <div className="mx-auto max-w-2xl space-y-10 text-foreground/90">
-          <div className="rounded-xl border border-border bg-card p-6 md:p-8 shadow-xs space-y-3">
+          <div className="rounded-xl border border-border bg-card p-6 md:p-8 space-y-3">
             <div className="flex items-center gap-3 text-brand-green font-bold text-sm uppercase tracking-wider">
               <FileCheck className="size-5" />
               <span>Condiciones Generales de Uso</span>
@@ -114,7 +114,7 @@ function TerminosCondicionesPage() {
               </h2>
               <p className="text-muted-foreground">
                 Los contenidos, textos, marcas, logotipos, emblemas institucionales y diseños
-                gráficos presentes en el portal www.edufunasf.org son propiedad de FUNASF o de sus
+                gráficos presentes en el portal funasf.org son propiedad de FUNASF o de sus
                 respectivos titulares. Queda prohibida su reproducción, comercialización o
                 distribución sin previa autorización expresa y por escrito de la Fundación.
               </p>

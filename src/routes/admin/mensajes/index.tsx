@@ -258,7 +258,7 @@ function AdminMensajesPage() {
       </div>
 
       {/* Tabla de Mensajes */}
-      <div className="mt-6 rounded-xl border border-border bg-card overflow-hidden shadow-xs">
+      <div className="mt-6 rounded-xl border border-border bg-card overflow-hidden ">
         <Table>
           <TableHeader>
             <TableRow>
@@ -292,7 +292,7 @@ function AdminMensajesPage() {
                   <TableCell className="text-center">
                     {!item.leido && (
                       <span
-                        className="inline-block size-2 rounded-full bg-blue-600"
+                        className="inline-block size-2 rounded-full bg-info"
                         title="Mensaje sin leer"
                       />
                     )}
@@ -317,7 +317,7 @@ function AdminMensajesPage() {
                             ? "secondary"
                             : "outline"
                       }
-                      className="capitalize text-[11px]"
+                      className="capitalize text-xs"
                     >
                       {item.estado}
                     </Badge>
@@ -374,7 +374,7 @@ function AdminMensajesPage() {
               </DialogDescription>
             </DialogHeader>
 
-            <div className="my-4 rounded-lg bg-muted/30 p-4 border border-border text-sm text-foreground leading-relaxed whitespace-pre-wrap">
+            <div className="my-4 rounded-md bg-muted/30 p-4 border border-border text-sm text-foreground leading-relaxed whitespace-pre-wrap">
               {selectedMensaje.mensaje}
             </div>
 
@@ -395,7 +395,7 @@ function AdminMensajesPage() {
                   onClick={() => cambiarEstado(selectedMensaje.id, "respondido")}
                   className="text-xs h-7"
                 >
-                  <CheckCircle2 className="size-3 mr-1 text-emerald-600" /> Respondido
+                  <CheckCircle2 className="size-3 mr-1 text-success" /> Respondido
                 </Button>
                 <Button
                   size="sm"
@@ -417,7 +417,7 @@ function AdminMensajesPage() {
                       <Button
                         asChild
                         size="sm"
-                        className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs h-8"
+                        className="bg-success hover:bg-success text-white text-xs h-8"
                       >
                         <a href={`https://wa.me/${waNumber}`} target="_blank" rel="noreferrer">
                           <MessageCircle className="size-3.5 mr-1" /> WhatsApp

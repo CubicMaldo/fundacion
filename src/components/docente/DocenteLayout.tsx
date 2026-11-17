@@ -96,12 +96,14 @@ export function DocenteLayout({ children, title, subtitle, breadcrumbs }: Docent
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
+      <div className="flex min-h-screen items-center justify-center bg-surface">
         <div className="text-center space-y-3">
-          <div className="inline-flex size-12 items-center justify-center rounded-2xl bg-brand-green/10 text-brand-green animate-spin">
+          <div className="inline-flex size-12 items-center justify-center rounded-xl bg-brand-green/10 text-brand-green animate-spin">
             <GraduationCap className="size-6" />
           </div>
-          <p className="text-sm font-medium text-slate-600">Cargando Portal Docente FUNASF...</p>
+          <p className="text-sm font-medium text-muted-foreground">
+            Cargando Portal Docente FUNASF...
+          </p>
         </div>
       </div>
     );
@@ -112,21 +114,18 @@ export function DocenteLayout({ children, title, subtitle, breadcrumbs }: Docent
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+    <div className="min-h-screen flex flex-col bg-surface text-foreground">
       {/* Top Header Institucional */}
-      <header className="sticky top-0 z-30 border-b border-emerald-900/10 bg-white/95 backdrop-blur-md shadow-xs">
+      <header className="sticky top-0 z-30 border-b border-success-deep/10 bg-white/95 backdrop-blur-md ">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex h-16 items-center justify-between gap-4">
             {/* Logo y Marca */}
             <div className="flex items-center gap-3">
               <Link to="/docente" className="flex items-center gap-2">
                 <Logo size="sm" showSubtitle={false} />
-                <span className="hidden sm:inline-block h-5 w-px bg-slate-200" />
-                <Badge
-                  variant="outline"
-                  className="bg-emerald-50 text-emerald-800 border-emerald-200/80 font-semibold text-[11px] px-2 py-0.5"
-                >
-                  <GraduationCap className="size-3 mr-1 text-emerald-600" />
+                <span className="hidden sm:inline-block h-5 w-px bg-border" />
+                <Badge variant="success">
+                  <GraduationCap className="size-3 mr-1 text-success" />
                   Portal Docente
                 </Badge>
               </Link>
@@ -136,7 +135,7 @@ export function DocenteLayout({ children, title, subtitle, breadcrumbs }: Docent
             <div className="hidden md:flex items-center gap-3">
               <Link
                 to="/docente"
-                className="text-xs font-semibold text-slate-700 hover:text-brand-green px-3 py-1.5 rounded-lg hover:bg-slate-100 transition-colors"
+                className="text-xs font-semibold text-foreground hover:text-brand-green px-3 py-1.5 rounded-md hover:bg-surface-strong transition-colors"
               >
                 Mis Cursos Asignados
               </Link>
@@ -144,29 +143,29 @@ export function DocenteLayout({ children, title, subtitle, breadcrumbs }: Docent
               {isAdmin && (
                 <Link
                   to="/admin"
-                  className="text-xs font-semibold text-amber-700 hover:text-amber-800 bg-amber-50 px-2.5 py-1 rounded-md border border-amber-200 flex items-center gap-1"
+                  className="text-xs font-semibold text-warning-deep hover:text-warning-deep bg-warning-soft px-2.5 py-1 rounded-md border border-warning-border flex items-center gap-1"
                 >
                   <ShieldCheck className="size-3" />
                   Panel Admin
                 </Link>
               )}
 
-              <div className="h-4 w-px bg-slate-200" />
+              <div className="h-4 w-px bg-border" />
 
               <button
                 type="button"
                 onClick={abrirModalCuenta}
-                className="flex items-center gap-2.5 px-2 py-1 rounded-lg hover:bg-slate-100 transition-colors text-left"
+                className="flex items-center gap-2.5 px-2 py-1 rounded-md hover:bg-surface-strong transition-colors text-left"
                 title="Configurar perfil y contraseña"
               >
                 <div className="flex size-8 items-center justify-center rounded-full bg-brand-green/10 text-brand-green font-bold text-xs">
                   {(profile?.nombre_completo?.[0] || user.email?.[0] || "D").toUpperCase()}
                 </div>
                 <div>
-                  <p className="text-xs font-semibold text-slate-800 leading-tight">
+                  <p className="text-xs font-semibold text-foreground leading-tight">
                     {profile?.nombre_completo || "Docente"}
                   </p>
-                  <p className="text-[10px] text-slate-500 font-mono">
+                  <p className="text-xs text-muted-foreground font-mono">
                     {profile?.usuario ? `@${profile.usuario}` : user.email}
                   </p>
                 </div>
@@ -176,10 +175,10 @@ export function DocenteLayout({ children, title, subtitle, breadcrumbs }: Docent
                 variant="outline"
                 size="sm"
                 onClick={abrirModalCuenta}
-                className="text-xs text-slate-700 h-8 px-2.5"
+                className="text-xs text-foreground h-8 px-2.5"
                 title="Cambiar contraseña o teléfono"
               >
-                <KeyRound className="size-3.5 mr-1 text-emerald-700" />
+                <KeyRound className="size-3.5 mr-1 text-success" />
                 Clave
               </Button>
 
@@ -190,7 +189,7 @@ export function DocenteLayout({ children, title, subtitle, breadcrumbs }: Docent
                   await signOut();
                   navigate({ to: "/admin/login" });
                 }}
-                className="text-xs text-slate-600 hover:text-destructive hover:bg-destructive/10 h-8 px-2.5"
+                className="text-xs text-muted-foreground hover:text-destructive hover:bg-destructive/10 h-8 px-2.5"
                 title="Cerrar sesión docente"
               >
                 <LogOut className="size-3.5 mr-1.5" />
@@ -215,16 +214,16 @@ export function DocenteLayout({ children, title, subtitle, breadcrumbs }: Docent
 
         {/* Menú Desplegable Móvil */}
         {mobileMenuOpen && (
-          <div className="md:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-3">
-            <div className="pb-3 border-b border-slate-100 flex items-center gap-3">
+          <div className="md:hidden border-t border-border bg-white px-4 py-4 space-y-3">
+            <div className="pb-3 border-b border-surface-strong flex items-center gap-3">
               <div className="flex size-9 items-center justify-center rounded-full bg-brand-green/10 text-brand-green font-bold text-sm">
                 {(profile?.nombre_completo?.[0] || user.email?.[0] || "D").toUpperCase()}
               </div>
               <div>
-                <p className="text-sm font-semibold text-slate-800">
+                <p className="text-sm font-semibold text-foreground">
                   {profile?.nombre_completo || "Docente"}
                 </p>
-                <p className="text-xs text-slate-500">{user.email}</p>
+                <p className="text-xs text-muted-foreground">{user.email}</p>
               </div>
             </div>
 
@@ -232,9 +231,9 @@ export function DocenteLayout({ children, title, subtitle, breadcrumbs }: Docent
               <Link
                 to="/docente"
                 onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center gap-2 text-sm font-semibold text-slate-700 py-2 px-2 rounded-lg hover:bg-slate-100"
+                className="flex items-center gap-2 text-sm font-semibold text-foreground py-2 px-2 rounded-md hover:bg-surface-strong"
               >
-                <BookOpen className="size-4 text-emerald-600" />
+                <BookOpen className="size-4 text-success" />
                 Mis Cursos Asignados
               </Link>
 
@@ -244,9 +243,9 @@ export function DocenteLayout({ children, title, subtitle, breadcrumbs }: Docent
                   setMobileMenuOpen(false);
                   abrirModalCuenta();
                 }}
-                className="w-full flex items-center gap-2 text-sm font-semibold text-slate-700 py-2 px-2 rounded-lg hover:bg-slate-100 text-left"
+                className="w-full flex items-center gap-2 text-sm font-semibold text-foreground py-2 px-2 rounded-md hover:bg-surface-strong text-left"
               >
-                <KeyRound className="size-4 text-emerald-600" />
+                <KeyRound className="size-4 text-success" />
                 Mi Cuenta y Contraseña
               </button>
 
@@ -254,9 +253,9 @@ export function DocenteLayout({ children, title, subtitle, breadcrumbs }: Docent
                 <Link
                   to="/admin"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center gap-2 text-sm font-semibold text-amber-700 py-2 px-2 rounded-lg hover:bg-amber-50"
+                  className="flex items-center gap-2 text-sm font-semibold text-warning-deep py-2 px-2 rounded-md hover:bg-warning-soft"
                 >
-                  <ShieldCheck className="size-4 text-amber-600" />
+                  <ShieldCheck className="size-4 text-warning-deep" />
                   Ir al Panel de Administrador
                 </Link>
               )}
@@ -264,14 +263,14 @@ export function DocenteLayout({ children, title, subtitle, breadcrumbs }: Docent
               <Link
                 to="/"
                 onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center gap-2 text-sm text-slate-600 py-2 px-2 rounded-lg hover:bg-slate-100"
+                className="flex items-center gap-2 text-sm text-muted-foreground py-2 px-2 rounded-md hover:bg-surface-strong"
               >
                 <ExternalLink className="size-4" />
                 Sitio Web Institucional
               </Link>
             </div>
 
-            <div className="pt-2 border-t border-slate-100">
+            <div className="pt-2 border-t border-surface-strong">
               <Button
                 variant="destructive"
                 size="sm"
@@ -291,20 +290,20 @@ export function DocenteLayout({ children, title, subtitle, breadcrumbs }: Docent
 
       {/* Breadcrumbs y Barra de Contexto */}
       {breadcrumbs && breadcrumbs.length > 0 && (
-        <div className="bg-slate-100/70 border-b border-slate-200/80 px-4 py-2 text-xs text-slate-600">
+        <div className="bg-surface-strong/70 border-b border-border/80 px-4 py-2 text-xs text-muted-foreground">
           <div className="max-w-7xl mx-auto flex items-center gap-1.5 overflow-x-auto">
-            <Link to="/docente" className="hover:text-emerald-700 font-medium">
+            <Link to="/docente" className="hover:text-success font-medium">
               Docente
             </Link>
             {breadcrumbs.map((crumb, idx) => (
               <span key={idx} className="flex items-center gap-1.5 shrink-0">
-                <ChevronRight className="size-3 text-slate-400" />
+                <ChevronRight className="size-3 text-muted-foreground" />
                 {crumb.to ? (
-                  <Link to={crumb.to as any} className="hover:text-emerald-700 font-medium">
+                  <Link to={crumb.to as any} className="hover:text-success font-medium">
                     {crumb.label}
                   </Link>
                 ) : (
-                  <span className="text-slate-900 font-semibold">{crumb.label}</span>
+                  <span className="text-foreground font-semibold">{crumb.label}</span>
                 )}
               </span>
             ))}
@@ -317,12 +316,12 @@ export function DocenteLayout({ children, title, subtitle, breadcrumbs }: Docent
         {(title || subtitle) && (
           <div className="mb-6 sm:mb-8">
             {title && (
-              <h1 className="text-2xl sm:text-3xl font-bold font-display text-slate-900 tracking-tight">
+              <h1 className="text-2xl sm:text-3xl font-bold font-display text-foreground tracking-tight">
                 {title}
               </h1>
             )}
             {subtitle && (
-              <p className="text-xs sm:text-sm text-slate-600 mt-1 max-w-3xl leading-relaxed">
+              <p className="text-xs sm:text-sm text-muted-foreground mt-1 max-w-3xl leading-relaxed">
                 {subtitle}
               </p>
             )}
@@ -332,13 +331,13 @@ export function DocenteLayout({ children, title, subtitle, breadcrumbs }: Docent
       </main>
 
       {/* Footer del Portal Docente */}
-      <footer className="border-t border-slate-200 bg-white py-4 text-center text-xs text-slate-500">
+      <footer className="border-t border-border bg-white py-4 text-center text-xs text-muted-foreground">
         <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
           <span>FUNASF — Sistema de Gestión y Acreditación Académica</span>
-          <span className="text-[11px] text-slate-400">
+          <span className="text-xs text-muted-foreground">
             Soporte Académico:{" "}
-            <a href="mailto:academico@edufunasf.org" className="underline hover:text-emerald-700">
-              academico@edufunasf.org
+            <a href="mailto:academico@funasf.org" className="underline hover:text-success">
+              academico@funasf.org
             </a>
           </span>
         </div>
@@ -346,29 +345,29 @@ export function DocenteLayout({ children, title, subtitle, breadcrumbs }: Docent
 
       {/* Modal Mi Cuenta y Contraseña */}
       <Dialog open={cuentaOpen} onOpenChange={setCuentaOpen}>
-        <DialogContent className="rounded-2xl max-w-md">
+        <DialogContent className="rounded-xl max-w-md">
           <form onSubmit={handleGuardarCuenta} className="space-y-4">
             <DialogHeader>
-              <DialogTitle className="text-base font-bold text-slate-900 flex items-center gap-2">
+              <DialogTitle className="text-base font-bold text-foreground flex items-center gap-2">
                 <User className="size-4 text-brand-green" />
                 Mi Cuenta Docente
               </DialogTitle>
-              <DialogDescription className="text-xs text-slate-500">
+              <DialogDescription className="text-xs text-muted-foreground">
                 Actualiza tus datos de contacto o cambia tu contraseña de acceso al portal.
               </DialogDescription>
             </DialogHeader>
 
-            <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs space-y-1">
+            <div className="rounded-xl bg-surface border border-border p-3 text-xs space-y-1">
               <div className="flex justify-between">
-                <span className="text-slate-500">Usuario / Documento:</span>
-                <span className="font-mono font-semibold text-slate-800">
+                <span className="text-muted-foreground">Usuario / Documento:</span>
+                <span className="font-mono font-semibold text-foreground">
                   {profile?.usuario || profile?.documento || user.email}
                 </span>
               </div>
               {profile?.documento && (
                 <div className="flex justify-between">
-                  <span className="text-slate-500">Documento:</span>
-                  <span className="font-mono text-slate-700">{profile.documento}</span>
+                  <span className="text-muted-foreground">Documento:</span>
+                  <span className="font-mono text-foreground">{profile.documento}</span>
                 </div>
               )}
             </div>
@@ -393,9 +392,9 @@ export function DocenteLayout({ children, title, subtitle, breadcrumbs }: Docent
               />
             </div>
 
-            <div className="space-y-1.5 pt-2 border-t border-slate-100">
+            <div className="space-y-1.5 pt-2 border-t border-surface-strong">
               <Label className="text-xs font-semibold flex items-center gap-1.5">
-                <KeyRound className="size-3.5 text-amber-600" />
+                <KeyRound className="size-3.5 text-warning-deep" />
                 Nueva Contraseña (Opcional)
               </Label>
               <Input
@@ -405,7 +404,7 @@ export function DocenteLayout({ children, title, subtitle, breadcrumbs }: Docent
                 placeholder="Dejar en blanco para mantener la actual"
                 className="text-xs font-mono"
               />
-              <p className="text-[11px] text-slate-500">
+              <p className="text-xs text-muted-foreground">
                 Mínimo 6 caracteres. Si la cambias, úsala en tu próximo inicio de sesión.
               </p>
             </div>

@@ -91,8 +91,8 @@ const DEMO_INSCRIPCIONES: InscripcionItem[] = [
 ];
 
 const ESTADOS_INFO: Record<InscripcionItem["estado"], { label: string; badgeClass: string }> = {
-  nuevo: { label: "Nuevo", badgeClass: "bg-amber-600 text-white" },
-  contactado: { label: "Contactado", badgeClass: "bg-sky-600 text-white" },
+  nuevo: { label: "Nuevo", badgeClass: "bg-warning text-white" },
+  contactado: { label: "Contactado", badgeClass: "bg-info text-white" },
   en_revision: { label: "En revisión", badgeClass: "bg-brand-brown text-white" },
   admitido: { label: "Admitido", badgeClass: "bg-brand-green text-white" },
   descartado: { label: "Descartado", badgeClass: "bg-muted text-muted-foreground" },
@@ -253,7 +253,9 @@ function AdminInscripcionesPage() {
       });
 
       if (error || !data?.ok) {
-        toast.error(error?.message || data?.error || "No se pudo habilitar la cuenta de estudiante.");
+        toast.error(
+          error?.message || data?.error || "No se pudo habilitar la cuenta de estudiante.",
+        );
         return;
       }
 
@@ -415,7 +417,7 @@ function AdminInscripcionesPage() {
       </div>
 
       {/* Tabla de Postulaciones */}
-      <div className="mt-6 rounded-xl border border-border bg-card overflow-hidden shadow-xs">
+      <div className="mt-6 rounded-xl border border-border bg-card overflow-hidden ">
         <Table>
           <TableHeader>
             <TableRow>
@@ -457,7 +459,7 @@ function AdminInscripcionesPage() {
                       <span>{item.programa_nombre}</span>
                     </div>
                     {item.modalidad && (
-                      <span className="text-[11px] text-muted-foreground block pl-5">
+                      <span className="text-xs text-muted-foreground block pl-5">
                         Modalidad: {item.modalidad}
                       </span>
                     )}
@@ -546,7 +548,7 @@ function AdminInscripcionesPage() {
               </DialogDescription>
             </DialogHeader>
 
-            <div className="my-3 grid gap-3 rounded-lg border border-border bg-muted/20 p-4 text-xs">
+            <div className="my-3 grid gap-3 rounded-md border border-border bg-muted/20 p-4 text-xs">
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <span className="text-muted-foreground">Documento:</span>
@@ -587,7 +589,7 @@ function AdminInscripcionesPage() {
                   id="estado-aspirante"
                   value={editEstado}
                   onChange={(e) => setEditEstado(e.target.value as InscripcionItem["estado"])}
-                  className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm shadow-xs"
+                  className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm "
                 >
                   <option value="nuevo">Nuevo (Sin contactar)</option>
                   <option value="contactado">Contactado (En conversación)</option>
@@ -610,24 +612,26 @@ function AdminInscripcionesPage() {
 
               {/* Bloque de Admisión Directa: Crear Cuenta de Estudiante y Matricular */}
               {isAdmin && (
-                <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3.5 space-y-3">
+                <div className="rounded-xl border border-success-border bg-success-soft/60 p-3.5 space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-emerald-950 flex items-center gap-1.5">
-                      <GraduationCap className="size-4 text-emerald-700" />
+                    <span className="text-xs font-bold text-success-deep flex items-center gap-1.5">
+                      <GraduationCap className="size-4 text-success" />
                       Admisión Académica Directa (Portal Estudiantil)
                     </span>
                   </div>
 
                   {credencialesPromovidas ? (
-                    <div className="rounded-lg bg-white border border-emerald-200 p-3 space-y-2 text-xs">
-                      <div className="flex items-center gap-1.5 text-emerald-700 font-bold">
+                    <div className="rounded-md bg-white border border-success-border p-3 space-y-2 text-xs">
+                      <div className="flex items-center gap-1.5 text-success font-bold">
                         <CheckCircle2 className="size-4" />
                         {credencialesPromovidas.reutilizado
                           ? "Cuenta estudiantil existente vinculada"
                           : "Cuenta estudiantil creada exitosamente"}
                       </div>
-                      <p className="text-[11px] text-slate-600">
-                        Documento de acceso: <strong className="font-mono">{credencialesPromovidas.documento}</strong> · Contraseña inicial:{" "}
+                      <p className="text-xs text-muted-foreground">
+                        Documento de acceso:{" "}
+                        <strong className="font-mono">{credencialesPromovidas.documento}</strong> ·
+                        Contraseña inicial:{" "}
                         <strong className="font-mono">{credencialesPromovidas.password}</strong>
                       </p>
                       <div className="flex gap-2 pt-1">
@@ -637,22 +641,22 @@ function AdminInscripcionesPage() {
                           variant="outline"
                           onClick={() => {
                             navigator.clipboard.writeText(
-                              `Portal Estudiantil FUNASF: https://edufunasf.org/portal-estudiantil\nDocumento: ${credencialesPromovidas.documento}\nContraseña: ${credencialesPromovidas.password}`,
+                              `Portal Estudiantil FUNASF: https://funasf.org/portal-estudiantil\nDocumento: ${credencialesPromovidas.documento}\nContraseña: ${credencialesPromovidas.password}`,
                             );
                             toast.success("Credenciales copiadas.");
                           }}
-                          className="h-7 text-[11px]"
+                          className="h-7 text-xs"
                         >
                           <Copy className="size-3 mr-1" /> Copiar
                         </Button>
                         <Button
                           asChild
                           size="sm"
-                          className="h-7 text-[11px] bg-emerald-600 hover:bg-emerald-700 text-white"
+                          className="h-7 text-xs bg-success hover:bg-success text-white"
                         >
                           <a
                             href={`https://wa.me/${cleanPhoneDigits(selectedItem.telefono)}?text=${encodeURIComponent(
-                              `¡Felicitaciones ${selectedItem.nombre_completo}! Has sido admitido(a) en FUNASF para el programa ${selectedItem.programa_nombre}.\n\n🎓 Tu acceso al Portal Estudiantil ya está activo:\n🌐 https://edufunasf.org/portal-estudiantil\n🪪 Documento: ${credencialesPromovidas.documento}\n🔑 Contraseña inicial: ${credencialesPromovidas.password}`,
+                              `¡Felicitaciones ${selectedItem.nombre_completo}! Has sido admitido(a) en FUNASF para el programa ${selectedItem.programa_nombre}.\n\n🎓 Tu acceso al Portal Estudiantil ya está activo:\n🌐 https://funasf.org/portal-estudiantil\n🪪 Documento: ${credencialesPromovidas.documento}\n🔑 Contraseña inicial: ${credencialesPromovidas.password}`,
                             )}`}
                             target="_blank"
                             rel="noreferrer"
@@ -664,15 +668,19 @@ function AdminInscripcionesPage() {
                     </div>
                   ) : (
                     <div className="space-y-2.5">
-                      <p className="text-[11px] text-emerald-900/80 leading-relaxed">
-                        Crea en 1 clic la cuenta de <strong>{selectedItem.nombre_completo}</strong> con su documento (<strong>{selectedItem.documento_numero}</strong>) y matricúlalo opcionalmente en un curso activo:
+                      <p className="text-xs text-success-deep/80 leading-relaxed">
+                        Crea en 1 clic la cuenta de <strong>{selectedItem.nombre_completo}</strong>{" "}
+                        con su documento (<strong>{selectedItem.documento_numero}</strong>) y
+                        matricúlalo opcionalmente en un curso activo:
                       </p>
                       <select
                         value={cursoDestinoId}
                         onChange={(e) => setCursoDestinoId(e.target.value)}
-                        className="w-full text-xs rounded-lg border border-emerald-300 bg-white p-2 font-medium"
+                        className="w-full text-xs rounded-md border border-success-border bg-white p-2 font-medium"
                       >
-                        <option value="">-- Solo crear cuenta de estudiante (sin matricular aún) --</option>
+                        <option value="">
+                          -- Solo crear cuenta de estudiante (sin matricular aún) --
+                        </option>
                         {cursosActivos.map((c) => (
                           <option key={c.id} value={c.id}>
                             Matricular en: [{c.codigo}] {c.nombre} ({c.periodo})
@@ -684,7 +692,7 @@ function AdminInscripcionesPage() {
                         size="sm"
                         disabled={promoviendoEstudiante}
                         onClick={handlePromoverAEstudiante}
-                        className="w-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold h-8"
+                        className="w-full bg-success hover:bg-success-deep text-white text-xs font-semibold h-8"
                       >
                         {promoviendoEstudiante ? (
                           <Loader2 className="size-3.5 animate-spin mr-1.5" />
@@ -706,7 +714,7 @@ function AdminInscripcionesPage() {
                   target="_blank"
                   rel="noreferrer"
                 >
-                  <MessageCircle className="size-3.5 mr-1 text-emerald-600" /> WhatsApp
+                  <MessageCircle className="size-3.5 mr-1 text-success" /> WhatsApp
                 </a>
               </Button>
 

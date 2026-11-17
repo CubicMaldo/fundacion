@@ -270,7 +270,7 @@ function AdminGaleriaPage() {
           <select
             value={filtroCategoria}
             onChange={(e) => setFiltroCategoria(e.target.value)}
-            className="h-10 rounded-md border border-input bg-background px-3 text-sm shadow-xs"
+            className="h-10 rounded-md border border-input bg-background px-3 text-sm "
           >
             <option value="todas">Todas las categorías</option>
             {CATEGORIAS_GALERIA.map((c) => (
@@ -304,20 +304,20 @@ function AdminGaleriaPage() {
           {filtrados.map((item) => (
             <div
               key={item.id}
-              className="overflow-hidden rounded-xl border border-border bg-card shadow-xs flex flex-col"
+              className="overflow-hidden rounded-xl border border-border bg-card flex flex-col"
             >
               <div className="relative aspect-4/3 overflow-hidden bg-muted">
                 <img
                   src={item.imagenUrl}
                   alt={item.altText || item.titulo}
-                  className="size-full object-cover transition-transform duration-300 hover:scale-105"
+                  className="size-full object-cover transition-transform duration-300 "
                   onError={(e) => {
                     (e.target as HTMLImageElement).src =
                       "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=600&q=80";
                   }}
                 />
                 <div className="absolute top-2 left-2">
-                  <Badge className="bg-background/90 text-foreground backdrop-blur-xs font-normal text-[11px]">
+                  <Badge className="bg-background/90 text-foreground backdrop-blur-xs font-normal text-xs">
                     {item.categoria}
                   </Badge>
                 </div>
@@ -329,11 +329,11 @@ function AdminGaleriaPage() {
                     title={item.activo !== false ? "Pausar visibilidad" : "Activar visibilidad"}
                   >
                     {item.activo !== false ? (
-                      <span className="flex size-6 items-center justify-center rounded-full bg-emerald-500 text-white shadow-xs">
+                      <span className="flex size-6 items-center justify-center rounded-full bg-success text-white ">
                         <Check className="size-3.5" />
                       </span>
                     ) : (
-                      <span className="flex size-6 items-center justify-center rounded-full bg-muted-foreground/80 text-white shadow-xs">
+                      <span className="flex size-6 items-center justify-center rounded-full bg-muted-foreground/80 text-white ">
                         <XCircle className="size-3.5" />
                       </span>
                     )}
@@ -354,7 +354,7 @@ function AdminGaleriaPage() {
                 </div>
 
                 <div className="mt-4 pt-3 border-t border-border flex items-center justify-between">
-                  <span className="text-[11px] font-mono text-muted-foreground">
+                  <span className="text-xs font-mono text-muted-foreground">
                     Orden: #{item.orden}
                   </span>
 
@@ -418,7 +418,7 @@ function AdminGaleriaPage() {
                   id="foto-cat"
                   value={categoria}
                   onChange={(e) => setCategoria(e.target.value)}
-                  className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm shadow-xs"
+                  className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm "
                 >
                   {CATEGORIAS_GALERIA.map((c) => (
                     <option key={c} value={c}>

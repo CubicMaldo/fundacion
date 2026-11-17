@@ -9,7 +9,7 @@ import { createSeoMeta, getBreadcrumbSchema } from "@/lib/seo";
 export const Route = createFileRoute("/politica-privacidad")({
   head: () =>
     createSeoMeta({
-      title: "Política de Privacidad | FUNASF Colombia — EduFUNASF",
+      title: "Política de Privacidad | FUNASF Colombia",
       description:
         "Política de privacidad y protección de información personal de la Fundación Internacional Amigos Sin Fronteras – FUNASF. Conoce tus derechos y el tratamiento seguro de tus datos.",
       canonicalPath: "/politica-privacidad",
@@ -32,7 +32,7 @@ function PoliticaPrivacidadPage() {
 
       <Section>
         <div className="mx-auto max-w-2xl space-y-10 text-foreground/90">
-          <div className="rounded-xl border border-border bg-card p-6 md:p-8 shadow-xs space-y-4">
+          <div className="rounded-xl border border-border bg-card p-6 md:p-8 space-y-4">
             <div className="flex items-center gap-3 text-brand-green font-bold text-sm uppercase tracking-wider">
               <Shield className="size-5" />
               <span>Identificación del Responsable</span>
@@ -127,7 +127,7 @@ function PoliticaPrivacidadPage() {
                 titular puede comunicarse a través de los canales institucionales:
               </p>
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                <div className="rounded-lg border border-border bg-surface p-4 flex items-center gap-3">
+                <div className="rounded-md border border-border bg-surface p-4 flex items-center gap-3">
                   <Mail className="size-5 text-brand-green shrink-0" />
                   <div>
                     <span className="text-xs text-muted-foreground block">Correo de atención</span>
@@ -139,7 +139,7 @@ function PoliticaPrivacidadPage() {
                     </a>
                   </div>
                 </div>
-                <div className="rounded-lg border border-border bg-surface p-4 flex items-center gap-3">
+                <div className="rounded-md border border-border bg-surface p-4 flex items-center gap-3">
                   <Phone className="size-5 text-brand-green shrink-0" />
                   <div>
                     <span className="text-xs text-muted-foreground block">

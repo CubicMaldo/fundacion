@@ -26,7 +26,7 @@ export function PlataformasEstudio() {
     <>
       <div className="grid gap-6 md:grid-cols-3">
         {/* Tarjeta 1: Aulas Virtuales */}
-        <div className="rounded-2xl border border-border bg-card p-6 shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow">
+        <div className="rounded-xl border border-border bg-card p-6 flex flex-col justify-between transition-shadow">
           <div>
             <div className="flex size-12 items-center justify-center rounded-xl bg-brand-green/10 text-brand-green mb-4">
               <Laptop className="size-6" />
@@ -34,17 +34,16 @@ export function PlataformasEstudio() {
             <span className="text-xs font-bold uppercase tracking-wider text-brand-green">
               Campus Digital
             </span>
-            <h3 className="text-lg font-bold text-foreground mt-1">
-              Aulas Virtuales y Material
-            </h3>
+            <h3 className="text-lg font-bold text-foreground mt-1">Aulas Virtuales y Material</h3>
             <p className="text-xs text-muted-foreground mt-2.5 leading-relaxed">
-              Ingresa al espacio de aprendizaje virtual dispuesto en articulación con tu institución aliada para consultar material de clase, actividades y evaluaciones.
+              Ingresa al espacio de aprendizaje virtual dispuesto en articulación con tu institución
+              aliada para consultar material de clase, actividades y evaluaciones.
             </p>
           </div>
 
           <div className="pt-6 space-y-2">
             <Button
-              className="w-full bg-brand-green hover:bg-brand-green-deep text-white font-medium text-xs shadow-xs"
+              className="w-full bg-brand-green hover:bg-brand-green-deep text-white font-medium text-xs "
               onClick={() => setModalAulaOpen(true)}
             >
               <span>Instructivo de Acceso</span>
@@ -57,19 +56,18 @@ export function PlataformasEstudio() {
         </div>
 
         {/* Tarjeta 2: Pensum y Guías de Estudio */}
-        <div className="rounded-2xl border border-border bg-card p-6 shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow">
+        <div className="rounded-xl border border-border bg-card p-6 flex flex-col justify-between transition-shadow">
           <div>
-            <div className="flex size-12 items-center justify-center rounded-xl bg-amber-500/10 text-amber-700 mb-4">
+            <div className="flex size-12 items-center justify-center rounded-xl bg-warning/10 text-warning-deep mb-4">
               <BookOpen className="size-6" />
             </div>
             <span className="text-xs font-bold uppercase tracking-wider text-brand-brown">
               Guías Académicas
             </span>
-            <h3 className="text-lg font-bold text-foreground mt-1">
-              Módulos y Pensum Oficial
-            </h3>
+            <h3 className="text-lg font-bold text-foreground mt-1">Módulos y Pensum Oficial</h3>
             <p className="text-xs text-muted-foreground mt-2.5 leading-relaxed">
-              Consulta los módulos formativos, perfiles ocupacionales y ejes temáticos de cada uno de los programas técnico laborales en convenio.
+              Consulta los módulos formativos, perfiles ocupacionales y ejes temáticos de cada uno
+              de los programas técnico laborales en convenio.
             </p>
           </div>
 
@@ -88,19 +86,18 @@ export function PlataformasEstudio() {
         </div>
 
         {/* Tarjeta 3: Horarios y Clases en Vivo (Google Meet / Zoom) */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow">
+        <div className="rounded-xl border border-border bg-white p-6 flex flex-col justify-between transition-shadow">
           <div>
-            <div className="flex size-12 items-center justify-center rounded-xl bg-sky-500/10 text-sky-700 mb-4">
+            <div className="flex size-12 items-center justify-center rounded-xl bg-info/10 text-info mb-4">
               <Calendar className="size-6" />
             </div>
-            <span className="text-xs font-bold uppercase tracking-wider text-sky-800">
+            <span className="text-xs font-bold uppercase tracking-wider text-info-deep">
               Sincrónico
             </span>
-            <h3 className="text-lg font-bold text-slate-900 mt-1">
-              Clases en Vivo y Tutorías
-            </h3>
-            <p className="text-xs text-slate-600 mt-2.5 leading-relaxed">
-              Accede a las sesiones sincrónicas con tus docentes y asesorías vocacionales grupales programadas por la Fundación.
+            <h3 className="text-lg font-bold text-foreground mt-1">Clases en Vivo y Tutorías</h3>
+            <p className="text-xs text-muted-foreground mt-2.5 leading-relaxed">
+              Accede a las sesiones sincrónicas con tus docentes y asesorías vocacionales grupales
+              programadas por la Fundación.
             </p>
           </div>
 
@@ -108,7 +105,7 @@ export function PlataformasEstudio() {
             <Button
               asChild
               variant="outline"
-              className="w-full border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-medium"
+              className="w-full border-border-strong text-foreground hover:bg-surface text-xs font-medium"
             >
               <a
                 href={`${whatsappLink}?text=${encodeURIComponent("Hola FUNASF, deseo consultar el enlace de mi clase sincrónica de hoy.")}`}
@@ -116,7 +113,7 @@ export function PlataformasEstudio() {
                 rel="noreferrer"
                 className="flex items-center justify-center gap-1.5"
               >
-                <MessageCircle className="size-3.5 text-emerald-600" />
+                <MessageCircle className="size-3.5 text-success" />
                 <span>Pedir Link de Tutoría</span>
               </a>
             </Button>
@@ -144,17 +141,24 @@ export function PlataformasEstudio() {
                 <span>Credenciales de ingreso a plataforma Moodle</span>
               </div>
               <p className="text-xs text-muted-foreground">
-                <strong>Usuario:</strong> Tu número de documento de identidad (sin puntos ni espacios).<br />
-                <strong>Contraseña inicial:</strong> Asignada durante tu inducción o enviada a tu correo institucional.
+                <strong>Usuario:</strong> Tu número de documento de identidad (sin puntos ni
+                espacios).
+                <br />
+                <strong>Contraseña inicial:</strong> Asignada durante tu inducción o enviada a tu
+                correo institucional.
               </p>
             </div>
 
             <p>
-              Si presentas dificultades con tu usuario o restablecimiento de clave, puedes contactar al soporte técnico de sistemas vía WhatsApp:
+              Si presentas dificultades con tu usuario o restablecimiento de clave, puedes contactar
+              al soporte técnico de sistemas vía WhatsApp:
             </p>
 
             <div className="flex flex-col gap-2 pt-1">
-              <Button asChild className="w-full bg-brand-green hover:bg-brand-green-deep text-white text-xs">
+              <Button
+                asChild
+                className="w-full bg-brand-green hover:bg-brand-green-deep text-white text-xs"
+              >
                 <a
                   href={`${whatsappLink}?text=${encodeURIComponent("Hola Soporte FUNASF, requiero soporte de acceso a mi Campus Virtual.")}`}
                   target="_blank"
