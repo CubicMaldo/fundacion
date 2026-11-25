@@ -2,17 +2,15 @@ import { useState, useEffect } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { getHomeData } from "@/services/api";
 
-import { RutaHero } from "@/components/site/home/RutaHero";
 import {
-  ApoyaSection,
-  Bitacora,
-  Cierre,
-  DondeTrabajamos,
-  EstudiaBecas,
-  HistoriaBreve,
-  LineasTrabajo,
-} from "@/components/site/home/SeccionesInicio";
-import { FaqSection } from "@/components/site/home/FaqSection";
+  CercaDeCasa,
+  DesdeElBlog,
+  EstudiarOAyudar,
+  Hechos,
+  Hero,
+  PorQueExistimos,
+  Proyectos,
+} from "@/components/site/home/Landing";
 
 import { createSeoMeta, getFaqSchema } from "@/lib/seo";
 import { isStudentSubdomain } from "@/lib/subdomain";
@@ -37,20 +35,19 @@ export const Route = createFileRoute("/")({
 
 type HomeData = Awaited<ReturnType<typeof getHomeData>>;
 
+/** Orden del concepto v3: lo humano primero, ubicaciones abajo, la decisión al cierre. */
 function MainWebsiteView({ data }: { data: HomeData }) {
   const { org, becas, categoriasProgramas, programasSociales, faq, articulos } = data;
 
   return (
     <>
-      <RutaHero />
-      <DondeTrabajamos />
-      <LineasTrabajo lineas={programasSociales} />
-      <EstudiaBecas becas={becas} categorias={categoriasProgramas} />
-      <ApoyaSection />
-      <Bitacora articulos={articulos} />
-      <HistoriaBreve />
-      <FaqSection faq={faq} />
-      <Cierre org={org} />
+      <Hero />
+      <Hechos lineas={programasSociales} />
+      <PorQueExistimos org={org} />
+      <Proyectos lineas={programasSociales} />
+      <CercaDeCasa />
+      <DesdeElBlog articulos={articulos} />
+      <EstudiarOAyudar becas={becas} categorias={categoriasProgramas} faq={faq} org={org} />
     </>
   );
 }

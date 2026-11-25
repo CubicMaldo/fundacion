@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef, useCallback } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { ArrowRight, ChevronDown, GraduationCap, Mail, Menu, Phone } from "lucide-react";
+import { ArrowRight, ChevronDown, GraduationCap, Menu, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import {
@@ -9,14 +9,23 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { navegacion } from "./nav";
+import { accesos, navegacion } from "./nav";
+import { ModalDonacion } from "@/components/site/ModalDonacion";
 import { useSiteSettings } from "@/lib/site-settings-context";
 import { Logo } from "@/components/site/Logo";
 import { whatsappLink } from "@/data/funasf";
 import { cn } from "@/lib/utils";
 
 function Wordmark({ invert = false }: { invert?: boolean }) {
-  return <Logo variant="horizontal" size="md" invert={invert} showSubtitle={true} />;
+  return (
+    <Logo
+      variant="horizontal"
+      size="md"
+      invert={invert}
+      showSubtitle
+      subtitleClassName="hidden sm:flex"
+    />
+  );
 }
 
 function isRouteActive(
@@ -54,7 +63,7 @@ export function Header() {
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hoverTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const navRef = useRef<HTMLElement | null>(null);
+  const navRef = useRef<HTMLDivElement | null>(null);
 
   const clearCloseTimer = useCallback(() => {
     if (timerRef.current) {
@@ -218,69 +227,6 @@ export function Header() {
         scrolled ? "border-border " : "border-border/60",
       )}
     >
-      {/* 1. Barra superior institucional limpia (contacto + acceso estudiantes) */}
-      <div className="bg-brand-green-deep text-primary-foreground/90 hidden border-b border-white/10 py-1.5 text-xs lg:block">
-        <div className="container-page flex h-6 items-center justify-between gap-6">
-          <div className="flex items-center gap-2">
-            <span className="bg-brand-gold inline-block size-1.5 rounded-full" />
-            <p className="text-primary-foreground/95 text-xs font-medium tracking-wide">
-              {org.eslogan}
-            </p>
-          </div>
-          <div className="text-primary-foreground/80 flex items-center gap-4 text-xs">
-            <a
-              className="hover:text-brand-gold inline-flex items-center gap-1.5 transition-colors"
-              href={phoneHref}
-            >
-              <Phone aria-hidden className="text-brand-gold/90 size-3" />
-              <span className="tabular-nums font-medium">{org.telefonos[0]}</span>
-            </a>
-            <span className="text-primary-foreground/30" aria-hidden="true">
-              ·
-            </span>
-            <a
-              className="hover:text-brand-gold inline-flex items-center gap-1.5 transition-colors"
-              href={`mailto:${org.correo}`}
-            >
-              <Mail aria-hidden className="text-brand-gold/90 size-3" />
-              <span>{org.correo}</span>
-            </a>
-            <span className="text-primary-foreground/30" aria-hidden="true">
-              |
-            </span>
-            {/* Accesos a portales educativos */}
-            <div className="flex items-center gap-1.5">
-              <Link
-                to="/portal-estudiantil"
-                className={cn(
-                  "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-medium transition-colors",
-                  pathname === "/portal-estudiantil"
-                    ? "bg-white/20 text-white"
-                    : "text-white/85 hover:bg-white/10 hover:text-white",
-                )}
-              >
-                <GraduationCap aria-hidden className="size-3 text-brand-gold-on-dark" />
-                <span>Portal Estudiantil</span>
-              </Link>
-              <span className="text-primary-foreground/30" aria-hidden="true">
-                ·
-              </span>
-              <Link
-                to="/docente"
-                className={cn(
-                  "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-medium transition-colors",
-                  pathname.startsWith("/docente")
-                    ? "bg-white/20 text-white"
-                    : "text-white/85 hover:bg-white/10 hover:text-white",
-                )}
-              >
-                <span>Portal Docente</span>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </div>
-
       {/* 2. Barra de navegación principal */}
       <div className="container-page flex h-20 items-center justify-between gap-6">
         {/* Marca oficial */}
@@ -289,145 +235,184 @@ export function Header() {
         </Link>
 
         {/* Enlaces de navegación con hover cards refinados */}
-        <nav
-          ref={navRef}
-          aria-label="Navegación principal"
-          className="hidden lg:flex lg:items-center lg:gap-1 xl:gap-1.5"
-        >
-          {navegacion.map((item) => {
-            const active = isRouteActive(item.to, item.children, pathname);
-            const isOpen = openDropdown === item.label;
+        <div ref={navRef} className="flex items-center gap-6">
+          <nav
+            aria-label="Navegación principal"
+            className="hidden lg:flex lg:items-center lg:gap-1 xl:gap-1.5"
+          >
+            {navegacion.map((item) => {
+              const active = isRouteActive(item.to, item.children, pathname);
+              const isOpen = openDropdown === item.label;
 
-            return item.children ? (
-              <div
-                key={item.label}
-                className="relative inline-block"
-                onMouseEnter={() => handleMouseEnter(item.label)}
-                onMouseLeave={() => handleMouseLeave(item.label)}
-              >
-                <button
-                  type="button"
-                  onClick={(e) => handleTabClick(e, item.label)}
-                  aria-expanded={isOpen}
-                  aria-haspopup="true"
-                  className={cn(
-                    "inline-flex h-9 items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-[color,background-color] duration-200 outline-none focus-visible:ring-2 focus-visible:ring-ring/50 cursor-pointer",
-                    active || isOpen
-                      ? "bg-brand-green/12 text-brand-green-deep"
-                      : "text-foreground/80 hover:bg-brand-green-soft/60 hover:text-foreground",
-                  )}
-                >
-                  <span>{item.label}</span>
-                  <ChevronDown
-                    aria-hidden="true"
-                    className={cn(
-                      "size-3.5 transition-transform duration-200",
-                      isOpen ? "rotate-180" : "rotate-0",
-                      active || isOpen
-                        ? "text-brand-green-deep opacity-90"
-                        : "text-muted-foreground opacity-60",
-                    )}
-                  />
-                </button>
+              return item.children ? (
                 <div
-                  className={cn(
-                    "absolute left-0 top-full pt-1 transition-[opacity,visibility,transform] duration-200 z-50",
-                    isOpen
-                      ? "opacity-100 visible translate-y-0 pointer-events-auto"
-                      : "opacity-0 invisible -translate-y-1 pointer-events-none",
-                  )}
+                  key={item.label}
+                  className="relative inline-block"
+                  onMouseEnter={() => handleMouseEnter(item.label)}
+                  onMouseLeave={() => handleMouseLeave(item.label)}
                 >
-                  <div className="border-border bg-popover w-72 rounded-xl border p-1.5 shadow-lg">
-                    <div className="border-border/60 mb-1 border-b px-2.5 py-1.5">
-                      <Link
-                        to={item.to}
-                        onClick={closeDropdown}
-                        className="text-primary hover:text-brand-green-deep group/link flex items-center justify-between text-xs font-semibold transition-colors"
-                      >
-                        <span>Explorar todo en {item.label}</span>
-                        <ArrowRight className="size-3 transition-transform group-hover/link:translate-x-0.5" />
-                      </Link>
-                    </div>
-                    <div className="space-y-0.5">
-                      {item.children.map((child) => {
-                        const currentHash = activeHash || "";
-                        const targetHash = child.hash || "";
-                        const isChildActive =
-                          mounted &&
-                          child.to === pathname &&
-                          (child.hash ? currentHash === targetHash : !currentHash);
+                  <button
+                    type="button"
+                    onClick={(e) => handleTabClick(e, item.label)}
+                    aria-expanded={isOpen}
+                    aria-haspopup="true"
+                    className={cn(
+                      "inline-flex h-9 items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-[color,background-color] duration-200 outline-none focus-visible:ring-2 focus-visible:ring-ring/50 cursor-pointer",
+                      active || isOpen
+                        ? "bg-surface text-brand-green-deep"
+                        : "text-foreground/80 hover:bg-surface hover:text-foreground",
+                    )}
+                  >
+                    <span>{item.label}</span>
+                    <ChevronDown
+                      aria-hidden="true"
+                      className={cn(
+                        "size-3.5 transition-transform duration-200",
+                        isOpen ? "rotate-180" : "rotate-0",
+                        active || isOpen
+                          ? "text-brand-green-deep opacity-90"
+                          : "text-muted-foreground opacity-60",
+                      )}
+                    />
+                  </button>
+                  <div
+                    className={cn(
+                      "absolute left-0 top-full pt-1 transition-[opacity,visibility,transform] duration-200 z-50",
+                      isOpen
+                        ? "opacity-100 visible translate-y-0 pointer-events-auto"
+                        : "opacity-0 invisible -translate-y-1 pointer-events-none",
+                    )}
+                  >
+                    <div className="border-border bg-popover w-72 rounded-xl border p-1.5 shadow-lg">
+                      <div className="border-border/60 mb-1 border-b px-2.5 py-1.5">
+                        <Link
+                          to={item.to}
+                          onClick={closeDropdown}
+                          className="text-primary hover:text-brand-green-deep group/link flex items-center justify-between text-xs font-semibold transition-colors"
+                        >
+                          <span>Explorar todo en {item.label}</span>
+                          <ArrowRight className="size-3 transition-transform group-hover/link:translate-x-0.5" />
+                        </Link>
+                      </div>
+                      <div className="space-y-0.5">
+                        {item.children.map((child) => {
+                          const currentHash = activeHash || "";
+                          const targetHash = child.hash || "";
+                          const isChildActive =
+                            mounted &&
+                            child.to === pathname &&
+                            (child.hash ? currentHash === targetHash : !currentHash);
 
-                        return (
-                          <Link
-                            key={child.label}
-                            to={child.to}
-                            onClick={closeDropdown}
-                            activeOptions={{ exact: true, includeHash: false }}
-                            {...(child.hash ? { hash: child.hash } : {})}
-                            className={cn(
-                              "flex flex-col items-start px-2.5 py-2 cursor-pointer rounded-md transition-colors",
-                              isChildActive
-                                ? "bg-brand-green-soft text-brand-green-deep"
-                                : "hover:bg-brand-green-soft/50",
-                            )}
-                          >
-                            <span
+                          return (
+                            <Link
+                              key={child.label}
+                              to={child.to}
+                              onClick={closeDropdown}
+                              activeOptions={{ exact: true, includeHash: false }}
+                              {...(child.hash ? { hash: child.hash } : {})}
                               className={cn(
-                                "text-sm font-medium",
-                                isChildActive ? "text-brand-green-deep" : "text-foreground",
+                                "flex flex-col items-start px-2.5 py-2 cursor-pointer rounded-md transition-colors",
+                                isChildActive
+                                  ? "bg-brand-green-soft text-brand-green-deep"
+                                  : "hover:bg-brand-green-soft/50",
                               )}
                             >
-                              {child.label}
-                            </span>
-                            {child.description && (
                               <span
                                 className={cn(
-                                  "mt-0.5 text-xs leading-snug",
-                                  isChildActive
-                                    ? "text-brand-green-deep/80"
-                                    : "text-muted-foreground",
+                                  "text-sm font-medium",
+                                  isChildActive ? "text-brand-green-deep" : "text-foreground",
                                 )}
                               >
-                                {child.description}
+                                {child.label}
                               </span>
-                            )}
-                          </Link>
-                        );
-                      })}
+                              {child.description && (
+                                <span
+                                  className={cn(
+                                    "mt-0.5 text-xs leading-snug",
+                                    isChildActive
+                                      ? "text-brand-green-deep/80"
+                                      : "text-muted-foreground",
+                                  )}
+                                >
+                                  {child.description}
+                                </span>
+                              )}
+                            </Link>
+                          );
+                        })}
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
-            ) : (
-              <Link
-                key={item.label}
-                to={item.to}
-                onClick={closeDropdown}
+              ) : (
+                <Link
+                  key={item.label}
+                  to={item.to}
+                  onClick={closeDropdown}
+                  className={cn(
+                    "inline-flex h-9 items-center rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-[color,background-color] duration-200 outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
+                    active
+                      ? "bg-surface text-brand-green-deep"
+                      : "text-foreground/80 hover:bg-surface hover:text-foreground",
+                  )}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+
+          {/* 3. Ingresar (accesos privados) y Donar: la única acción en miel */}
+          <div className="flex items-center gap-3">
+            <div
+              className="relative hidden lg:block"
+              onMouseEnter={() => handleMouseEnter("Ingresar")}
+              onMouseLeave={() => handleMouseLeave("Ingresar")}
+            >
+              <button
+                type="button"
+                onClick={(e) => handleTabClick(e, "Ingresar")}
+                aria-expanded={openDropdown === "Ingresar"}
+                aria-haspopup="true"
+                className="text-foreground hover:bg-surface inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-md px-3 text-sm font-medium transition-colors"
+              >
+                Ingresar
+                <ChevronDown aria-hidden className="text-muted-foreground size-3.5" />
+              </button>
+              <div
                 className={cn(
-                  "inline-flex h-9 items-center rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-[color,background-color] duration-200 outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
-                  active
-                    ? "bg-brand-green/12 text-brand-green-deep"
-                    : "text-foreground/80 hover:bg-brand-green-soft/60 hover:text-foreground",
+                  "absolute right-0 top-full z-50 pt-1 transition-[opacity,visibility,transform] duration-200",
+                  openDropdown === "Ingresar"
+                    ? "visible translate-y-0 opacity-100"
+                    : "pointer-events-none invisible -translate-y-1 opacity-0",
                 )}
               >
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
+                <ul className="border-border bg-popover w-56 rounded-md border p-1.5 shadow-lg">
+                  {accesos.map((a) => (
+                    <li key={a.to}>
+                      <Link
+                        to={a.to}
+                        onClick={closeDropdown}
+                        className="hover:bg-surface block rounded px-3 py-2 text-sm font-medium transition-colors"
+                      >
+                        {a.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+            <ModalDonacion
+              triggerButton={
+                <Button variant="gold" className="h-11 px-6 text-sm">
+                  Donar
+                </Button>
+              }
+            />
+          </div>
+        </div>
 
-        {/* 3. Acción comercial primaria única */}
-        <div className="flex items-center gap-3">
-          <Button
-            asChild
-            size="sm"
-            className="bg-brand-green hover:bg-brand-green-deep text-white hidden sm:inline-flex h-10 rounded-xl px-5 text-xs font-semibold transition-[background-color,box-shadow,transform] "
-          >
-            <Link to="/inscripcion" onClick={closeDropdown}>
-              Postularme a Beca
-            </Link>
-          </Button>
-
+        <div className="flex items-center lg:hidden">
           {/* Botón Hamburguesa para Móvil */}
           <Sheet open={abierto} onOpenChange={setAbierto}>
             <SheetTrigger asChild>
@@ -513,7 +498,7 @@ export function Header() {
                                   className={cn(
                                     "block rounded-md px-3 py-2 text-xs font-medium transition-colors",
                                     isChildActive
-                                      ? "bg-brand-green/12 text-brand-green-deep"
+                                      ? "bg-surface text-brand-green-deep"
                                       : "text-foreground/80 hover:bg-brand-green-soft/40 hover:text-foreground",
                                   )}
                                 >

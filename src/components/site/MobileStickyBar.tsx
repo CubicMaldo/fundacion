@@ -32,18 +32,18 @@ export function MobileStickyBar() {
           target="_blank"
           rel="noreferrer"
           aria-label="Contactar por WhatsApp"
-          className="flex h-11 items-center justify-center gap-1.5 rounded-xl border border-success/30 bg-success-soft px-3.5 text-xs font-semibold text-success-deep transition-colors active:bg-success-soft"
+          className="flex h-11 items-center justify-center gap-1.5 rounded-md border border-input bg-card px-3.5 text-sm font-semibold text-foreground transition-colors active:bg-surface"
         >
-          <MessageCircle className="size-4 text-success" />
+          <MessageCircle aria-hidden className="size-4" />
           <span>WhatsApp</span>
         </a>
 
         <Link
           to="/inscripcion"
           {...(programaSlug ? { search: { programa: programaSlug } } : {})}
-          className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-brand-green px-4 text-xs font-bold uppercase tracking-wider text-white transition-[background-color,transform] duration-150 active:scale-[0.98] active:bg-brand-green-deep"
+          className="flex h-11 flex-1 items-center justify-center gap-2 rounded-md bg-brand-green-deep px-4 text-sm font-semibold text-primary-foreground transition-[background-color,transform] duration-150 active:scale-[0.98] active:bg-brand-green"
         >
-          <GraduationCap className="size-4 text-brand-gold" />
+          <GraduationCap aria-hidden className="size-4" />
           <span>{programaSlug ? "Postularme a esta Beca" : "Postularme a Beca"}</span>
         </Link>
       </div>

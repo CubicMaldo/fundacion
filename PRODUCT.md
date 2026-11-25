@@ -24,15 +24,20 @@ El sitio nació como portal educativo (programas, admisiones, portales de estudi
 
 **Trabajo número uno del sitio (confirmado):** ser el hogar de todos los proyectos. Cada país y cada proyecto debe tener su espacio y la fundación debe poder actualizarlo sin ayuda técnica. Captar matrículas y becas sigue siendo función importante, pero no el único criterio de éxito.
 
+**Forma del sitio (confirmado 2026-11-21):** la portada funciona como una landing page de la fundación y es la puerta hacia cinco salidas: página de donaciones, blog, portal estudiantil, portal docente y panel administrativo. Las dos acciones principales tienen el mismo peso: **recibir una oportunidad** (beca, estudio, acompañamiento) y **dar una oportunidad** (donar, aliarse, voluntariado).
+
 ## Positioning
 
 Una fundación con origen internacional (nació en Panamá, opera en Colombia) cuyo mensaje central es que la educación y la solidaridad no tienen fronteras. Lema: "Porque la educación no tiene fronteras." Secundario: "Una oportunidad puede comenzar con una conversación."
+
+El cliente quiere que la landing transmita una fundación **profesional, de enfoque claro y ayuda real**: que brinda oportunidades y futuro a quienes hoy no los tienen, con presencia en varios países y proyección a ser más global.
 
 ## Operating Context
 
 - Cliente: la fundación, que contrata a la agencia para manejar el sitio y sus actualizaciones. Hay una reunión de cierre de alcance y contrato pendiente (martes siguiente a 2026-11-11); el sitio está retirado de Vercel y solo existe en local hasta que se formalice.
 - El contacto con aspirantes ocurre sobre todo por WhatsApp y formulario de inscripción; hay barra móvil fija y botón flotante de WhatsApp.
 - Sedes: Cali (principal), Costa Atlántica, Cesar y Panamá; presencia en el Valle, Atlántico y Cesar, con proyección internacional.
+- Países con presencia real que la landing puede nombrar (confirmado 2026-11-21): **Panamá, Colombia y Estados Unidos**. Lo que la fundación hace en Estados Unidos (ciudad, proyectos, contacto) aún no está documentado: marcarlo PENDIENTE, no inventarlo.
 - Los programas técnicos se ofrecen mediante alianzas con instituciones educativas, con becas de hasta el 90 %.
 
 ## Capabilities and Constraints
@@ -41,7 +46,8 @@ Una fundación con origen internacional (nació en Panamá, opera en Colombia) c
 - Portal estudiantil, portal docente y panel de administración (blog, galería, programas, cursos, usuarios, mensajes, inscripciones, configuración), sobre Supabase con roles y RLS.
 - **Regla de contenido del repo:** los datos institucionales vienen solo del documento "Contenido Web FUNASF" y del RUT; lo que falte se marca PENDIENTE y lo suministra el cliente. No se agregan datos por iniciativa propia.
 - Rutas públicas existentes no se mueven (SEO y URLs indexadas); lo nuevo se agrega.
-- Decisiones abiertas: dónde se hospeda (Vercel vs. Hostinger), si habrá donaciones en línea, si el contenido será multilingüe, cuántos países y proyectos hay hoy, si lo académico cambia.
+- Donaciones (confirmado 2026-11-21): página propia dentro del sitio con pago en línea. Pasarela aún por definir (Wompi, PayU, Stripe u otra); montos sugeridos, recurrencia y certificados de donación también pendientes.
+- Decisiones abiertas: dónde se hospeda (Vercel vs. Hostinger), qué pasarela de pago, si el contenido será multilingüe (relevante con Estados Unidos), cuántos proyectos hay hoy por país, si lo académico cambia.
 - Idioma del sitio: español (Colombia).
 
 ## Brand Commitments
@@ -64,6 +70,7 @@ Una fundación con origen internacional (nació en Panamá, opera en Colombia) c
 3. **Confianza antes que adorno:** solo datos y fotos reales y verificables; lo que falta se marca como pendiente.
 4. **Sin fronteras:** la estructura debe escalar de forma natural a más países y proyectos.
 5. **Camino claro para cada visitante:** aspirante, aliado y beneficiario deben encontrar su vía sin leer lo de los demás.
+6. **Recibir y dar pesan igual:** la landing nunca convierte a la fundación en solo un instituto de becas ni solo en una causa para donar; las dos puertas conviven al mismo nivel.
 
 ## Accessibility & Inclusion
 

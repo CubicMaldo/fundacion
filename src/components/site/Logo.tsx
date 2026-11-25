@@ -15,6 +15,8 @@ export interface LogoProps {
   size?: "sm" | "md" | "lg" | "xl";
   className?: string;
   showSubtitle?: boolean;
+  /** Clases extra para el bloque del subtítulo (p. ej. ocultarlo en pantallas pequeñas). */
+  subtitleClassName?: string;
 }
 
 /**
@@ -201,6 +203,7 @@ export function Logo({
   size = "md",
   className,
   showSubtitle = true,
+  subtitleClassName,
 }: LogoProps) {
   const sizeMap = {
     sm: {
@@ -339,7 +342,7 @@ export function Logo({
           FUNASF
         </span>
         {showSubtitle && (
-          <div className="mt-0.5 flex flex-col">
+          <div className={cn("mt-0.5 flex flex-col", subtitleClassName)}>
             <span
               className={cn(
                 "font-bold uppercase leading-tight",

@@ -99,13 +99,14 @@
 :root {
   --radius: 0.5rem;
 
-  --background: oklch(0.988 0.006 95);
-  --foreground: oklch(0.225 0.028 148);
+  /* v3 (concepto F en FigCraft): papel crema dominante, tinta verde, papel cálido como segunda superficie */
+  --background: #fbf5ea;
+  --foreground: #152b1d;
 
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.245 0.028 148);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.245 0.028 148);
+  --card: #fffdf8;
+  --card-foreground: #152b1d;
+  --popover: #fffdf8;
+  --popover-foreground: #152b1d;
 
   --primary: #285d3d;
   --primary-foreground: oklch(0.985 0.01 95);
@@ -113,8 +114,8 @@
   --secondary: oklch(0.95 0.022 88);
   --secondary-foreground: #285d3d;
 
-  --muted: oklch(0.958 0.012 92);
-  --muted-foreground: oklch(0.43 0.025 125);
+  --muted: #f4e7d2;
+  --muted-foreground: #4f4e3f;
 
   --accent: #d69d30;
   --accent-foreground: #152b1d;
@@ -122,8 +123,9 @@
   --destructive: oklch(0.55 0.2 27);
   --destructive-foreground: oklch(0.985 0.01 95);
 
-  --border: oklch(0.885 0.02 91);
-  --input: oklch(0.885 0.02 91);
+  --border: #ddd3bf;
+  /* borde de campos: >= 3:1 sobre papel y papel cálido */
+  --input: #7a7560;
   --ring: #285d3d;
 
   /* Marca */
@@ -137,11 +139,12 @@
   --brand-gold-light: #e3b14d;
   --brand-gold-deep: #854d0e;
   --brand-gold-on-dark: #fad074;
-  --surface: oklch(0.976 0.011 92);
-  --surface-strong: oklch(0.95 0.021 88);
-  --border-strong: oklch(0.8 0.025 90);
+  /* Papel cálido: la segunda (y única otra) superficie clara */
+  --surface: #f4e7d2;
+  --surface-strong: #f4e7d2;
+  --border-strong: #7a7560;
   /* Texto secundario sobre verde profundo */
-  --foliage-mist: #d3e0d6;
+  --foliage-mist: #dce3d2;
 
   /* Estados: derivados de la paleta de marca, sin los verdes ni azules por defecto */
   --success: oklch(0.45 0.09 155);
@@ -164,8 +167,6 @@
   --whatsapp: #25d366;
   --whatsapp-deep: #128c7e;
 
-  --gradient-hero: linear-gradient(135deg, #173b24 0%, #285d3d 62%, #3f4b1e 100%);
-  --gradient-soft: linear-gradient(160deg, oklch(0.982 0.012 95) 0%, #eaf2ec 100%);
   --shadow-soft: 0 1px 3px 0 oklch(0.2 0.03 148 / 0.05), 0 1px 2px -1px oklch(0.2 0.03 148 / 0.04);
   --shadow-lift:
     0 4px 12px -2px oklch(0.2 0.03 148 / 0.08), 0 2px 4px -2px oklch(0.2 0.03 148 / 0.04);
@@ -211,8 +212,8 @@
   h4,
   h5 {
     font-family: var(--font-display);
-    font-weight: 600;
-    letter-spacing: -0.015em;
+    font-weight: 500;
+    letter-spacing: -0.01em;
     text-wrap: balance;
   }
 
@@ -227,7 +228,6 @@
   }
 
   .surface-hero :focus-visible,
-  footer :focus-visible,
   .bg-brand-green-deep :focus-visible,
   .bg-brand-green :focus-visible {
     outline-color: var(--brand-gold-on-dark);
@@ -287,12 +287,13 @@
   }
 }
 
+/* v3: superficies planas, sin degradados entre tonos */
 @utility surface-hero {
-  background-image: var(--gradient-hero);
+  background-color: var(--brand-green-deep);
 }
 
 @utility surface-soft {
-  background-image: var(--gradient-soft);
+  background-color: var(--surface);
 }
 
 @utility text-balance-pretty {
@@ -312,33 +313,6 @@
   to {
     opacity: 1;
     transform: translateY(0);
-  }
-}
-
-/* Ruta de la portada: se traza una sola vez al cargar */
-@keyframes ruta-trazo-v {
-  from {
-    transform: scaleY(0);
-  }
-}
-
-@keyframes ruta-trazo-h {
-  from {
-    transform: scaleX(0);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .ruta-tramo {
-    transform-origin: top;
-    animation: ruta-trazo-v 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
-
-  @media (min-width: 1024px) {
-    .ruta-tramo {
-      transform-origin: left;
-      animation-name: ruta-trazo-h;
-    }
   }
 }
 
