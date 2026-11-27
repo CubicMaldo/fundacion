@@ -1,12 +1,12 @@
-import { useState, useMemo } from "react";
+import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Calendar, Newspaper, Search, User } from "lucide-react";
+import { ArrowRight, Newspaper, Search, X } from "lucide-react";
 import { PageHero } from "@/components/site/PageHero";
 import { Section } from "@/components/site/Section";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
-import { getArticulosPublicados, type ArticuloBlog } from "@/services/api";
+import { formatDateEs } from "@/lib/format";
+import { getArticulosPublicados } from "@/services/api";
 import { createSeoMeta, getBreadcrumbSchema } from "@/lib/seo";
 
 export const Route = createFileRoute("/blog/")({
@@ -42,54 +42,57 @@ function BlogPage() {
   }, [articulos]);
 
   const filtrados = useMemo(() => {
-    const q = busqueda.trim().toLowerCase();
-    return articulos.filter((a) => {
-      const matchCat = categoria === "todas" || a.categoria === categoria;
-      const matchText =
-        !q ||
-        a.titulo.toLowerCase().includes(q) ||
-        a.resumen.toLowerCase().includes(q) ||
-        a.categoria.toLowerCase().includes(q);
-      return matchCat && matchText;
-    });
+    const q = busqueda.trim().toLocaleLowerCase("es");
+    return [...articulos]
+      .sort((a, b) => b.fechaPublicacion.localeCompare(a.fechaPublicacion))
+      .filter((a) => {
+        const matchCat = categoria === "todas" || a.categoria === categoria;
+        const matchText =
+          !q ||
+          a.titulo.toLocaleLowerCase("es").includes(q) ||
+          a.resumen.toLocaleLowerCase("es").includes(q) ||
+          a.categoria.toLocaleLowerCase("es").includes(q);
+        return matchCat && matchText;
+      });
   }, [articulos, busqueda, categoria]);
-
-  const formatDate = (isoString: string) => {
-    try {
-      const d = new Date(isoString);
-      return d.toLocaleDateString("es-CO", { day: "2-digit", month: "long", year: "numeric" });
-    } catch {
-      return isoString;
-    }
-  };
 
   return (
     <>
       <PageHero
-        eyebrow="Blog Institucional"
+        breadcrumbs={[{ label: "Inicio", to: "/" }, { label: "Blog" }]}
         title="Voces de nuestra comunidad"
-        description="Noticias, convocatorias académicas, testimonios de becarios y proyectos de impacto social de FUNASF."
+        description="Noticias, convocatorias académicas y proyectos de impacto social de FUNASF."
       />
 
       <Section>
-        {/* Barra de Filtros y Búsqueda */}
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-6">
-          <div className="relative min-w-[260px] flex-1 max-w-sm">
+        <div className="border-brand-green-deep flex flex-col gap-4 border-t-2 pt-6 pb-8 sm:flex-row sm:items-center sm:justify-between">
+          <div className="relative w-full max-w-sm">
             <label htmlFor="blog-search" className="sr-only">
               Buscar artículos en el blog
             </label>
             <Search
               aria-hidden="true"
-              className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+              strokeWidth={1.5}
+              className="text-muted-foreground pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2"
             />
             <Input
               id="blog-search"
               type="search"
-              placeholder="Buscar en el blog..."
+              placeholder="Buscar artículo"
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
-              className="pl-9 h-10"
+              className="border-input bg-card h-11 pr-9 pl-10"
             />
+            {busqueda ? (
+              <button
+                type="button"
+                onClick={() => setBusqueda("")}
+                aria-label="Borrar búsqueda"
+                className="text-muted-foreground hover:text-foreground absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer p-1"
+              >
+                <X strokeWidth={1.5} className="size-4" />
+              </button>
+            ) : null}
           </div>
 
           <div
@@ -103,7 +106,7 @@ function BlogPage() {
               variant={categoria === "todas" ? "default" : "outline"}
               aria-pressed={categoria === "todas"}
               onClick={() => setCategoria("todas")}
-              className="text-xs"
+              className="tabular-nums"
             >
               Todas ({articulos.length})
             </Button>
@@ -115,7 +118,6 @@ function BlogPage() {
                 variant={categoria === cat ? "default" : "outline"}
                 aria-pressed={categoria === cat}
                 onClick={() => setCategoria(cat)}
-                className="text-xs"
               >
                 {cat}
               </Button>
@@ -123,99 +125,101 @@ function BlogPage() {
           </div>
         </div>
 
-        {/* Listado de Artículos */}
         {filtrados.length === 0 ? (
-          <div className="py-20 text-center text-muted-foreground">
-            <Newspaper className="size-10 mx-auto text-muted-foreground/60 mb-3" />
-            <p className="text-base font-medium text-foreground">No se encontraron artículos</p>
-            <p className="text-sm mt-1">
+          <div className="border-border bg-surface border-t py-16 text-center">
+            <Newspaper
+              aria-hidden="true"
+              strokeWidth={1.5}
+              className="text-muted-foreground mx-auto mb-3 size-8"
+            />
+            <p className="text-foreground text-base font-semibold">No se encontraron artículos</p>
+            <p className="text-muted-foreground mt-1 text-sm">
               Prueba con otro término de búsqueda o selecciona otra categoría.
             </p>
           </div>
         ) : (
-          <div className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+          <ol className="border-brand-green-deep border-b">
             {filtrados.map((articulo) => (
-              <article
-                key={articulo.id}
-                className="group flex flex-col overflow-hidden rounded-xl border border-border bg-card transition-colors hover:border-brand-green/45"
-              >
-                {/* Imagen de Portada */}
-                <div className="relative aspect-[16/10] overflow-hidden bg-muted">
-                  {articulo.imagenPortada ? (
-                    <picture>
-                      <source
-                        srcSet={articulo.imagenPortada.replace(/\.jpeg$/i, ".webp")}
-                        type="image/webp"
-                      />
-                      <img
-                        src={articulo.imagenPortada}
-                        alt={articulo.titulo}
-                        className="size-full object-cover transition-transform duration-500 "
-                        loading="lazy"
-                        decoding="async"
-                        width={600}
-                        height={375}
-                      />
-                    </picture>
-                  ) : (
-                    <div className="flex size-full items-center justify-center bg-brand-green/10 text-brand-green">
-                      <Newspaper className="size-10 opacity-70" />
-                    </div>
-                  )}
-                </div>
+              <li key={articulo.id} className="border-border border-t py-8">
+                <article className="grid gap-6 md:grid-cols-[16rem_1fr] md:items-start lg:gap-10">
+                  <Link
+                    to="/blog/$slug"
+                    params={{ slug: articulo.slug }}
+                    className="bg-surface border-border flex aspect-[4/3] items-center justify-center overflow-hidden border p-2"
+                  >
+                    {articulo.imagenPortada ? (
+                      <picture className="flex size-full items-center justify-center">
+                        <source
+                          srcSet={articulo.imagenPortada.replace(/\.jpeg$/i, ".webp")}
+                          type="image/webp"
+                        />
+                        <img
+                          src={articulo.imagenPortada}
+                          alt={articulo.titulo}
+                          className="max-h-full max-w-full object-contain"
+                          loading="lazy"
+                          decoding="async"
+                          width={600}
+                          height={450}
+                        />
+                      </picture>
+                    ) : (
+                      <div className="text-muted-foreground flex size-full items-center justify-center">
+                        <Newspaper aria-hidden="true" strokeWidth={1.5} className="size-8" />
+                      </div>
+                    )}
+                  </Link>
 
-                {/* Contenido de la Tarjeta */}
-                <div className="flex flex-1 flex-col justify-between p-6">
-                  <div>
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground mb-2.5">
-                      {articulo.categoria && (
-                        <>
-                          <span className="font-semibold text-brand-brown text-xs uppercase tracking-wider">
-                            {articulo.categoria}
-                          </span>
-                          <span aria-hidden="true">·</span>
-                        </>
-                      )}
-                      <time dateTime={articulo.fechaPublicacion}>
-                        {formatDate(articulo.fechaPublicacion)}
+                  <div className="flex flex-col">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+                      {articulo.categoria ? (
+                        <span className="text-brand-brown font-semibold">{articulo.categoria}</span>
+                      ) : null}
+                      <time
+                        dateTime={articulo.fechaPublicacion}
+                        className="text-muted-foreground tabular-nums"
+                      >
+                        {formatDateEs(articulo.fechaPublicacion, "long")}
                       </time>
                     </div>
 
-                    <h2 className="font-display text-xl font-bold text-foreground leading-snug group-hover:text-brand-green transition-colors">
-                      <Link to="/blog/$slug" params={{ slug: articulo.slug }}>
+                    <h2 className="font-display text-brand-green-deep mt-2 text-2xl leading-snug md:text-3xl">
+                      <Link
+                        to="/blog/$slug"
+                        params={{ slug: articulo.slug }}
+                        className="hover:underline underline-offset-4"
+                      >
                         {articulo.titulo}
                       </Link>
                     </h2>
 
-                    <p className="mt-2.5 text-sm text-muted-foreground line-clamp-3 leading-relaxed">
+                    <p className="text-muted-foreground mt-3 max-w-2xl text-base leading-relaxed">
                       {articulo.resumen}
                     </p>
-                  </div>
 
-                  <div className="mt-6 pt-4 border-t border-border flex items-center justify-between">
-                    <span className="text-xs text-muted-foreground font-medium truncate max-w-[160px]">
-                      Por {articulo.autorNombre}
-                    </span>
-
-                    <Button
-                      asChild
-                      variant="link"
-                      size="sm"
-                      className="p-0 h-auto text-xs font-semibold text-brand-green"
-                    >
+                    <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
+                      <span className="text-muted-foreground text-xs">
+                        Por {articulo.autorNombre}
+                      </span>
                       <Link
                         to="/blog/$slug"
                         params={{ slug: articulo.slug }}
                         aria-label={`Leer artículo: ${articulo.titulo}`}
+                        className="text-brand-green-deep group inline-flex items-center gap-1.5 text-sm font-semibold underline-offset-4 hover:underline"
                       >
-                        Leer artículo <ArrowRight className="size-3.5 ml-1" />
+                        <span>Leer artículo</span>
+                        <ArrowRight
+                          aria-hidden="true"
+                          strokeWidth={1.5}
+                          className="size-4 transition-transform duration-150 group-hover:translate-x-0.5"
+                        />
                       </Link>
-                    </Button>
+                    </div>
                   </div>
-                </div>
-              </article>
+                </article>
+              </li>
             ))}
-          </div>
+          </ol>
         )}
       </Section>
     </>

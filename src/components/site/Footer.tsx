@@ -1,7 +1,8 @@
 import { Link } from "@tanstack/react-router";
-import { Instagram, Mail, Phone, Lock } from "lucide-react";
+import { Instagram, Lock, Mail, Phone } from "lucide-react";
 import { useSiteSettings } from "@/lib/site-settings-context";
 import { Logo } from "@/components/site/Logo";
+import { formatColPhoneDisplay, toTelHref } from "@/lib/format";
 
 const columnas = [
   {
@@ -41,7 +42,6 @@ const columnas = [
       { label: "Política de privacidad", to: "/politica-privacidad", hash: undefined },
       { label: "Tratamiento de datos", to: "/tratamiento-datos", hash: undefined },
       { label: "Términos y condiciones", to: "/terminos-condiciones", hash: undefined },
-      { label: "Información institucional", to: "/", hash: undefined },
       { label: "Acceso administrativo", to: "/admin/login", hash: undefined },
     ],
   },
@@ -49,16 +49,14 @@ const columnas = [
 
 export function Footer() {
   const { settings } = useSiteSettings();
-  const org = settings.org;
-  const telefonoPrincipal = settings.contacto.telefonoPrincipal;
-  const phoneDigits = (telefonoPrincipal || "").replace(/\D/g, "");
-  const phoneHref = `tel:+${phoneDigits.startsWith("57") ? phoneDigits : `57${phoneDigits}`}`;
+  const { org, contacto } = settings;
+  const phoneHref = toTelHref(contacto.telefonoPrincipal);
 
   return (
-    <footer className="bg-surface text-foreground">
+    <footer className="border-border bg-surface text-foreground border-t">
       <div className="container-page py-16">
         <h2 className="sr-only">Pie de página institucional y navegación secundaria</h2>
-        <div className="grid gap-12 lg:grid-cols-[1.3fr_2fr]">
+        <div className="grid gap-12 lg:grid-cols-[1.25fr_2fr]">
           <div>
             <Logo variant="horizontal" size="lg" showSubtitle className="mb-4" />
             <p className="text-brand-brown mt-1 text-sm font-semibold">{org.eslogan}</p>
@@ -66,18 +64,18 @@ export function Footer() {
               {org.frases[0]}
             </p>
 
-            <div className="mt-7 flex flex-wrap gap-3">
+            <div className="mt-7 flex flex-wrap gap-5">
               <a
                 href={phoneHref}
                 className="hover:text-brand-green-deep inline-flex items-center gap-2 text-sm font-semibold transition-colors"
               >
-                <Phone aria-hidden className="size-4" /> Llamar
+                <Phone aria-hidden="true" strokeWidth={1.5} className="size-4" /> Llamar
               </a>
               <a
                 href={`mailto:${org.correo}`}
                 className="hover:text-brand-green-deep inline-flex items-center gap-2 text-sm font-semibold transition-colors"
               >
-                <Mail aria-hidden className="size-4" /> Correo
+                <Mail aria-hidden="true" strokeWidth={1.5} className="size-4" /> Correo
               </a>
               <a
                 href={org.instagramUrl}
@@ -85,7 +83,7 @@ export function Footer() {
                 rel="noreferrer"
                 className="hover:text-brand-green-deep inline-flex items-center gap-2 text-sm font-semibold transition-colors"
               >
-                <Instagram aria-hidden className="size-4" /> Instagram
+                <Instagram aria-hidden="true" strokeWidth={1.5} className="size-4" /> Instagram
               </a>
             </div>
           </div>
@@ -113,20 +111,15 @@ export function Footer() {
             <div className="sm:col-span-2 lg:col-span-4">
               <h3 className="font-display text-brand-green-deep text-lg">Contacto</h3>
               <div className="text-foreground mt-4 grid gap-2 text-sm sm:grid-cols-2 lg:grid-cols-4">
-                {org.telefonos.map((t) => {
-                  const digits = t.replace(/\D/g, "");
-                  const href = `tel:+${digits.startsWith("57") ? digits : `57${digits}`}`;
-                  const formattedText = t.startsWith("+57") ? t : `+57 ${t}`;
-                  return (
-                    <a
-                      key={t}
-                      href={href}
-                      className="hover:text-brand-green-deep transition-colors tabular-nums"
-                    >
-                      {formattedText}
-                    </a>
-                  );
-                })}
+                {org.telefonos.map((t) => (
+                  <a
+                    key={t}
+                    href={toTelHref(t)}
+                    className="hover:text-brand-green-deep tabular-nums transition-colors"
+                  >
+                    {formatColPhoneDisplay(t)}
+                  </a>
+                ))}
                 <a href={`mailto:${org.correo}`} className="hover:text-brand-green-deep">
                   {org.correo}
                 </a>
@@ -145,36 +138,29 @@ export function Footer() {
 
         <div className="border-brand-green-deep mt-12 border-t pt-8">
           <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <h3 className="font-display text-brand-green-deep text-lg">
                 Información institucional
               </h3>
-              <p className="text-muted-foreground max-w-3xl text-xs leading-relaxed">
-                Razón social: {org.razonSocial} · Sigla: {org.sigla} · Tipo: {org.tipoContribuyente}{" "}
-                · NIT: {org.nit} · Domicilio principal: {org.ciudadPrincipal}.
+              <p className="text-muted-foreground max-w-3xl text-xs leading-relaxed tabular-nums">
+                {org.razonSocial} ({org.sigla}), {org.tipoContribuyente.toLowerCase()}, NIT{" "}
+                {org.nit}. Domicilio principal: {org.direccionPrincipal}, {org.ciudadPrincipal}.
               </p>
             </div>
 
-            <div className="shrink-0">
-              <Link
-                to="/admin/login"
-                className="hover:text-brand-green-deep inline-flex items-center gap-2 text-sm font-semibold transition-colors"
-              >
-                <Lock aria-hidden className="size-3.5" />
-                <span>Panel Administrativo</span>
-              </Link>
-            </div>
+            <Link
+              to="/admin/login"
+              className="hover:text-brand-green-deep inline-flex shrink-0 items-center gap-2 text-sm font-semibold transition-colors"
+            >
+              <Lock aria-hidden="true" strokeWidth={1.5} className="size-4" />
+              <span>Panel administrativo</span>
+            </Link>
           </div>
 
-          <div className="mt-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs text-muted-foreground">
-            <p>
-              © {new Date().getFullYear()} Fundación Internacional Amigos Sin Fronteras – FUNASF.
-              Todos los derechos reservados.
-            </p>
-            <p className="text-xs text-muted-foreground">
-              FUNASF · Gestión Institucional & Académica
-            </p>
-          </div>
+          <p className="text-muted-foreground mt-6 text-xs">
+            © {new Date().getFullYear()} Fundación Internacional Amigos Sin Fronteras (FUNASF).
+            Todos los derechos reservados.
+          </p>
         </div>
       </div>
     </footer>

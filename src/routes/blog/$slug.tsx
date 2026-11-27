@@ -1,10 +1,14 @@
+import { Fragment } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Calendar, Share2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ArrowLeft, Share2 } from "lucide-react";
 import { toast } from "sonner";
-import { getArticuloBySlug, type ArticuloBlog } from "@/services/api";
-import { createSeoMeta, getBreadcrumbSchema, getArticleSchema, DEFAULT_OG_IMAGE } from "@/lib/seo";
+import { PageHero } from "@/components/site/PageHero";
+import { Section } from "@/components/site/Section";
+import { Button } from "@/components/ui/button";
 import { BlogContactoDirecto } from "@/components/site/BlogContactoDirecto";
+import { formatDateEs, parseArticleBlocks } from "@/lib/format";
+import { getArticuloBySlug, type ArticuloBlog } from "@/services/api";
+import { createSeoMeta, DEFAULT_OG_IMAGE, getArticleSchema, getBreadcrumbSchema } from "@/lib/seo";
 
 export const Route = createFileRoute("/blog/$slug")({
   loader: async ({ params }) => {
@@ -41,90 +45,67 @@ export const Route = createFileRoute("/blog/$slug")({
   component: ArticuloDetailPage,
 });
 
-function renderInlineMarkdown(text: string): string {
-  return text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
-    .replace(/\*(.*?)\*/g, "<em>$1</em>");
+function renderInlineText(text: string) {
+  const parts = text.split(/(\*\*.*?\*\*|\*[^*]+\*)/g);
+  return parts.map((part, idx) => {
+    if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+      return (
+        <strong key={idx} className="text-foreground font-semibold">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    if (part.startsWith("*") && part.endsWith("*") && part.length > 2) {
+      return <span key={idx}>{part.slice(1, -1)}</span>;
+    }
+    return <Fragment key={idx}>{part}</Fragment>;
+  });
 }
 
 function renderContenido(contenido: string) {
-  const bloques = contenido.split(/\n\s*\n/);
-  return bloques.map((bloque, idx) => {
-    const trimmed = bloque.trim();
-    if (!trimmed) return null;
-
-    if (trimmed.startsWith("### ")) {
-      return (
-        <h3
-          key={idx}
-          className="font-display text-xl sm:text-2xl font-bold text-foreground mt-8 mb-4"
-        >
-          {trimmed.replace(/^###\s+/, "")}
-        </h3>
-      );
+  return parseArticleBlocks(contenido).map((block, idx) => {
+    switch (block.type) {
+      case "h2":
+        return (
+          <h2 key={idx} className="font-display text-brand-green-deep mt-12 mb-4 text-3xl">
+            {block.text}
+          </h2>
+        );
+      case "h3":
+        return (
+          <h3 key={idx} className="font-display text-brand-green-deep mt-10 mb-4 text-2xl">
+            {block.text}
+          </h3>
+        );
+      case "ul":
+        return (
+          <ul
+            key={idx}
+            className="text-foreground my-5 ml-6 list-disc space-y-2.5 text-base leading-relaxed md:text-lg"
+          >
+            {block.items.map((item, i) => (
+              <li key={i}>{renderInlineText(item)}</li>
+            ))}
+          </ul>
+        );
+      case "ol":
+        return (
+          <ol
+            key={idx}
+            className="text-foreground my-5 ml-6 list-decimal space-y-2.5 text-base leading-relaxed md:text-lg"
+          >
+            {block.items.map((item, i) => (
+              <li key={i}>{renderInlineText(item)}</li>
+            ))}
+          </ol>
+        );
+      case "p":
+        return (
+          <p key={idx} className="text-foreground mb-6 text-base leading-relaxed md:text-lg">
+            {renderInlineText(block.text)}
+          </p>
+        );
     }
-
-    if (trimmed.startsWith("## ")) {
-      return (
-        <h2
-          key={idx}
-          className="font-display text-2xl sm:text-3xl font-bold text-foreground mt-10 mb-4"
-        >
-          {trimmed.replace(/^##\s+/, "")}
-        </h2>
-      );
-    }
-
-    const lines = trimmed.split("\n");
-    if (
-      lines.length > 0 &&
-      lines.every((line) => line.trim().startsWith("- ") || line.trim().startsWith("* "))
-    ) {
-      return (
-        <ul
-          key={idx}
-          className="my-4 ml-6 list-disc space-y-2 text-foreground/90 text-base sm:text-lg"
-        >
-          {lines.map((line, i) => (
-            <li
-              key={i}
-              dangerouslySetInnerHTML={{
-                __html: renderInlineMarkdown(line.replace(/^[-*]\s+/, "").trim()),
-              }}
-            />
-          ))}
-        </ul>
-      );
-    }
-
-    if (lines.length > 0 && lines.every((line) => /^\d+\.\s+/.test(line.trim()))) {
-      return (
-        <ol
-          key={idx}
-          className="my-4 ml-6 list-decimal space-y-2 text-foreground/90 text-base sm:text-lg"
-        >
-          {lines.map((line, i) => (
-            <li
-              key={i}
-              dangerouslySetInnerHTML={{
-                __html: renderInlineMarkdown(line.replace(/^\d+\.\s+/, "").trim()),
-              }}
-            />
-          ))}
-        </ol>
-      );
-    }
-
-    return (
-      <p
-        key={idx}
-        className="text-foreground/90 text-base sm:text-lg leading-relaxed mb-6"
-        dangerouslySetInnerHTML={{ __html: renderInlineMarkdown(trimmed) }}
-      />
-    );
   });
 }
 
@@ -133,146 +114,98 @@ function ArticuloDetailPage() {
 
   if (!articulo) {
     return (
-      <div className="container-page py-24 text-center">
-        <div className="max-w-md mx-auto rounded-xl border border-border bg-card p-8">
-          <h1 className="text-2xl font-bold text-foreground">Artículo no encontrado</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            El contenido que buscas no existe o ha sido despublicado.
+      <Section>
+        <div className="mx-auto max-w-lg py-10 text-center">
+          <h1 className="text-brand-green-deep text-3xl">Artículo no encontrado</h1>
+          <p className="text-muted-foreground mt-3 text-base">
+            El contenido que buscas no existe o fue retirado.
           </p>
-          <Button asChild className="mt-6">
+          <Button asChild className="mt-8">
             <Link to="/blog">
-              <ArrowLeft className="size-4 mr-2" />
+              <ArrowLeft aria-hidden="true" strokeWidth={1.5} className="size-4" />
               Volver al blog
             </Link>
           </Button>
         </div>
-      </div>
+      </Section>
     );
   }
 
-  const formatDate = (isoString: string) => {
-    try {
-      const d = new Date(isoString);
-      return d.toLocaleDateString("es-CO", { day: "2-digit", month: "long", year: "numeric" });
-    } catch {
-      return isoString;
-    }
-  };
-
   return (
-    <article className="min-h-screen pb-20">
-      {/* Cabecera del Artículo */}
-      <header className="border-b border-border bg-brand-green-deep text-primary-foreground py-12 md:py-16">
-        <div className="container-page max-w-4xl">
-          {/* Miga de pan */}
-          <nav className="mb-6 flex items-center gap-2 text-xs text-primary-foreground/75">
-            <Link to="/" className="hover:text-brand-gold transition-colors">
-              Inicio
-            </Link>
-            <span>/</span>
-            <Link to="/blog" className="hover:text-brand-gold transition-colors">
-              Blog
-            </Link>
-            <span>/</span>
-            <span className="text-primary-foreground font-semibold truncate max-w-xs sm:max-w-none">
-              {articulo.categoria}
-            </span>
-          </nav>
+    <article>
+      <PageHero
+        breadcrumbs={[
+          { label: "Inicio", to: "/" },
+          { label: "Blog", to: "/blog" },
+          { label: articulo.categoria || "Artículo" },
+        ]}
+        title={articulo.titulo}
+        description={articulo.resumen}
+      >
+        <div className="text-muted-foreground flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
+          <span className="text-foreground font-medium">Por {articulo.autorNombre}</span>
+          <time dateTime={articulo.fechaPublicacion} className="tabular-nums">
+            {formatDateEs(articulo.fechaPublicacion, "long")}
+          </time>
+        </div>
+      </PageHero>
 
-          <div className="space-y-4">
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-brand-gold-on-dark">
-              <span>{articulo.categoria}</span>
-              <span aria-hidden="true" className="text-primary-foreground/40">
-                ·
-              </span>
-              <span className="text-primary-foreground/85 flex items-center gap-1 font-normal normal-case">
-                <Calendar className="size-3" /> {formatDate(articulo.fechaPublicacion)}
-              </span>
+      <Section>
+        <div className="mx-auto max-w-3xl">
+          {articulo.imagenPortada ? (
+            <div className="bg-surface border-border mb-10 flex justify-center overflow-hidden border p-3 sm:p-5">
+              <picture>
+                <source
+                  srcSet={articulo.imagenPortada.replace(/\.jpeg$/i, ".webp")}
+                  type="image/webp"
+                />
+                <img
+                  src={articulo.imagenPortada}
+                  alt={articulo.titulo}
+                  className="max-h-[36rem] w-auto max-w-full object-contain"
+                  decoding="async"
+                  fetchPriority="high"
+                />
+              </picture>
             </div>
+          ) : null}
 
-            <h1 className="font-display text-3xl sm:text-4xl md:text-5xl font-bold leading-tight">
-              {articulo.titulo}
-            </h1>
+          <div>{renderContenido(articulo.contenido)}</div>
 
-            <p className="text-base sm:text-lg text-primary-foreground/85 leading-relaxed">
-              {articulo.resumen}
-            </p>
+          <BlogContactoDirecto contacto={articulo.contactoDirecto} postTitulo={articulo.titulo} />
 
-            <div className="pt-2 flex items-center gap-3">
-              <div className="flex size-9 items-center justify-center rounded-full bg-white/10 text-white font-semibold text-xs">
-                {articulo.autorNombre[0]}
-              </div>
-              <span className="text-xs text-primary-foreground/90 font-medium">
-                Por {articulo.autorNombre}
-              </span>
-            </div>
+          <div className="border-brand-green-deep mt-12 flex flex-wrap items-center justify-between gap-4 border-t pt-8">
+            <Button asChild variant="outline">
+              <Link to="/blog">
+                <ArrowLeft aria-hidden="true" strokeWidth={1.5} className="size-4" />
+                Volver al blog
+              </Link>
+            </Button>
+
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                if (navigator.share) {
+                  navigator.share({
+                    title: articulo.titulo,
+                    text: articulo.resumen,
+                    url: window.location.href,
+                  });
+                } else {
+                  navigator.clipboard.writeText(window.location.href);
+                  toast.success("Enlace copiado al portapapeles");
+                }
+              }}
+              className="text-muted-foreground hover:text-foreground"
+            >
+              <Share2 aria-hidden="true" strokeWidth={1.5} className="size-4" />
+              Compartir artículo
+            </Button>
           </div>
         </div>
-      </header>
-
-      {/* Imagen Destacada */}
-      {articulo.imagenPortada && (
-        <div className="container-page max-w-4xl -mt-6 sm:-mt-10">
-          <div className="overflow-hidden rounded-xl border border-border shadow-lg aspect-21/9 bg-muted">
-            <picture>
-              <source
-                srcSet={articulo.imagenPortada.replace(/\.jpeg$/i, ".webp")}
-                type="image/webp"
-              />
-              <img
-                src={articulo.imagenPortada}
-                alt={articulo.titulo}
-                className="size-full object-cover"
-                decoding="async"
-                fetchPriority="high"
-              />
-            </picture>
-          </div>
-        </div>
-      )}
-
-      {/* Cuerpo del Artículo */}
-      <div className="container-page max-w-3xl mt-12">
-        <div className="prose prose-neutral dark:prose-invert max-w-none">
-          {renderContenido(articulo.contenido)}
-        </div>
-
-        {/* Bloque de Contacto Directo */}
-        <BlogContactoDirecto
-          contacto={articulo.contactoDirecto}
-          postTitulo={articulo.titulo}
-          categoria={articulo.categoria}
-        />
-
-        {/* Botones inferiores */}
-        <div className="mt-12 pt-8 border-t border-border flex flex-wrap items-center justify-between gap-4">
-          <Button asChild variant="outline">
-            <Link to="/blog">
-              <ArrowLeft className="size-4 mr-2" /> Volver a todas las noticias
-            </Link>
-          </Button>
-
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => {
-              if (navigator.share) {
-                navigator.share({
-                  title: articulo.titulo,
-                  text: articulo.resumen,
-                  url: window.location.href,
-                });
-              } else {
-                navigator.clipboard.writeText(window.location.href);
-                toast.success("Enlace copiado al portapapeles");
-              }
-            }}
-            className="text-muted-foreground hover:text-foreground"
-          >
-            <Share2 className="size-4 mr-1.5" /> Compartir artículo
-          </Button>
-        </div>
-      </div>
+      </Section>
     </article>
   );
 }

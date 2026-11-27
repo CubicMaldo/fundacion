@@ -1,6 +1,6 @@
-import { useState, useMemo } from "react";
+import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Image as ImageIcon, Maximize2 } from "lucide-react";
+import { Image as ImageIcon } from "lucide-react";
 import { PageHero } from "@/components/site/PageHero";
 import { Section } from "@/components/site/Section";
 import { Button } from "@/components/ui/button";
@@ -49,23 +49,24 @@ function GaleriaPage() {
   return (
     <>
       <PageHero
-        eyebrow="Galería Institucional"
+        breadcrumbs={[{ label: "Inicio", to: "/" }, { label: "Galería" }]}
         title="Historias que transforman"
         description="Registros fotográficos de nuestras jornadas educativas, programas técnicos, brigadas de salud y encuentros comunitarios."
       />
 
       <Section>
-        {/* Filtros de Categoría */}
         <div
-          className="flex flex-wrap items-center justify-center gap-2 mb-10"
+          className="border-brand-green-deep mb-10 flex flex-wrap items-center gap-2 border-t-2 pt-6"
+          role="toolbar"
           aria-label="Filtrar por categoría"
         >
           <Button
             type="button"
             size="sm"
             variant={categoria === "todas" ? "default" : "outline"}
+            aria-pressed={categoria === "todas"}
             onClick={() => setCategoria("todas")}
-            className="text-xs"
+            className="tabular-nums"
           >
             Todas ({items.length})
           </Button>
@@ -75,99 +76,88 @@ function GaleriaPage() {
               type="button"
               size="sm"
               variant={categoria === cat ? "default" : "outline"}
+              aria-pressed={categoria === cat}
               onClick={() => setCategoria(cat)}
-              className="text-xs"
             >
               {cat}
             </Button>
           ))}
         </div>
 
-        {/* Cuadrícula de Fotografías */}
         {filtrados.length === 0 ? (
-          <div className="py-20 text-center text-muted-foreground">
-            <ImageIcon className="size-10 mx-auto text-muted-foreground/60 mb-3" />
-            <p className="text-base font-medium text-foreground">No hay fotos en esta categoría</p>
-            <p className="text-sm mt-1">
+          <div className="border-border bg-surface border-t py-16 text-center">
+            <ImageIcon
+              aria-hidden="true"
+              strokeWidth={1.5}
+              className="text-muted-foreground mx-auto mb-3 size-8"
+            />
+            <p className="text-foreground text-base font-semibold">
+              No hay fotos en esta categoría
+            </p>
+            <p className="text-muted-foreground mt-1 text-sm">
               Pronto publicaremos más registros de nuestras actividades.
             </p>
           </div>
         ) : (
-          <div className="grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+          <div className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
             {filtrados.map((foto) => (
-              <button
-                key={foto.id}
-                type="button"
-                onClick={() => setSelectedItem(foto)}
-                aria-label={`Ampliar fotografía: ${foto.titulo}`}
-                className="group relative text-left cursor-pointer overflow-hidden rounded-xl border border-border bg-card transition-[border-color,box-shadow] duration-200 hover:border-brand-green/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <div className="relative aspect-4/3 overflow-hidden bg-muted">
-                  <img
-                    src={foto.imagenUrl}
-                    alt={foto.altText || foto.titulo}
-                    className="size-full object-cover transition-transform duration-500 "
-                    loading="lazy"
-                  />
-                  {/* Overlay en hover / focus */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 flex flex-col justify-end p-4 text-white">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-brand-gold-on-dark">
-                      {foto.categoria}
-                    </span>
-                    <h2 className="font-semibold text-sm leading-snug mt-0.5 line-clamp-2 text-white">
-                      {foto.titulo}
-                    </h2>
-                    <div className="mt-2 flex items-center gap-1 text-xs text-white/80">
-                      <Maximize2 className="size-3" aria-hidden="true" /> Ver en grande
-                    </div>
+              <figure key={foto.id} className="group">
+                <button
+                  type="button"
+                  onClick={() => setSelectedItem(foto)}
+                  aria-label={`Ampliar fotografía: ${foto.titulo}`}
+                  className="bg-surface block w-full cursor-pointer overflow-hidden text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                >
+                  <div className="aspect-[4/3] w-full overflow-hidden">
+                    <img
+                      src={foto.imagenUrl}
+                      alt={foto.altText || foto.titulo}
+                      className="size-full object-cover"
+                      loading="lazy"
+                      decoding="async"
+                    />
                   </div>
-                </div>
-
-                <div className="p-3.5 block group-hover:hidden sm:hidden">
-                  <span className="text-xs font-bold uppercase tracking-wider text-brand-brown">
-                    {foto.categoria}
-                  </span>
-                  <p className="font-medium text-xs text-foreground truncate mt-0.5">
+                </button>
+                <figcaption className="border-border mt-3 border-t pt-3">
+                  <span className="text-brand-brown text-xs font-semibold">{foto.categoria}</span>
+                  <h2 className="font-display text-brand-green-deep mt-1 text-xl leading-snug">
                     {foto.titulo}
-                  </p>
-                </div>
-              </button>
+                  </h2>
+                </figcaption>
+              </figure>
             ))}
           </div>
         )}
       </Section>
 
-      {/* Lightbox Modal de Imagen en Pantalla Completa */}
       <Dialog open={Boolean(selectedItem)} onOpenChange={() => setSelectedItem(null)}>
-        {selectedItem && (
-          <DialogContent className="max-w-4xl p-0 overflow-hidden bg-black/95 border-foreground text-white">
-            <div className="relative flex flex-col">
-              <div className="relative max-h-[75vh] w-full flex items-center justify-center bg-black">
+        {selectedItem ? (
+          <DialogContent className="bg-background max-w-4xl overflow-hidden p-0">
+            <div className="flex flex-col">
+              <div className="bg-brand-green-deep flex max-h-[72vh] w-full items-center justify-center">
                 <img
                   src={selectedItem.imagenUrl}
                   alt={selectedItem.altText || selectedItem.titulo}
-                  className="max-h-[75vh] w-auto max-w-full object-contain"
+                  className="max-h-[72vh] w-auto max-w-full object-contain"
                 />
               </div>
 
-              <div className="p-6 bg-card border-t border-border text-foreground">
-                <div className="mb-2">
-                  <span className="text-xs font-bold uppercase tracking-wider text-brand-brown">
-                    {selectedItem.categoria}
-                  </span>
-                </div>
-                <DialogTitle className="text-xl font-bold font-display text-foreground">
+              <div className="border-border bg-background border-t p-6">
+                <span className="text-brand-brown text-xs font-semibold">
+                  {selectedItem.categoria}
+                </span>
+                <DialogTitle className="font-display text-brand-green-deep mt-1 text-2xl font-medium">
                   {selectedItem.titulo}
                 </DialogTitle>
-                {selectedItem.descripcion && (
-                  <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
+                {selectedItem.descripcion ? (
+                  <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
                     {selectedItem.descripcion}
                   </p>
-                )}
+                ) : null}
               </div>
             </div>
           </DialogContent>
-        )}
+        ) : null}
       </Dialog>
     </>
   );

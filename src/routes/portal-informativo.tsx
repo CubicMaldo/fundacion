@@ -1,17 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight } from "lucide-react";
 import { PageHero } from "@/components/site/PageHero";
-import { Section, SectionHeading } from "@/components/site/Section";
+import { ActionLink, Section, SectionHeading } from "@/components/site/Section";
 import { Button } from "@/components/ui/button";
+import { stripTrailingPeriod } from "@/lib/format";
 import {
+  alianzas,
   educacionSinFronteras,
   emprendimiento,
+  formacionAcademica,
   programasSociales,
   voluntariado,
-  alianzas,
-  formacionAcademica,
 } from "@/data/funasf";
-
 import { createSeoMeta, getBreadcrumbSchema } from "@/lib/seo";
 
 export const Route = createFileRoute("/portal-informativo")({
@@ -31,147 +30,166 @@ export const Route = createFileRoute("/portal-informativo")({
   component: PortalInformativo,
 });
 
-function Lista({ items }: { items: readonly string[] }) {
-  return (
-    <ul className="text-muted-foreground mt-6 grid gap-2 text-sm sm:grid-cols-2">
-      {items.map((i) => (
-        <li key={i} className="flex gap-2">
-          <span aria-hidden className="bg-brand-gold mt-2 size-1.5 shrink-0 rounded-full" />
-          {i}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 function PortalInformativo() {
   return (
     <>
       <PageHero
-        eyebrow="Portal informativo"
+        breadcrumbs={[{ label: "Inicio", to: "/" }, { label: "Proyectos y acción social" }]}
         title="Formación, oportunidades y acción comunitaria"
-        description="Conoce las líneas de trabajo con las que FUNASF acerca la educación y las oportunidades a las comunidades."
+        description="Conoce las líneas de trabajo con las que FUNASF acerca la educación, la salud y el emprendimiento a las comunidades."
       />
 
       <Section id="talleres">
-        <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
+        <div className="grid gap-12 lg:grid-cols-2 lg:items-start lg:gap-16">
           <div>
             <SectionHeading
               title="Educación sin fronteras"
               description={educacionSinFronteras.intro}
             />
-            <Lista items={educacionSinFronteras.items} />
+            <ul className="border-border mt-8 grid gap-x-8 border-t sm:grid-cols-2">
+              {educacionSinFronteras.items.map((item) => (
+                <li key={item} className="border-border text-foreground border-b py-3 text-sm">
+                  {stripTrailingPeriod(item)}
+                </li>
+              ))}
+            </ul>
           </div>
-          <div className="aspect-[4/3] w-full overflow-hidden rounded-xl border border-border shadow-md bg-muted">
+
+          <div className="aspect-[4/3] w-full overflow-hidden bg-surface">
             <img
-              src="https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=800&q=80"
-              alt="Talleres prácticos y formación técnica FUNASF"
-              className="size-full object-cover transition-transform duration-500 "
+              src="/images/sedes/duotono-cali.webp"
+              alt="Presencia comunitaria y educativa de FUNASF en Cali"
+              className="size-full object-cover"
               loading="lazy"
               decoding="async"
-              referrerPolicy="no-referrer"
-              width={800}
-              height={600}
+              width={900}
+              height={512}
             />
           </div>
         </div>
       </Section>
 
-      <Section id="formacion" tone="soft">
+      <Section id="formacion" tone="surface">
         <SectionHeading
           title={formacionAcademica.titulo}
           description={formacionAcademica.parrafos[0]}
         />
-        <p className="text-muted-foreground mt-4 max-w-3xl leading-relaxed">
+        <p className="text-muted-foreground mt-4 max-w-3xl text-base leading-relaxed md:text-lg">
           {formacionAcademica.parrafos[1]}
         </p>
-        <div className="mt-10 grid gap-6 md:grid-cols-2">
-          {formacionAcademica.comoFunciona.map((c) => (
-            <div key={c} className="card-institucional">
-              <p className="text-muted-foreground text-sm leading-relaxed">{c}</p>
+        <div className="mt-10 grid gap-10 md:grid-cols-2 md:gap-14">
+          {formacionAcademica.comoFunciona.map((c, idx) => (
+            <div key={c} className="border-brand-green-deep border-t-2 pt-5">
+              <span className="text-brand-brown text-sm font-semibold tabular-nums">
+                {idx === 0 ? "Acompañamiento FUNASF" : "Titulación aliada"}
+              </span>
+              <p className="text-foreground mt-2 text-base leading-relaxed">{c}</p>
             </div>
           ))}
         </div>
-        <Button asChild className="mt-8" variant="outline">
-          <Link to="/estudia" hash="programas">
-            Ver programas académicos <ArrowRight aria-hidden className="size-4" />
-          </Link>
-        </Button>
+        <div className="mt-8">
+          <ActionLink to="/programas">Explorar programas académicos</ActionLink>
+        </div>
       </Section>
 
       <Section id="emprendimiento">
-        <SectionHeading
-          title="De la idea al proyecto sostenible"
-          description={emprendimiento.intro}
-        />
-        <Lista items={emprendimiento.items} />
-        <p className="text-brand-brown mt-8 text-lg font-medium italic">{emprendimiento.cierre}</p>
+        <div className="grid gap-12 lg:grid-cols-[0.9fr_1.2fr] lg:gap-16">
+          <div>
+            <SectionHeading
+              title="De la idea al proyecto sostenible"
+              description={emprendimiento.intro}
+            />
+            <p className="font-display text-brand-brown mt-6 text-xl leading-snug">
+              {emprendimiento.cierre}
+            </p>
+          </div>
+
+          <ul className="border-brand-green-deep grid gap-x-10 border-t-2 sm:grid-cols-2">
+            {emprendimiento.items.map((item) => (
+              <li
+                key={item}
+                className="border-border text-foreground border-b py-4 text-base font-medium"
+              >
+                {stripTrailingPeriod(item)}
+              </li>
+            ))}
+          </ul>
+        </div>
       </Section>
 
       <Section id="programas-sociales" tone="surface">
         <SectionHeading title="Nuestras líneas de acción" />
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-12 grid gap-x-14 md:grid-cols-2">
           {programasSociales.map((p) => (
-            <article key={p.nombre} className="card-institucional">
-              <h3 className="text-brand-green-deep text-lg">{p.nombre}</h3>
-              <p className="text-muted-foreground mt-3 text-sm leading-relaxed">{p.texto}</p>
-            </article>
+            <li key={p.nombre} className="border-brand-green-deep border-t py-6">
+              <h3 className="text-brand-green-deep text-2xl">{p.nombre}</h3>
+              <p className="text-muted-foreground mt-2 text-base leading-relaxed">
+                {stripTrailingPeriod(p.texto)}
+              </p>
+            </li>
           ))}
-        </div>
+        </ul>
       </Section>
 
       <Section id="voluntariado" tone="deep">
         <SectionHeading invert title={voluntariado.titulo} description={voluntariado.intro} />
-        <div className="mt-10 grid gap-10 lg:grid-cols-2">
-          <div>
-            <h3 className="text-brand-gold-on-dark text-sm font-bold tracking-[0.14em] uppercase">
-              Puedes aportar
-            </h3>
-            <ul className="text-primary-foreground/85 mt-4 grid gap-2 text-sm sm:grid-cols-2">
+        <div className="mt-12 grid gap-12 lg:grid-cols-2 lg:gap-16">
+          <div className="border-brand-green border-t-2 pt-5">
+            <h3 className="font-display text-brand-gold-on-dark text-2xl">Puedes aportar</h3>
+            <ul className="text-foliage-mist mt-4 grid gap-x-8 gap-y-2 text-base sm:grid-cols-2">
               {voluntariado.aportes.map((a) => (
-                <li key={a}>{a}</li>
+                <li key={a} className="border-brand-green/60 border-b py-2 text-sm">
+                  {stripTrailingPeriod(a)}
+                </li>
               ))}
             </ul>
           </div>
-          <div>
-            <h3 className="text-brand-gold-on-dark text-sm font-bold tracking-[0.14em] uppercase">
-              Áreas de voluntariado
-            </h3>
-            <ul className="text-primary-foreground/85 mt-4 grid gap-2 text-sm sm:grid-cols-2">
+
+          <div className="border-brand-green border-t-2 pt-5">
+            <h3 className="font-display text-brand-gold-on-dark text-2xl">Áreas de voluntariado</h3>
+            <ul className="text-foliage-mist mt-4 grid gap-x-8 gap-y-2 text-base sm:grid-cols-2">
               {voluntariado.areas.map((a) => (
-                <li key={a}>{a}</li>
+                <li key={a} className="border-brand-green/60 border-b py-2 text-sm">
+                  {a}
+                </li>
               ))}
             </ul>
           </div>
         </div>
-        <p className="text-brand-gold-on-dark mt-10 text-xl font-medium italic">
-          {voluntariado.destacado}
-        </p>
-        <Button asChild className="mt-8" variant="gold">
-          <Link to="/contacto">Quiero ser voluntario</Link>
-        </Button>
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-6 border-t border-brand-green pt-8">
+          <p className="font-display text-brand-gold-on-dark max-w-xl text-2xl leading-snug">
+            {voluntariado.destacado}
+          </p>
+          <Button asChild variant="gold" size="lg">
+            <Link to="/contacto">Quiero ser voluntario</Link>
+          </Button>
+        </div>
       </Section>
 
       <Section id="alianzas">
-        <SectionHeading title="Construimos juntos" description={alianzas.intro} />
-        <div className="mt-10 flex flex-wrap gap-3">
-          {alianzas.tipos.map((t) => (
-            <span
-              key={t}
-              className="border-border bg-card text-foreground rounded-full border px-4 py-2 text-sm"
-            >
-              {t}
-            </span>
-          ))}
-        </div>
-        <div className="surface-soft mt-12 rounded-xl p-8">
-          <h3 className="text-foreground text-2xl">{alianzas.cta}</h3>
-          <p className="text-muted-foreground mt-3">{alianzas.ctaTexto}</p>
-          <Button asChild className="mt-6">
-            <Link to="/contacto">
-              Hablemos <ArrowRight aria-hidden className="size-4" />
-            </Link>
-          </Button>
+        <div className="grid gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
+          <div>
+            <SectionHeading title="Construimos juntos" description={alianzas.intro} />
+            <ul className="border-border mt-8 grid gap-x-8 border-t sm:grid-cols-2">
+              {alianzas.tipos.map((t) => (
+                <li key={t} className="border-border text-foreground border-b py-3 text-sm">
+                  {t}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="border-brand-green-deep bg-surface self-start border-t-2 p-8">
+            <h3 className="text-brand-green-deep text-3xl">{alianzas.cta}</h3>
+            <p className="text-muted-foreground mt-3 text-base leading-relaxed">
+              {alianzas.ctaTexto}
+            </p>
+            <div className="mt-6">
+              <Button asChild size="lg">
+                <Link to="/contacto">Proponer una alianza</Link>
+              </Button>
+            </div>
+          </div>
         </div>
       </Section>
     </>

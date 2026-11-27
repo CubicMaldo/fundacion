@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Award, CheckCircle2, GraduationCap, ShieldCheck } from "lucide-react";
 import { PageHero } from "@/components/site/PageHero";
+import { ActionLink, Section, SectionHeading } from "@/components/site/Section";
 import { ProgramCatalog } from "@/components/site/ProgramCatalog";
 import { Button } from "@/components/ui/button";
 import { becas, formacionAcademica } from "@/data/funasf";
@@ -27,123 +27,104 @@ export const Route = createFileRoute("/programas/")({
   component: ProgramasIndexComponent,
 });
 
+const garantias = [
+  ["Certificación", "Expedida por instituciones educativas aliadas autorizadas"],
+  ["Becas solidarias", "Cobertura de hasta el 90 % según convocatoria vigente"],
+  ["Modalidades", "Presencial, semipresencial y virtual según el programa"],
+] as const;
+
 function ProgramasIndexComponent() {
   const programas = Route.useLoaderData();
+
   return (
-    <div className="flex flex-col">
+    <>
       <PageHero
-        eyebrow="Oferta Académica FUNASF"
+        breadcrumbs={[{ label: "Inicio", to: "/" }, { label: "Programas" }]}
         title="Programas de formación por áreas"
-        description="A través de alianzas con instituciones educativas aliadas, acercamos oportunidades de educación técnica, laboral y complementaria con opciones de becas solidarias de hasta el 90 %."
+        description="Acercamos oportunidades de formación técnica, laboral y complementaria mediante alianzas educativas con becas de hasta el 90 %."
       >
-        <div className="flex flex-wrap gap-3">
-          <Button asChild size="lg" variant="gold">
-            <Link to="/inscripcion">
-              <GraduationCap aria-hidden className="size-5 mr-1.5" />
-              Formulario de inscripción
-            </Link>
-          </Button>
-          <Button asChild size="lg" variant="outlineInvert">
-            <Link to="/estudia" hash="becas">
-              Conocer las becas <ArrowRight aria-hidden className="size-4" />
-            </Link>
-          </Button>
-          <Button asChild size="lg" variant="outlineInvert">
-            <Link to="/contacto">Solicitar orientación</Link>
-          </Button>
-        </div>
+        <Button asChild size="lg" variant="gold">
+          <Link to="/inscripcion">Postularme a beca</Link>
+        </Button>
+        <Button asChild size="lg" variant="outline">
+          <Link to="/estudia" hash="becas">
+            Conocer las becas
+          </Link>
+        </Button>
       </PageHero>
 
-      {/* Franja de garantías y convenios */}
-      <section className="border-border bg-brand-green-soft/40 border-b py-5">
-        <div className="container-page flex flex-wrap items-center justify-between gap-4 text-xs sm:text-sm">
-          <div className="flex items-center gap-2 font-medium text-brand-green-deep">
-            <ShieldCheck className="size-4 text-brand-green shrink-0" />
-            <span>Certificación expedida por instituciones educativas aliadas</span>
-          </div>
-          <div className="flex items-center gap-2 font-medium text-brand-brown">
-            <Award className="size-4 text-brand-gold shrink-0" />
-            <span>Becas de hasta el 90 % según convocatoria</span>
-          </div>
-          <div className="flex items-center gap-2 font-medium text-foreground/80">
-            <CheckCircle2 className="size-4 text-brand-green shrink-0" />
-            <span>Modalidades presencial y virtual según el programa</span>
-          </div>
-        </div>
+      <section
+        aria-label="Garantías académicas"
+        className="bg-brand-green-deep text-primary-foreground"
+      >
+        <dl className="container-page grid gap-8 py-8 md:grid-cols-3">
+          {garantias.map(([k, v], idx) => (
+            <div
+              key={k}
+              className={idx > 0 ? "md:border-brand-green md:border-l md:pl-8" : undefined}
+            >
+              <dt className="font-semibold">{k}</dt>
+              <dd className="text-foliage-mist mt-1 text-sm">{v}</dd>
+            </div>
+          ))}
+        </dl>
       </section>
 
-      {/* Catálogo de programas con buscador y filtros */}
-      <main className="container-page py-12 md:py-16">
+      <Section>
         <div className="mb-10 max-w-3xl">
-          <h2 className="text-foreground text-2xl font-semibold sm:text-3xl">
-            Encuentra el programa ideal para tu proyecto de vida
-          </h2>
-          <p className="text-muted-foreground mt-3 text-base leading-relaxed">
-            Filtra por área de conocimiento o busca directamente por nombre para conocer el perfil,
-            modalidad, requisitos y proceso de inscripción.
-          </p>
+          <SectionHeading
+            title="Encuentra el programa para tu proyecto de vida"
+            description="Filtra por área de formación o busca por nombre para consultar el objetivo, las modalidades y los requisitos."
+          />
         </div>
 
         <ProgramCatalog programas={programas} />
+      </Section>
 
-        {/* Bloque explicativo de cómo funciona la alianza educativa */}
-        <section className="mt-16 rounded-xl border border-border bg-card p-6 md:p-10 ">
-          <div className="grid gap-8 lg:grid-cols-2 lg:items-center">
-            <div>
-              <h3 className="text-foreground text-xl font-bold sm:text-2xl">
-                {formacionAcademica.titulo}
-              </h3>
-              <div className="text-muted-foreground mt-4 space-y-3 text-sm leading-relaxed">
-                {formacionAcademica.parrafos.map((p) => (
-                  <p key={p}>{p}</p>
-                ))}
-              </div>
-            </div>
-
-            <div className="space-y-4 lg:border-l lg:border-border lg:pl-8">
-              <h4 className="text-sm font-bold uppercase tracking-wider text-brand-brown">
-                ¿Cómo funciona el proceso?
-              </h4>
-              <ul className="space-y-3 text-sm text-foreground/80">
-                {formacionAcademica.comoFunciona.map((item, idx) => (
-                  <li key={idx} className="flex items-start gap-3">
-                    <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-brand-green-soft text-xs font-bold text-brand-green-deep">
-                      {idx + 1}
-                    </span>
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
+      <Section tone="surface">
+        <div className="grid gap-12 lg:grid-cols-2 lg:gap-16">
+          <div>
+            <SectionHeading title={formacionAcademica.titulo} />
+            <div className="text-muted-foreground mt-5 space-y-4 text-base leading-relaxed">
+              {formacionAcademica.parrafos.map((p) => (
+                <p key={p}>{p}</p>
+              ))}
             </div>
           </div>
-        </section>
 
-        {/* Llamado a la acción: Becas */}
-        <section className="mt-16 rounded-xl bg-brand-green-deep p-8 md:p-12 text-primary-foreground text-center">
-          <div className="max-w-2xl mx-auto space-y-4">
-            <span className="inline-block rounded-full bg-brand-gold/20 px-4 py-1 text-xs font-semibold text-brand-gold-on-dark uppercase tracking-wider">
-              {becas.porcentaje}
-            </span>
-            <h3 className="text-2xl md:text-3xl font-bold">{becas.titulo}</h3>
-            <p className="text-primary-foreground/80 text-sm md:text-base leading-relaxed">
+          <div className="border-brand-green-deep border-t-2 pt-6">
+            <h3 className="text-brand-green-deep text-2xl">¿Cómo funciona el proceso?</h3>
+            <ol className="divide-border mt-4 divide-y">
+              {formacionAcademica.comoFunciona.map((item, idx) => (
+                <li key={item} className="flex items-start gap-4 py-4 text-base leading-relaxed">
+                  <span className="text-brand-brown font-display shrink-0 text-xl tabular-nums">
+                    {idx + 1}.
+                  </span>
+                  <span className="text-foreground">{item}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </Section>
+
+      <Section>
+        <div className="border-brand-green-deep grid gap-8 border-t-2 pt-10 lg:grid-cols-2 lg:items-center lg:gap-16">
+          <div>
+            <p className="text-brand-brown text-sm font-semibold">{becas.porcentaje}</p>
+            <h2 className="text-brand-green-deep mt-2 text-3xl md:text-4xl">{becas.titulo}</h2>
+            <p className="text-muted-foreground mt-3 text-base leading-relaxed">
               {becas.intro} {becas.aclaracion}
             </p>
-            <div className="pt-4 flex flex-wrap justify-center gap-3">
-              <Button asChild size="lg" variant="gold">
-                <Link to="/estudia" hash="becas">
-                  Ver requisitos de beca
-                </Link>
-              </Button>
-              <Button asChild size="lg" variant="outlineInvert">
-                <Link to="/portal-estudiantil">
-                  <GraduationCap className="size-4 mr-2" />
-                  Ir al Portal Estudiantil
-                </Link>
-              </Button>
-            </div>
           </div>
-        </section>
-      </main>
-    </div>
+          <div className="flex flex-wrap items-center gap-6 lg:justify-end">
+            <Button asChild size="lg" variant="gold">
+              <Link to="/inscripcion">Postularme a beca</Link>
+            </Button>
+            <ActionLink to="/portal-estudiantil">Ir al portal estudiantil</ActionLink>
+          </div>
+        </div>
+      </Section>
+    </>
   );
 }

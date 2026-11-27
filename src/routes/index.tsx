@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { getHomeData } from "@/services/api";
-
 import {
   CercaDeCasa,
   DesdeElBlog,
@@ -11,7 +10,6 @@ import {
   PorQueExistimos,
   Proyectos,
 } from "@/components/site/home/Landing";
-
 import { createSeoMeta, getFaqSchema } from "@/lib/seo";
 import { isStudentSubdomain } from "@/lib/subdomain";
 import { PortalEstudiantilView } from "@/components/site/portal-estudiantil/PortalEstudiantilView";
@@ -35,14 +33,13 @@ export const Route = createFileRoute("/")({
 
 type HomeData = Awaited<ReturnType<typeof getHomeData>>;
 
-/** Orden del concepto v3: lo humano primero, ubicaciones abajo, la decisión al cierre. */
 function MainWebsiteView({ data }: { data: HomeData }) {
-  const { org, becas, categoriasProgramas, programasSociales, faq, articulos } = data;
+  const { org, becas, programas, categoriasProgramas, programasSociales, faq, articulos } = data;
 
   return (
     <>
-      <Hero />
-      <Hechos lineas={programasSociales} />
+      <Hero totalProgramas={programas.length} />
+      <Hechos totalProgramas={programas.length} lineas={programasSociales} />
       <PorQueExistimos org={org} />
       <Proyectos lineas={programasSociales} />
       <CercaDeCasa />

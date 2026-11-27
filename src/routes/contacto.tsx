@@ -1,15 +1,6 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import {
-  CheckCircle2,
-  Instagram,
-  Loader2,
-  Mail,
-  MapPin,
-  MessageCircle,
-  Phone,
-  Send,
-} from "lucide-react";
+import { CheckCircle2, Loader2 } from "lucide-react";
 import { PageHero } from "@/components/site/PageHero";
 import { Section, SectionHeading } from "@/components/site/Section";
 import { Button } from "@/components/ui/button";
@@ -18,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useSiteSettings } from "@/lib/site-settings-context";
+import { formatColPhoneDisplay, toTelHref, toWhatsAppHref } from "@/lib/format";
 import { enviarMensajeContacto } from "@/services/api";
 import { createSeoMeta, getBreadcrumbSchema, SITE_URL } from "@/lib/seo";
 
@@ -38,7 +30,7 @@ export const Route = createFileRoute("/contacto")({
         {
           "@context": "https://schema.org",
           "@type": "ContactPage",
-          name: "Canales de Contacto Oficial — FUNASF",
+          name: "Canales de Contacto Oficial, FUNASF",
           url: `${SITE_URL}/contacto`,
           description:
             "Líneas de atención telefónica, WhatsApp, correo electrónico y formulario de inscripción de la Fundación Internacional Amigos Sin Fronteras.",
@@ -50,11 +42,9 @@ export const Route = createFileRoute("/contacto")({
 
 function Contacto() {
   const { settings } = useSiteSettings();
-  const org = settings.org;
-  const telefonoPrincipal = settings.contacto.telefonoPrincipal;
-  const whatsappLink = settings.contacto.whatsappLink;
-  const phoneDigits = (telefonoPrincipal || "").replace(/\D/g, "");
-  const phoneHref = `tel:+${phoneDigits.startsWith("57") ? phoneDigits : `57${phoneDigits}`}`;
+  const { org, contacto } = settings;
+  const telefonoPrincipal = contacto.telefonoPrincipal;
+  const waHref = toWhatsAppHref(telefonoPrincipal);
 
   const [nombre, setNombre] = useState("");
   const [correo, setCorreo] = useState("");
@@ -67,7 +57,7 @@ function Contacto() {
   const [enviadoExito, setEnviadoExito] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!aceptaHabeasData) {
       setErrorMsg(
@@ -99,95 +89,121 @@ function Contacto() {
       setWebsiteEmpresa("");
       setAceptaHabeasData(false);
     } else {
-      setErrorMsg(res.error || "No se pudo enviar el mensaje. Por favor intenta por WhatsApp.");
+      setErrorMsg(res.error || "No se pudo enviar el mensaje. Intenta comunicarte por WhatsApp.");
     }
   };
 
   return (
     <>
       <PageHero
-        eyebrow="Contacto"
+        breadcrumbs={[{ label: "Inicio", to: "/" }, { label: "Contacto" }]}
         title="Una oportunidad puede comenzar con una conversación"
         description="Estamos para orientarte sobre nuestros programas, becas, voluntariado y alianzas."
       />
 
-      {/* Canales Oficiales Directos */}
       <Section>
-        <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
+        <div className="grid gap-12 lg:grid-cols-[0.85fr_1.35fr] lg:gap-16">
           <SectionHeading
-            title="Hablemos"
+            title="Canales de atención"
             description="Elige el canal que te resulte más cómodo para comunicarte con la Fundación."
           />
-          <div className="grid gap-4 sm:grid-cols-2">
-            <a
-              href={whatsappLink}
-              target="_blank"
-              rel="noreferrer"
-              className="card-institucional group"
-            >
-              <MessageCircle aria-hidden className="text-primary size-5" />
-              <h2 className="text-foreground mt-4 text-xl">WhatsApp</h2>
-              <p className="text-muted-foreground mt-2 text-sm">{telefonoPrincipal}</p>
-            </a>
-            <a href={`mailto:${org.correo}`} className="card-institucional group">
-              <Mail aria-hidden className="text-brand-brown size-5" />
-              <h2 className="text-foreground mt-4 text-xl">Correo</h2>
-              <p className="text-muted-foreground mt-2 text-sm">{org.correo}</p>
-            </a>
-            <a href={phoneHref} className="card-institucional group">
-              <Phone aria-hidden className="text-primary size-5" />
-              <h2 className="text-foreground mt-4 text-xl">Líneas de atención</h2>
-              <ul className="text-muted-foreground mt-2 text-sm space-y-1">
+
+          <dl className="grid gap-x-10 sm:grid-cols-2">
+            <div className="border-brand-green-deep border-t py-6">
+              <dt className="font-display text-brand-green-deep text-2xl">WhatsApp</dt>
+              <dd className="mt-2">
+                <a
+                  href={waHref}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-foreground hover:text-brand-green-deep text-base font-medium tabular-nums underline-offset-4 hover:underline"
+                >
+                  {formatColPhoneDisplay(telefonoPrincipal)}
+                </a>
+                <p className="text-muted-foreground mt-1 text-sm">
+                  Orientación directa de admisiones y becas.
+                </p>
+              </dd>
+            </div>
+
+            <div className="border-brand-green-deep border-t py-6">
+              <dt className="font-display text-brand-green-deep text-2xl">Correo electrónico</dt>
+              <dd className="mt-2">
+                <a
+                  href={`mailto:${org.correo}`}
+                  className="text-foreground hover:text-brand-green-deep text-base font-medium underline-offset-4 hover:underline"
+                >
+                  {org.correo}
+                </a>
+                <p className="text-muted-foreground mt-1 text-sm">
+                  Convenios, donaciones, voluntariado y consultas formales.
+                </p>
+              </dd>
+            </div>
+
+            <div className="border-brand-green-deep border-t py-6">
+              <dt className="font-display text-brand-green-deep text-2xl">Líneas telefónicas</dt>
+              <dd className="mt-2 space-y-1.5">
                 {org.telefonos.map((t) => (
-                  <li key={t}>{t}</li>
+                  <a
+                    key={t}
+                    href={toTelHref(t)}
+                    className="text-foreground hover:text-brand-green-deep block text-sm font-medium tabular-nums underline-offset-4 hover:underline"
+                  >
+                    {formatColPhoneDisplay(t)}
+                  </a>
                 ))}
-              </ul>
-            </a>
-            <a
-              href={org.instagramUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="card-institucional group"
-            >
-              <Instagram aria-hidden className="text-brand-brown size-5" />
-              <h2 className="text-foreground mt-4 text-xl">Instagram</h2>
-              <p className="text-muted-foreground mt-2 text-sm">{org.instagram}</p>
-            </a>
-          </div>
+              </dd>
+            </div>
+
+            <div className="border-brand-green-deep border-t py-6">
+              <dt className="font-display text-brand-green-deep text-2xl">Instagram</dt>
+              <dd className="mt-2">
+                <a
+                  href={org.instagramUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-foreground hover:text-brand-green-deep text-base font-medium underline-offset-4 hover:underline"
+                >
+                  {org.instagram}
+                </a>
+                <p className="text-muted-foreground mt-1 text-sm">
+                  Novedades, convocatorias y jornadas comunitarias.
+                </p>
+              </dd>
+            </div>
+          </dl>
         </div>
       </Section>
 
-      {/* Formulario de Mensaje Directo al Buzón */}
-      <Section tone="soft">
-        <div className="max-w-3xl mx-auto">
-          <div className="text-center mb-10">
-            <h2 className="text-foreground text-3xl font-display font-semibold">
-              Envíanos un mensaje
-            </h2>
-            <p className="text-muted-foreground mt-2 text-sm">
-              Déjanos tu consulta y nuestro equipo de atención se pondrá en contacto contigo.
-            </p>
-          </div>
+      <Section tone="surface">
+        <div className="grid gap-12 lg:grid-cols-[0.85fr_1.35fr] lg:gap-16">
+          <SectionHeading
+            title="Envíanos un mensaje"
+            description="Déjanos tu consulta y nuestro equipo se pondrá en contacto contigo."
+          />
 
-          <div className="rounded-xl border border-border bg-card p-6 md:p-8 ">
+          <div className="border-brand-green-deep border-t-2 pt-6">
             {enviadoExito ? (
-              <div className="py-10 text-center space-y-3">
-                <div className="flex size-14 items-center justify-center rounded-full bg-success/10 text-success mx-auto">
-                  <CheckCircle2 className="size-8" />
+              <div className="space-y-4 py-6">
+                <div className="text-brand-green-deep inline-flex items-center gap-2 text-sm font-semibold">
+                  <CheckCircle2 aria-hidden="true" strokeWidth={1.5} className="size-5" />
+                  <span>Mensaje recibido</span>
                 </div>
-                <h3 className="text-xl font-bold text-foreground">¡Mensaje enviado con éxito!</h3>
-                <p className="text-sm text-muted-foreground max-w-md mx-auto">
-                  Gracias por escribirnos. Tu mensaje ha sido recibido en nuestro buzón
-                  administrativo y te responderemos a la mayor brevedad.
+                <h3 className="font-display text-brand-green-deep text-3xl">
+                  Tu mensaje fue enviado
+                </h3>
+                <p className="text-muted-foreground max-w-md text-base leading-relaxed">
+                  Gracias por escribirnos. Tu consulta ingresó al buzón institucional y te
+                  responderemos pronto.
                 </p>
-                <Button variant="outline" onClick={() => setEnviadoExito(false)} className="mt-4">
+                <Button variant="outline" onClick={() => setEnviadoExito(false)} className="mt-2">
                   Enviar otro mensaje
                 </Button>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-4">
-                {/* Honeypot anti-spam */}
-                <div className="hidden" aria-hidden="true" style={{ display: "none" }}>
+              <form onSubmit={handleSubmit} className="space-y-5">
+                <div className="hidden" aria-hidden="true">
                   <input
                     type="text"
                     name="website_empresa"
@@ -198,18 +214,18 @@ function Contacto() {
                   />
                 </div>
 
-                {errorMsg && (
+                {errorMsg ? (
                   <div
                     role="alert"
-                    className="rounded-md bg-destructive/10 border border-destructive/20 p-3 text-xs text-destructive"
+                    className="border-danger-border bg-danger-soft text-danger-deep rounded-md border p-3.5 text-sm"
                   >
                     {errorMsg}
                   </div>
-                )}
+                ) : null}
 
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div className="space-y-2">
-                    <Label htmlFor="form-nombre">
+                    <Label htmlFor="form-nombre" className="text-sm font-semibold">
                       Nombre completo <span aria-hidden="true">*</span>
                     </Label>
                     <Input
@@ -218,10 +234,11 @@ function Contacto() {
                       onChange={(e) => setNombre(e.target.value)}
                       placeholder="Tu nombre y apellidos"
                       required
+                      className="bg-card h-11"
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="form-correo">
+                    <Label htmlFor="form-correo" className="text-sm font-semibold">
                       Correo electrónico <span aria-hidden="true">*</span>
                     </Label>
                     <Input
@@ -229,67 +246,74 @@ function Contacto() {
                       type="email"
                       value={correo}
                       onChange={(e) => setCorreo(e.target.value)}
-                      placeholder="nombre@ejemplo.com"
+                      placeholder="nombre@correo.com"
                       required
+                      className="bg-card h-11"
                     />
                   </div>
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div className="space-y-2">
-                    <Label htmlFor="form-telefono">Teléfono / WhatsApp (opcional)</Label>
+                    <Label htmlFor="form-telefono" className="text-sm font-semibold">
+                      Teléfono o WhatsApp (opcional)
+                    </Label>
                     <Input
                       id="form-telefono"
                       type="tel"
                       value={telefono}
                       onChange={(e) => setTelefono(e.target.value)}
                       placeholder="Ej. +57 313 577 9384"
+                      className="bg-card h-11 tabular-nums"
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="form-asunto">
-                      Asunto de tu consulta <span aria-hidden="true">*</span>
+                    <Label htmlFor="form-asunto" className="text-sm font-semibold">
+                      Asunto <span aria-hidden="true">*</span>
                     </Label>
                     <Input
                       id="form-asunto"
                       value={asunto}
                       onChange={(e) => setAsunto(e.target.value)}
-                      placeholder="Ej. Consulta sobre becas o programas"
+                      placeholder="Consulta sobre becas, programas o alianzas"
                       required
+                      className="bg-card h-11"
                     />
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="form-mensaje">
+                  <Label htmlFor="form-mensaje" className="text-sm font-semibold">
                     Mensaje <span aria-hidden="true">*</span>
                   </Label>
                   <Textarea
                     id="form-mensaje"
                     value={mensaje}
                     onChange={(e) => setMensaje(e.target.value)}
-                    placeholder="Cuéntanos en qué podemos orientarte..."
+                    placeholder="Cuéntanos en qué podemos orientarte"
                     rows={4}
                     required
+                    className="bg-card"
                   />
                 </div>
 
-                <div className="flex items-start space-x-2 pt-2">
+                <div className="flex items-start gap-3 pt-1">
                   <Checkbox
                     id="habeas-data-contacto"
                     checked={aceptaHabeasData}
                     onCheckedChange={(checked) => setAceptaHabeasData(checked === true)}
+                    className="mt-0.5"
                   />
                   <label
                     htmlFor="habeas-data-contacto"
-                    className="text-xs text-muted-foreground leading-snug cursor-pointer select-none"
+                    className="text-muted-foreground cursor-pointer text-sm leading-snug select-none"
                   >
-                    Autorizo a FUNASF el tratamiento de mis datos personales para responder a mi
+                    Autorizo a FUNASF el tratamiento de mis datos personales para responder mi
                     consulta conforme a la{" "}
                     <Link
                       to="/tratamiento-datos"
                       target="_blank"
-                      className="text-brand-green font-semibold underline hover:text-brand-green-deep"
+                      className="text-brand-green-deep font-semibold underline underline-offset-4"
                     >
                       Ley 1581 de 2012 y la Política de Privacidad
                     </Link>
@@ -297,20 +321,15 @@ function Contacto() {
                   </label>
                 </div>
 
-                <div className="pt-2 flex justify-end">
-                  <Button
-                    type="submit"
-                    disabled={enviando}
-                    className="bg-brand-green hover:bg-brand-green-deep text-primary-foreground font-semibold min-w-[160px]"
-                  >
+                <div className="pt-2">
+                  <Button type="submit" disabled={enviando} size="lg" className="h-12 px-8">
                     {enviando ? (
                       <>
-                        <Loader2 className="size-4 animate-spin mr-2" /> Enviando...
+                        <Loader2 aria-hidden="true" className="size-4 animate-spin" />
+                        Enviando...
                       </>
                     ) : (
-                      <>
-                        <Send className="size-4 mr-2" /> Enviar mensaje
-                      </>
+                      "Enviar mensaje"
                     )}
                   </Button>
                 </div>
@@ -320,21 +339,15 @@ function Contacto() {
         </div>
       </Section>
 
-      {/* Sede Principal y Enlace a Formulario */}
-      <Section tone="surface">
-        <div className="flex flex-col gap-7 md:flex-row md:items-center md:justify-between">
+      <Section>
+        <div className="border-brand-green-deep flex flex-col gap-6 border-t-2 pt-10 md:flex-row md:items-center md:justify-between">
           <div>
-            <h2 className="text-foreground text-3xl">Sede principal: Cali, Valle del Cauca</h2>
-            <p className="text-muted-foreground mt-3 flex items-center gap-2">
-              <MapPin aria-hidden className="size-4" /> {org.direccionPrincipal}
-            </p>
+            <p className="text-brand-brown text-sm font-semibold">Sede principal</p>
+            <h2 className="text-brand-green-deep mt-1 text-3xl">Cali, Valle del Cauca</h2>
+            <p className="text-muted-foreground mt-2 text-base">{org.direccionPrincipal}</p>
           </div>
-          <Button
-            asChild
-            size="lg"
-            className="bg-brand-green hover:bg-brand-green-deep text-white font-semibold"
-          >
-            <Link to="/inscripcion">Formulario de inscripción</Link>
+          <Button asChild size="lg" variant="gold">
+            <Link to="/inscripcion">Postularme a beca</Link>
           </Button>
         </div>
       </Section>

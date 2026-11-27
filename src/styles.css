@@ -2,12 +2,10 @@
 @source "../src";
 @import "tw-animate-css";
 
-@custom-variant dark (&:is(.dark *));
-
 /*
- * FUNASF — Sistema de diseño institucional.
- * Paleta de marca: verde, marrón y blanco (fondo cálido).
- * Todos los colores en oklch y expuestos como tokens semánticos.
+ * FUNASF — Sistema de diseño institucional (v3 · Concepto F).
+ * Papel crema (#fbf5ea) y papel cálido (#f4e7d2), tinta verde follaje profundo (#193f28),
+ * acento dorado miel (#d69d30) reservado a la acción principal, marrón tierra (#854d0e).
  */
 
 @theme inline {
@@ -217,6 +215,13 @@
     text-wrap: balance;
   }
 
+  select.appearance-none {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    background-image: none;
+  }
+
   img:not([src$=".svg"]) {
     outline: 1px solid rgba(0, 0, 0, 0.08);
     outline-offset: -1px;
@@ -252,18 +257,6 @@
   }
 }
 
-/* Etiqueta de sección */
-@utility eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--color-brand-brown);
-}
-
 /* Espaciado vertical de secciones (Ritmo) */
 @utility section-spacing {
   padding-block: 4rem;
@@ -273,7 +266,7 @@
   }
 }
 
-/* Superficie de tarjeta institucional */
+/* Superficie de tarjeta institucional (usar solo para unidades discretas reales) */
 @utility card-institucional {
   background-color: var(--color-card);
   border: 1px solid var(--color-border);
@@ -281,13 +274,11 @@
   padding: 1.5rem;
   transition: border-color 0.15s ease-out;
 
-  /* Plano en reposo; solo reacciona cuando es un enlace */
   &:is(a):hover {
     border-color: color-mix(in oklab, var(--color-brand-green) 55%, var(--color-border));
   }
 }
 
-/* v3: superficies planas, sin degradados entre tonos */
 @utility surface-hero {
   background-color: var(--brand-green-deep);
 }
@@ -298,22 +289,6 @@
 
 @utility text-balance-pretty {
   text-wrap: pretty;
-}
-
-/* Animación suave de entrada */
-@utility fade-up {
-  animation: funasf-fade-up 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-@keyframes funasf-fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

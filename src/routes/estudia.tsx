@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, CheckCircle2 } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { PageHero } from "@/components/site/PageHero";
-import { Section, SectionHeading } from "@/components/site/Section";
+import { ActionLink, Section, SectionHeading } from "@/components/site/Section";
 import { Button } from "@/components/ui/button";
 import {
   Accordion,
@@ -9,8 +9,8 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { formacionAcademica, educacionSinFronteras, modeloAlianzas, faq } from "@/data/funasf";
-import { getProgramasAcademicos, getSiteSettings, getCategorizedPrograms } from "@/services/api";
+import { educacionSinFronteras, faq, formacionAcademica, modeloAlianzas } from "@/data/funasf";
+import { getCategorizedPrograms, getProgramasAcademicos, getSiteSettings } from "@/services/api";
 import { useSiteSettings } from "@/lib/site-settings-context";
 import { createSeoMeta, getBreadcrumbSchema, getFaqSchema } from "@/lib/seo";
 
@@ -37,7 +37,6 @@ export const Route = createFileRoute("/estudia")({
       programas,
       categoriasProgramas: getCategorizedPrograms(programas),
       becas: settings.becas,
-      org: settings.org,
     };
   },
   component: Estudia,
@@ -46,41 +45,48 @@ export const Route = createFileRoute("/estudia")({
 function Estudia() {
   const loaderData = Route.useLoaderData();
   const { settings } = useSiteSettings();
-  const org = settings?.org || loaderData.org;
   const becas = settings?.becas || loaderData.becas;
   const { programas, categoriasProgramas } = loaderData;
 
   return (
     <>
       <PageHero
-        eyebrow="Estudia con FUNASF"
+        breadcrumbs={[{ label: "Inicio", to: "/" }, { label: "Programas y becas" }]}
         title="Formación que abre oportunidades"
         description={formacionAcademica.parrafos[0]}
       >
-        <div className="flex flex-wrap gap-3">
-          <Button asChild variant="gold" size="lg">
-            <Link to="/inscripcion">Formulario de inscripción</Link>
-          </Button>
-          <Button asChild variant="outlineInvert" size="lg">
-            <Link to="/contacto">Solicitar información</Link>
-          </Button>
-        </div>
+        <Button asChild variant="gold" size="lg">
+          <Link to="/inscripcion">Postularme a beca</Link>
+        </Button>
+        <Button asChild variant="outline" size="lg">
+          <Link to="/programas">Explorar catálogo</Link>
+        </Button>
       </PageHero>
 
       <Section id="programas">
-        <SectionHeading
-          title="Oferta de formación por áreas"
-          description={formacionAcademica.parrafos[1]}
-        />
-        <div className="mt-12 max-w-4xl mx-auto">
-          <Accordion type="single" collapsible className="w-full">
+        <div className="grid gap-12 lg:grid-cols-[0.9fr_1.3fr] lg:gap-16">
+          <div>
+            <SectionHeading
+              title="Oferta de formación por áreas"
+              description={formacionAcademica.parrafos[1]}
+            />
+            <div className="mt-6">
+              <ActionLink to="/programas">Ver catálogo con filtros</ActionLink>
+            </div>
+          </div>
+
+          <Accordion
+            type="single"
+            collapsible
+            className="border-brand-green-deep w-full border-t-2"
+          >
             {categoriasProgramas.map((cat, i) => (
               <AccordionItem key={cat.id} value={`cat-${i}`} className="border-border">
-                <AccordionTrigger className="text-left text-lg font-medium text-brand-green-deep hover:text-brand-green hover:no-underline">
-                  {cat.categoria}
+                <AccordionTrigger className="font-display text-brand-green-deep hover:text-brand-green py-5 text-left text-2xl font-medium hover:no-underline">
+                  <span>{cat.categoria}</span>
                 </AccordionTrigger>
-                <AccordionContent>
-                  <ul className="text-muted-foreground mt-2 space-y-3 p-2 text-base">
+                <AccordionContent className="pb-5">
+                  <ul className="divide-border divide-y">
                     {cat.programas.map((p: string) => {
                       const matchProg = programas.find(
                         (pa) =>
@@ -91,25 +97,23 @@ function Estudia() {
                       );
 
                       return (
-                        <li key={p} className="flex items-start gap-3">
-                          <span
-                            aria-hidden
-                            className="bg-brand-gold mt-2 size-2 shrink-0 rounded-full"
-                          />
-                          <div className="flex-1">
-                            {matchProg ? (
-                              <Link
-                                to="/programas/$slug"
-                                params={{ slug: matchProg.slug }}
-                                className="font-semibold text-foreground hover:text-brand-green flex items-center gap-1.5 transition-colors group"
-                              >
-                                <span>{matchProg.nombre}</span>
-                                <ArrowRight className="size-3.5 opacity-60 group-hover:translate-x-1 group-hover:opacity-100 transition-[opacity,transform] text-brand-green" />
-                              </Link>
-                            ) : (
-                              <span className="font-semibold text-foreground">{p}</span>
-                            )}
-                          </div>
+                        <li key={p} className="py-3">
+                          {matchProg ? (
+                            <Link
+                              to="/programas/$slug"
+                              params={{ slug: matchProg.slug }}
+                              className="text-foreground hover:text-brand-green-deep group flex items-center justify-between gap-4 text-base font-medium transition-colors"
+                            >
+                              <span>{matchProg.nombre}</span>
+                              <ArrowRight
+                                aria-hidden="true"
+                                strokeWidth={1.5}
+                                className="text-brand-green-deep size-4 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5"
+                              />
+                            </Link>
+                          ) : (
+                            <span className="text-foreground text-base font-medium">{p}</span>
+                          )}
                         </li>
                       );
                     })}
@@ -126,72 +130,56 @@ function Estudia() {
           title="Oportunidades de formación para la comunidad"
           description={educacionSinFronteras.intro}
         />
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          <div className="card-institucional">
-            <h3 className="text-brand-green-deep text-lg">Características del modelo</h3>
-            <ul className="text-muted-foreground mt-3 space-y-2 text-sm leading-relaxed">
-              {educacionSinFronteras.items.slice(0, 5).map((item) => (
-                <li key={item} className="flex items-start gap-2">
-                  <span
-                    aria-hidden
-                    className="bg-brand-gold mt-1.5 size-1.5 shrink-0 rounded-full"
-                  />
-                  <span>{item}</span>
+        <div className="mt-12 grid gap-12 lg:grid-cols-2 lg:gap-16">
+          <div className="border-brand-green-deep border-t-2 pt-6">
+            <h3 className="text-brand-green-deep text-2xl">Cómo se cursa</h3>
+            <ul className="text-foreground mt-4 grid gap-x-8 gap-y-2.5 text-base sm:grid-cols-2">
+              {educacionSinFronteras.items.map((item) => (
+                <li key={item} className="border-border border-b py-2 text-sm">
+                  {item}
                 </li>
               ))}
             </ul>
           </div>
-          <div className="card-institucional">
-            <h3 className="text-brand-green-deep text-lg">Metodología y seguimiento</h3>
-            <ul className="text-muted-foreground mt-3 space-y-2 text-sm leading-relaxed">
-              {educacionSinFronteras.items.slice(5).map((item) => (
-                <li key={item} className="flex items-start gap-2">
-                  <span
-                    aria-hidden
-                    className="bg-brand-gold mt-1.5 size-1.5 shrink-0 rounded-full"
-                  />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="card-institucional">
-            <h3 className="text-brand-green-deep text-lg">Formación y certificación</h3>
-            <p className="text-muted-foreground mt-3 text-sm leading-relaxed">
+
+          <div className="border-brand-brown border-t-2 pt-6">
+            <h3 className="text-brand-brown text-2xl">Formación y certificación</h3>
+            <p className="text-foreground mt-4 text-base leading-relaxed">
               {formacionAcademica.comoFunciona[0]}
             </p>
-            <p className="text-muted-foreground mt-2 text-xs leading-relaxed">
+            <p className="text-muted-foreground mt-4 text-base leading-relaxed">
               {formacionAcademica.comoFunciona[1]}
+            </p>
+            <p className="font-display text-brand-green-deep mt-6 text-xl">
+              {modeloAlianzas.responsabilidades.destacado}
             </p>
           </div>
         </div>
       </Section>
 
       <Section id="becas" tone="deep">
-        <div className="grid gap-12 lg:grid-cols-2">
+        <div className="grid gap-12 lg:grid-cols-2 lg:gap-16">
           <div>
             <SectionHeading invert title={becas.titulo} description={becas.intro} />
-            <p className="text-primary-foreground/80 mt-5 leading-relaxed">{becas.proposito}</p>
-            <p className="text-brand-gold-on-dark mt-8 text-2xl font-semibold">
-              {becas.porcentaje}
-            </p>
-            <p className="text-primary-foreground/80 mt-2 text-xs">{becas.aclaracion}</p>
+            <p className="text-foliage-mist mt-5 text-base leading-relaxed">{becas.proposito}</p>
+            <p className="font-display text-brand-gold-on-dark mt-8 text-3xl">{becas.porcentaje}</p>
+            <p className="text-foliage-mist mt-2 text-sm">{becas.aclaracion}</p>
           </div>
-          <div className="bg-primary-foreground/5 rounded-xl border border-white/10 p-8 backdrop-blur-xs">
-            <h3 className="font-display text-xl font-semibold text-white">
+
+          <div className="border-brand-green border-t-2 pt-6">
+            <h3 className="font-display text-primary-foreground text-2xl">
               Beneficios del programa de apoyo
             </h3>
-            <ul className="mt-6 space-y-4">
+            <ul className="divide-brand-green mt-6 divide-y">
               {becas.beneficios.map((b) => (
-                <li key={b} className="flex items-start gap-3 text-white/90">
-                  <span className="bg-brand-gold mt-1.5 size-2 shrink-0 rounded-full" />
-                  <span>{b}</span>
+                <li key={b} className="text-foliage-mist py-3 text-base">
+                  {b}
                 </li>
               ))}
             </ul>
             <div className="mt-8">
-              <Button asChild variant="gold" className="w-full sm:w-auto">
-                <Link to="/inscripcion">Solicitar beca de estudio</Link>
+              <Button asChild variant="gold" size="lg">
+                <Link to="/inscripcion">Postularme a beca</Link>
               </Button>
             </div>
           </div>
@@ -200,32 +188,38 @@ function Estudia() {
 
       <Section id="modelo">
         <SectionHeading title="Cómo funciona nuestra labor" description={modeloAlianzas.intro} />
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-12 grid gap-x-14 md:grid-cols-2 lg:grid-cols-3">
           {modeloAlianzas.objetivos.map((obj) => (
-            <div
-              key={obj}
-              className="bg-card rounded-xl border border-border p-6 flex items-start gap-3.5"
-            >
-              <CheckCircle2
-                className="size-5 text-brand-green shrink-0 mt-0.5"
-                aria-hidden="true"
-              />
-              <p className="text-foreground font-semibold leading-snug">{obj}</p>
-            </div>
+            <li key={obj} className="border-brand-green-deep border-t py-5">
+              <p className="text-foreground text-base leading-snug font-medium">{obj}</p>
+            </li>
           ))}
-        </div>
+        </ul>
       </Section>
 
-      <Section id="faq" tone="soft">
-        <SectionHeading title="Resolvemos tus dudas sobre becas y estudio" />
-        <div className="mt-12 max-w-3xl mx-auto">
-          <Accordion type="single" collapsible className="w-full">
+      <Section id="faq" tone="surface">
+        <div className="grid gap-10 lg:grid-cols-[0.85fr_1.35fr] lg:gap-16">
+          <div>
+            <SectionHeading
+              title="Preguntas frecuentes sobre becas y estudio"
+              description="Respuestas claras sobre cobertura, titulación y modalidades vigentes."
+            />
+            <div className="mt-6">
+              <ActionLink to="/contacto">¿Tienes otra duda? Escríbenos</ActionLink>
+            </div>
+          </div>
+
+          <Accordion
+            type="single"
+            collapsible
+            className="border-brand-green-deep w-full border-t-2"
+          >
             {faq.map((item, i) => (
-              <AccordionItem key={item.pregunta} value={`faq-${i}`} className="border-border">
-                <AccordionTrigger className="text-left font-medium text-foreground hover:text-brand-green">
+              <AccordionItem key={item.pregunta} value={`faq-${i}`} className="border-input">
+                <AccordionTrigger className="text-foreground hover:text-brand-green-deep py-5 text-left text-base font-semibold hover:no-underline md:text-lg">
                   {item.pregunta}
                 </AccordionTrigger>
-                <AccordionContent className="text-muted-foreground leading-relaxed">
+                <AccordionContent className="text-muted-foreground pb-5 text-base leading-relaxed">
                   {item.respuesta}
                 </AccordionContent>
               </AccordionItem>
