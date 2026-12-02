@@ -199,7 +199,7 @@ export function ProgramaForm({ initialData, isEdit }: ProgramaFormProps) {
             </Link>
           </Button>
           <div>
-            <h2 className="text-xl font-semibold text-foreground">
+            <h2 className="font-sans text-lg font-semibold text-foreground">
               {isEdit ? `Editar: ${currentNombre || "Programa"}` : "Nuevo Programa Académico"}
             </h2>
             <p className="text-sm text-muted-foreground">

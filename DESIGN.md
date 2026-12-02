@@ -30,40 +30,40 @@ colors:
   info-deep: "oklch(0.38 0.09 245)"
 typography:
   display:
-    fontFamily: "Newsreader, Georgia, serif"
+    fontFamily: "Newsreader, Newsreader Fallback, Georgia, serif"
     fontSize: "4.25rem"
     fontWeight: 500
-    lineHeight: 1.05
+    lineHeight: 1.08
     letterSpacing: "-0.01em"
   headline:
-    fontFamily: "Newsreader, Georgia, serif"
+    fontFamily: "Newsreader, Newsreader Fallback, Georgia, serif"
     fontSize: "2.25rem"
     fontWeight: 500
     lineHeight: 1.12
     letterSpacing: "-0.01em"
   title:
-    fontFamily: "Newsreader, Georgia, serif"
+    fontFamily: "Newsreader, Newsreader Fallback, Georgia, serif"
     fontSize: "1.25rem"
     fontWeight: 500
     lineHeight: 1.375
     letterSpacing: "-0.01em"
   body:
-    fontFamily: "Karla, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Karla, Karla Fallback, ui-sans-serif, system-ui, sans-serif"
     fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.625
   body-lead:
-    fontFamily: "Karla, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Karla, Karla Fallback, ui-sans-serif, system-ui, sans-serif"
     fontSize: "1.125rem"
     fontWeight: 400
     lineHeight: 1.625
   label:
-    fontFamily: "Karla, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Karla, Karla Fallback, ui-sans-serif, system-ui, sans-serif"
     fontSize: "0.875rem"
     fontWeight: 600
     lineHeight: 1.43
   button:
-    fontFamily: "Karla, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Karla, Karla Fallback, ui-sans-serif, system-ui, sans-serif"
     fontSize: "0.875rem"
     fontWeight: 600
     lineHeight: 1.43

@@ -455,3 +455,25 @@ export const programasAcademicos: ProgramaAcademico[] = [
     ],
   },
 ];
+
+export function resolveProgramImageUrl(
+  programa: Pick<ProgramaAcademico, "slug" | "nombre" | "categoriaId" | "imagenUrl">,
+  options?: { width?: number },
+): string | undefined {
+  const custom = programa.imagenUrl?.trim();
+  const normalizedName = programa.nombre.toLowerCase().trim();
+  const fallback =
+    programasAcademicos.find(
+      (p) => p.slug === programa.slug || p.nombre.toLowerCase().trim() === normalizedName,
+    ) ??
+    programasAcademicos.find((p) => p.categoriaId === programa.categoriaId) ??
+    programasAcademicos[0];
+
+  const resolved = custom || fallback?.imagenUrl;
+  if (!resolved) return undefined;
+
+  if (options?.width && resolved.includes("images.unsplash.com")) {
+    return resolved.replace(/([?&]w=)\d+/, `$1${options.width}`);
+  }
+  return resolved;
+}

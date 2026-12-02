@@ -175,7 +175,7 @@ export function ArticuloForm({ initialData, isEdit }: ArticuloFormProps) {
             </Link>
           </Button>
           <div>
-            <h2 className="text-xl font-semibold text-foreground">
+            <h2 className="font-sans text-lg font-semibold text-foreground">
               {isEdit ? `Editar: ${titulo || "Artículo"}` : "Nuevo Artículo de Blog"}
             </h2>
             <p className="text-sm text-muted-foreground">

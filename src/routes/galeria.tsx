@@ -119,7 +119,7 @@ function GaleriaPage() {
                   </div>
                 </button>
                 <figcaption className="border-border mt-3 border-t pt-3">
-                  <span className="text-brand-green text-xs font-semibold">{foto.categoria}</span>
+                  <span className="text-brand-green text-sm font-semibold">{foto.categoria}</span>
                   <h2 className="font-display text-brand-green-deep mt-1 text-xl leading-snug">
                     {foto.titulo}
                   </h2>
@@ -143,7 +143,7 @@ function GaleriaPage() {
               </div>
 
               <div className="border-border bg-background border-t p-6">
-                <span className="text-brand-green text-xs font-semibold">
+                <span className="text-brand-green text-sm font-semibold">
                   {selectedItem.categoria}
                 </span>
                 <DialogTitle className="font-display text-brand-green-deep mt-1 text-2xl font-medium">

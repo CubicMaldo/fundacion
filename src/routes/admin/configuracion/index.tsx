@@ -293,7 +293,9 @@ function ConfiguracionForm({ initial }: { initial: ConfigForm }) {
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-4">
         <div>
-          <h2 className="text-xl font-semibold text-foreground">Configuración centralizada</h2>
+          <h2 className="font-sans text-lg font-semibold text-foreground">
+            Configuración centralizada
+          </h2>
           <p className="text-sm text-muted-foreground">
             Los cambios se reflejarán en la cabecera, pie de página, sección de contacto y
             recorridos de inscripción.

@@ -734,7 +734,7 @@ function DocenteCursoDetallePage() {
                                       retro: cal?.retroalimentacion || "",
                                     })
                                   }
-                                  className={`w-full py-1.5 px-2 rounded-md text-sm font-semibold transition-all border ${
+                                  className={`w-full py-1.5 px-2 rounded-md text-sm font-semibold tabular-nums transition-all border ${
                                     notaValor != null
                                       ? notaValor >= curso.notaMinimaAprobacion
                                         ? "bg-success-soft text-success-deep border-success-border hover:border-success"
@@ -771,7 +771,7 @@ function DocenteCursoDetallePage() {
                           <TableCell className="text-center">
                             <Badge
                               variant="outline"
-                              className={`capitalize text-sm font-semibold ${
+                              className={`capitalize font-semibold ${
                                 est.estado === "aprobado"
                                   ? tonoEstado.success
                                   : est.estado === "reprobado"

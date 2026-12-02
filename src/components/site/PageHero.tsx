@@ -82,7 +82,11 @@ export function PageHero({
             <p
               className={cn(
                 "mb-4 text-sm font-semibold",
-                isDeep ? "text-brand-gold-on-dark" : "text-brand-green",
+                isDeep
+                  ? "text-brand-gold-on-dark"
+                  : tone === "surface"
+                    ? "text-brand-green-deep"
+                    : "text-brand-green",
               )}
             >
               {contextLabel}
@@ -91,7 +95,7 @@ export function PageHero({
 
           <h1
             className={cn(
-              "text-4xl leading-[1.08] md:text-5xl",
+              "text-4xl leading-[1.1] md:text-5xl",
               isDeep ? "text-primary-foreground" : "text-brand-green-deep",
             )}
           >
@@ -101,7 +105,7 @@ export function PageHero({
           {displayDescription ? (
             <p
               className={cn(
-                "text-balance-pretty mt-5 max-w-2xl text-lg leading-relaxed md:text-xl",
+                "text-balance-pretty mt-5 max-w-[65ch] text-lg leading-relaxed md:text-xl",
                 isDeep ? "text-foliage-mist" : "text-muted-foreground",
               )}
             >

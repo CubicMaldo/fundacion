@@ -171,7 +171,7 @@ function BlogPage() {
                   </Link>
 
                   <div className="flex flex-col">
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
                       {articulo.categoria ? (
                         <span className="text-brand-green font-semibold">{articulo.categoria}</span>
                       ) : null}
@@ -198,7 +198,7 @@ function BlogPage() {
                     </p>
 
                     <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
-                      <span className="text-muted-foreground text-xs">
+                      <span className="text-muted-foreground text-sm">
                         Por {articulo.autorNombre}
                       </span>
                       <Link

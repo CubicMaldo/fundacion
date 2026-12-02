@@ -2,13 +2,15 @@ import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowLeft,
+  BookOpen,
+  Eye,
+  EyeOff,
   GraduationCap,
   LifeBuoy,
   Loader2,
   Lock,
   Shield,
   User,
-  BookOpen,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { useRedirectOnAuth } from "@/hooks/useRequireRole";
@@ -18,7 +20,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Logo } from "@/components/site/Logo";
+import { EmblemSvg } from "@/components/site/Logo";
 import { whatsappLink } from "@/data/funasf";
 import { getErrorMessage } from "@/lib/errors";
 
@@ -83,6 +85,7 @@ function AdminLogin() {
 
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -112,67 +115,96 @@ function AdminLogin() {
     }
   };
 
+  const activeAcceso = ACCESOS.find((acceso) => acceso.id === activeTab) ?? ACCESOS[2];
+
   return (
-    <div className="bg-background flex min-h-screen flex-col items-center justify-center px-4 py-10">
-      <div className="w-full max-w-md">
-        {/* Enlace para volver */}
-        <div className="mb-5 flex items-center justify-between text-sm">
+    <div className="bg-brand-sand flex min-h-screen flex-col items-center justify-center px-5 py-8 sm:px-8 sm:py-12">
+      <div className="w-full max-w-[54rem]">
+        {/* Navegación superior discreta */}
+        <div className="mb-6 flex items-center justify-between text-sm">
           <Link
             to="/"
-            className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground transition-colors font-medium"
+            className="text-muted-foreground hover:text-brand-green-deep inline-flex min-h-9 items-center gap-2 font-medium transition-colors"
           >
             <ArrowLeft aria-hidden="true" strokeWidth={1.5} className="size-4" />
             Volver al portal principal
           </Link>
-          <span className="text-muted-foreground">Campus FUNASF</span>
+          <span className="text-muted-foreground hidden sm:inline">Campus FUNASF</span>
         </div>
 
-        {/* Tarjeta de Login */}
-        <div className="overflow-hidden rounded-xl border border-border/90 bg-card">
-          <div className="border-border border-b px-6 pt-8 pb-6 text-center sm:px-8">
-            <Logo variant="vertical" size="md" showSubtitle className="mx-auto" />
-            <p className="text-muted-foreground mt-2 text-sm">Intranet y servicios académicos</p>
-          </div>
+        {/* Composición asimétrica escalonada: panel de marca a la izquierda + tarjeta elevada a la derecha */}
+        <main className="flex flex-col md:flex-row md:items-center">
+          {/* Panel de identidad (más compacto verticalmente en escritorio, anclado al borde izquierdo de la tarjeta) */}
+          <aside className="bg-brand-green-deep text-primary-foreground flex flex-col items-center justify-center rounded-t-xl px-6 py-8 text-center md:w-[43%] md:shrink-0 md:rounded-l-xl md:rounded-tr-none md:px-10 md:py-20">
+            <div className="size-20 sm:size-24 md:size-28">
+              <EmblemSvg />
+            </div>
+            <span className="font-display text-primary-foreground mt-4 text-4xl leading-none font-semibold select-none md:text-5xl">
+              FUNASF
+            </span>
+            <span className="text-brand-gold-on-dark mt-3 max-w-[22ch] text-base leading-snug font-medium select-none md:text-xl">
+              Fundación Internacional Amigos Sin Fronteras
+            </span>
+          </aside>
 
-          <div
-            role="tablist"
-            aria-label="Tipo de acceso"
-            className="border-border flex justify-center gap-6 border-b px-6 text-sm"
+          {/* Tarjeta principal de acceso (más alta y elevada sobre el eje horizontal) */}
+          <section
+            aria-labelledby="login-heading"
+            className="border-border bg-card relative z-10 flex-1 rounded-b-xl border border-t-0 p-6 shadow-[var(--shadow-lift)] sm:p-8 md:rounded-xl md:border-t md:px-10 md:py-11"
           >
-            {ACCESOS.map((acceso) => (
-              <button
-                key={acceso.id}
-                type="button"
-                role="tab"
-                aria-selected={activeTab === acceso.id}
-                onClick={() => {
-                  setActiveTab(acceso.id);
-                  setErrorMessage(null);
-                }}
-                className={`-mb-px inline-flex items-center gap-1.5 border-b-2 py-3 font-medium transition-colors ${
-                  activeTab === acceso.id
-                    ? "border-brand-green-deep text-brand-green-deep"
-                    : "text-muted-foreground hover:text-foreground border-transparent"
-                }`}
-              >
-                <acceso.icon aria-hidden="true" strokeWidth={1.5} className="size-4" />
-                {acceso.label}
-              </button>
-            ))}
-          </div>
+            <header className="text-center">
+              <h1 id="login-heading" className="font-display text-foreground text-3xl font-medium">
+                Iniciar sesión
+              </h1>
+              <p className="text-muted-foreground mt-2 text-sm">
+                Intranet y portales académicos FUNASF
+              </p>
+            </header>
 
-          <div className="p-6 sm:p-8">
-            <p className="text-muted-foreground mb-6 text-sm">
-              {ACCESOS.find((acceso) => acceso.id === activeTab)?.aviso}
+            <div
+              role="tablist"
+              aria-label="Tipo de acceso"
+              className="border-border mt-6 flex flex-wrap justify-center gap-x-4 gap-y-1 border-b text-sm sm:gap-6"
+            >
+              {ACCESOS.map((acceso) => (
+                <button
+                  key={acceso.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === acceso.id}
+                  onClick={() => {
+                    setActiveTab(acceso.id);
+                    setErrorMessage(null);
+                  }}
+                  className={`-mb-px inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 border-b-2 px-2 py-2.5 font-medium transition-colors ${
+                    activeTab === acceso.id
+                      ? "border-brand-green-deep text-brand-green-deep font-semibold"
+                      : "text-muted-foreground hover:text-foreground border-transparent"
+                  }`}
+                >
+                  <acceso.icon
+                    aria-hidden="true"
+                    strokeWidth={1.5}
+                    className="hidden size-4 shrink-0 sm:inline-block"
+                  />
+                  <span>{acceso.label}</span>
+                </button>
+              ))}
+            </div>
+
+            <p className="text-muted-foreground mt-5 text-center text-sm leading-relaxed">
+              {activeAcceso.aviso}
             </p>
 
             {/* Sesión ya activa con rol cruzado */}
             {user && (
-              <div className="bg-surface mb-6 rounded-xl p-4 text-sm">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="font-semibold text-foreground">Sesión activa ({user.email})</p>
-                    <p className="text-sm text-muted-foreground">
+              <div className="bg-background border-border mt-5 rounded-md border p-4 text-sm">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="min-w-0">
+                    <p className="text-foreground truncate font-semibold">
+                      Sesión activa ({user.email})
+                    </p>
+                    <p className="text-muted-foreground mt-0.5 text-sm">
                       Rol: <span className="font-semibold capitalize">{role || "Usuario"}</span>
                     </p>
                     {destino?.kind === "denied" && (
@@ -193,6 +225,7 @@ function AdminLogin() {
                     type="button"
                     size="sm"
                     variant="outline"
+                    className="shrink-0"
                     onClick={async () => {
                       await signOut();
                     }}
@@ -204,14 +237,14 @@ function AdminLogin() {
             )}
 
             {errorMessage && (
-              <Alert variant="destructive" className="mb-6">
+              <Alert variant="destructive" className="mt-5">
                 <AlertDescription className="text-sm">{errorMessage}</AlertDescription>
               </Alert>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} className="mt-6 space-y-4">
               <div className="space-y-1.5">
-                <Label htmlFor="identifier" className="text-sm font-semibold text-foreground">
+                <Label htmlFor="identifier" className="text-foreground text-sm font-semibold">
                   {activeTab === "estudiante"
                     ? "Usuario o correo de estudiante"
                     : activeTab === "docente"
@@ -219,7 +252,11 @@ function AdminLogin() {
                       : "Correo o usuario administrador"}
                 </Label>
                 <div className="relative">
-                  <User className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                  <User
+                    aria-hidden="true"
+                    strokeWidth={1.5}
+                    className="text-muted-foreground pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2"
+                  />
                   <Input
                     id="identifier"
                     type="text"
@@ -233,46 +270,61 @@ function AdminLogin() {
                     value={identifier}
                     onChange={(e) => setIdentifier(e.target.value)}
                     required
-                    className="pl-9 h-11 text-sm"
+                    className="h-11 pl-10 text-sm"
                     autoComplete="username"
                   />
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <Label htmlFor="password" className="text-sm font-semibold text-foreground">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                  <Label htmlFor="password" className="text-foreground text-sm font-semibold">
                     Contraseña
                   </Label>
                   {activeTab === "estudiante" && (
-                    <span className="text-sm text-muted-foreground">
-                      Por defecto, tu número de documento
-                    </span>
+                    <span className="text-muted-foreground text-sm">Por defecto, tu documento</span>
                   )}
                 </div>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                  <Lock
+                    aria-hidden="true"
+                    strokeWidth={1.5}
+                    className="text-muted-foreground pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2"
+                  />
                   <Input
                     id="password"
-                    type="password"
+                    type={showPassword ? "text" : "password"}
                     placeholder="••••••••"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
-                    className="pl-9 h-11 text-sm"
+                    className="h-11 pr-11 pl-10 text-sm"
                     autoComplete="current-password"
                   />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? "Ocultar clave" : "Mostrar clave"}
+                    aria-pressed={showPassword}
+                    className="text-muted-foreground hover:text-foreground absolute top-1/2 right-1.5 inline-flex size-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md transition-colors"
+                  >
+                    {showPassword ? (
+                      <EyeOff aria-hidden="true" strokeWidth={1.5} className="size-4" />
+                    ) : (
+                      <Eye aria-hidden="true" strokeWidth={1.5} className="size-4" />
+                    )}
+                  </button>
                 </div>
               </div>
 
               <Button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full h-11 font-semibold text-sm mt-2"
+                className="mt-2 h-11 w-full text-sm font-semibold"
               >
                 {isSubmitting ? (
                   <>
-                    <Loader2 className="size-4 animate-spin mr-2" />
+                    <Loader2 aria-hidden="true" className="mr-2 size-4 animate-spin" />
                     Validando credenciales…
                   </>
                 ) : activeTab === "estudiante" ? (
@@ -285,26 +337,23 @@ function AdminLogin() {
               </Button>
             </form>
 
-            {/* Ayuda y Soporte */}
-            <div className="border-border mt-6 border-t pt-5 text-center">
-              <p className="text-sm text-muted-foreground">
-                ¿Problemas para acceder a tu cuenta o aula virtual?
-              </p>
+            {/* Enlace de soporte centrado debajo del CTA */}
+            <div className="mt-6 text-center">
               <a
                 href={`${whatsappLink}?text=Hola%20Mesa%20de%20Ayuda%20FUNASF,%20necesito%20soporte%20para%20ingresar%20a%20mi%20cuenta%20de%20${activeTab}`}
                 target="_blank"
                 rel="noreferrer"
-                className="text-brand-green-deep mt-2 inline-flex items-center gap-1.5 text-sm font-semibold underline-offset-4 hover:underline"
+                className="text-brand-green-deep inline-flex min-h-9 items-center justify-center gap-1.5 text-sm font-semibold underline-offset-4 hover:underline"
               >
-                <LifeBuoy aria-hidden="true" strokeWidth={1.5} className="size-4" />
-                <span>Escribir a la mesa de ayuda por WhatsApp</span>
+                <LifeBuoy aria-hidden="true" strokeWidth={1.5} className="size-4 shrink-0" />
+                <span>¿Problemas para acceder? Mesa de ayuda</span>
               </a>
             </div>
-          </div>
-        </div>
+          </section>
+        </main>
 
-        {/* Pie */}
-        <p className="mt-6 text-center text-sm text-muted-foreground">
+        {/* Pie institucional */}
+        <p className="text-muted-foreground mt-8 text-center text-sm">
           Fundación Internacional Amigos Sin Fronteras &copy; {new Date().getFullYear()} · Todos los
           derechos reservados
         </p>

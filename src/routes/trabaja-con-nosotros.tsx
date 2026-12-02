@@ -79,7 +79,7 @@ function TrabajaConNosotrosPage() {
             <ul className="mt-10 grid gap-x-10 sm:grid-cols-2">
               {PERFILES.map((perfil) => (
                 <li key={perfil.titulo} className="border-brand-green-deep border-t py-6">
-                  <span className="text-brand-green text-xs font-semibold">{perfil.area}</span>
+                  <span className="text-brand-green text-sm font-semibold">{perfil.area}</span>
                   <h3 className="text-brand-green-deep mt-1.5 text-2xl">{perfil.titulo}</h3>
                   <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
                     {perfil.descripcion}

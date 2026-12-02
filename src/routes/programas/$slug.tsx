@@ -5,7 +5,7 @@ import { ActionLink, Section } from "@/components/site/Section";
 import { Button } from "@/components/ui/button";
 import { useSiteSettings } from "@/lib/site-settings-context";
 import { toTelHref } from "@/lib/format";
-import { programasAcademicos } from "@/data/programas";
+import { programasAcademicos, resolveProgramImageUrl } from "@/data/programas";
 import { getProgramaBySlug } from "@/services/api";
 import { createSeoMeta, getBreadcrumbSchema, getCourseSchema } from "@/lib/seo";
 
@@ -45,12 +45,6 @@ export const Route = createFileRoute("/programas/$slug")({
   component: DetallePrograma,
 });
 
-function isRealProgramImage(url?: string | null): url is string {
-  if (!url) return false;
-  const trimmed = url.trim();
-  return Boolean(trimmed) && !trimmed.includes("images.unsplash.com");
-}
-
 function DetallePrograma() {
   const { slug } = Route.useParams();
   const loaderData = Route.useLoaderData();
@@ -80,7 +74,7 @@ function DetallePrograma() {
     .filter((p) => p.slug !== programa.slug && p.categoriaId === programa.categoriaId)
     .slice(0, 3);
 
-  const imagenUrl = isRealProgramImage(programa.imagenUrl) ? programa.imagenUrl : undefined;
+  const imagenUrl = resolveProgramImageUrl(programa, { width: 1200 });
   const telefonoPrincipal = settings.contacto.telefonoPrincipal;
 
   return (
@@ -105,16 +99,19 @@ function DetallePrograma() {
                   alt={`Estudiantes del programa ${programa.nombre} en FUNASF`}
                   className="size-full object-cover"
                   loading="eager"
+                  fetchPriority="high"
                   decoding="async"
-                  width={1000}
-                  height={562}
+                  width={1200}
+                  height={675}
                 />
               </div>
             ) : null}
 
             <section className="border-brand-green-deep border-t-2 pt-6">
-              <h2 className="text-brand-green-deep text-2xl md:text-3xl">Objetivo formativo</h2>
-              <p className="text-foreground mt-4 text-base leading-relaxed md:text-lg">
+              <h2 className="text-brand-green-deep text-2xl leading-tight md:text-3xl">
+                Objetivo formativo
+              </h2>
+              <p className="text-foreground mt-4 max-w-[65ch] text-base leading-relaxed md:text-lg">
                 {programa.objetivo}
               </p>
             </section>
@@ -152,15 +149,15 @@ function DetallePrograma() {
             </section>
 
             <section className="border-brand-green bg-surface border-t-2 p-6 md:p-8">
-              <h2 className="text-brand-green-deep text-xl md:text-2xl">
+              <h2 className="text-brand-green-deep text-2xl leading-tight">
                 Certificación y titulación oficial
               </h2>
-              <p className="text-foreground mt-3 text-sm leading-relaxed md:text-base">
+              <p className="text-foreground mt-3 max-w-[65ch] text-sm leading-relaxed md:text-base">
                 La formación académica, la certificación de competencias y la expedición del título
                 o diploma son otorgadas directamente por la institución educativa aliada responsable
                 del programa, autorizada por las autoridades competentes.
               </p>
-              <p className="text-muted-foreground mt-3 text-sm leading-relaxed">
+              <p className="text-muted-foreground mt-3 max-w-[65ch] text-sm leading-relaxed">
                 FUNASF promueve el acceso mediante convocatorias de becas de hasta el 90 %,
                 orientación vocacional y acompañamiento psicosocial.
               </p>
@@ -169,7 +166,7 @@ function DetallePrograma() {
 
           <aside className="lg:sticky lg:top-28">
             <div className="border-brand-green-deep bg-surface border-t-2 p-6">
-              <p className="text-brand-green text-sm font-semibold">Oportunidad de estudio</p>
+              <p className="text-brand-green-deep text-sm font-semibold">Oportunidad de estudio</p>
               <p className="font-display text-brand-green-deep mt-1 text-3xl">Beca de hasta 90 %</p>
               <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
                 Sujeta a disponibilidad, requisitos y condiciones de la convocatoria vigente.

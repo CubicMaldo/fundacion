@@ -84,7 +84,7 @@ function EditarArticuloPage() {
     return (
       <AdminLayout title="Artículo no encontrado">
         <div className="rounded-xl border border-border bg-card p-12 text-center">
-          <h2 className="text-xl font-semibold text-foreground">
+          <h2 className="font-sans text-lg font-semibold text-foreground">
             El artículo solicitado no existe
           </h2>
           <p className="mt-2 text-sm text-muted-foreground">

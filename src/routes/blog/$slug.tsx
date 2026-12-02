@@ -56,7 +56,7 @@ function renderInlineText(text: string) {
       );
     }
     if (part.startsWith("*") && part.endsWith("*") && part.length > 2) {
-      return <span key={idx}>{part.slice(1, -1)}</span>;
+      return <em key={idx}>{part.slice(1, -1)}</em>;
     }
     return <Fragment key={idx}>{part}</Fragment>;
   });
@@ -67,13 +67,19 @@ function renderContenido(contenido: string) {
     switch (block.type) {
       case "h2":
         return (
-          <h2 key={idx} className="font-display text-brand-green-deep mt-12 mb-4 text-3xl">
+          <h2
+            key={idx}
+            className="font-display text-brand-green-deep mt-12 mb-4 text-2xl leading-[1.15] md:text-3xl"
+          >
             {block.text}
           </h2>
         );
       case "h3":
         return (
-          <h3 key={idx} className="font-display text-brand-green-deep mt-10 mb-4 text-2xl">
+          <h3
+            key={idx}
+            className="font-display text-brand-green-deep mt-10 mb-4 text-xl leading-snug md:text-2xl"
+          >
             {block.text}
           </h3>
         );
@@ -170,7 +176,7 @@ function ArticuloDetailPage() {
             </div>
           ) : null}
 
-          <div>{renderContenido(articulo.contenido)}</div>
+          <div className="max-w-[65ch]">{renderContenido(articulo.contenido)}</div>
 
           <BlogContactoDirecto contacto={articulo.contactoDirecto} postTitulo={articulo.titulo} />
 

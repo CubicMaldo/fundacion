@@ -319,7 +319,10 @@ function AdminDashboard() {
       <section aria-labelledby="academico-titulo" className="mt-12">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <h2 id="academico-titulo" className="text-brand-green-deep text-2xl">
+            <h2
+              id="academico-titulo"
+              className="font-sans text-brand-green-deep text-lg font-semibold"
+            >
               Sistema académico
             </h2>
             <p className="text-muted-foreground mt-1 text-sm">
@@ -353,7 +356,7 @@ function AdminDashboard() {
       </section>
 
       <section aria-labelledby="accesos-titulo" className="mt-12">
-        <h2 id="accesos-titulo" className="text-brand-green-deep text-2xl">
+        <h2 id="accesos-titulo" className="font-sans text-brand-green-deep text-lg font-semibold">
           Accesos directos
         </h2>
         <ul className="border-border mt-6 grid border-t sm:grid-cols-2 lg:grid-cols-4">
@@ -408,7 +411,7 @@ function AdminDashboard() {
                       <p className="text-muted-foreground truncate text-sm">
                         {item.programa_nombre}
                       </p>
-                      <p className="text-muted-foreground text-xs tabular-nums">
+                      <p className="text-muted-foreground text-sm tabular-nums">
                         {formatDate(item.created_at)}
                       </p>
                     </div>
@@ -460,7 +463,7 @@ function AdminDashboard() {
                       {!item.leido && <Badge variant="info">Nuevo</Badge>}
                     </p>
                     <p className="text-muted-foreground truncate text-sm">{item.asunto}</p>
-                    <p className="text-muted-foreground truncate text-xs">{item.correo}</p>
+                    <p className="text-muted-foreground truncate text-sm">{item.correo}</p>
                   </div>
                   <Button asChild variant="ghost" size="sm" className="shrink-0">
                     <Link to="/admin/mensajes">Leer</Link>

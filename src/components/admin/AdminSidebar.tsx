@@ -70,7 +70,7 @@ export function AdminSidebar({ mobileOpen = false, onCloseMobile }: AdminSidebar
         {/* Cabecera Sidebar */}
         <div className="flex h-16 items-center justify-between border-b border-border px-4">
           <Link to="/admin" className="flex items-center gap-2.5">
-            <span className="size-8 shrink-0">
+            <span className="size-9 shrink-0">
               <EmblemSvg />
             </span>
             <span>

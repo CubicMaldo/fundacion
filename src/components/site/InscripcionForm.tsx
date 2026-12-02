@@ -373,7 +373,7 @@ export function InscripcionForm({
           )}
         </Button>
 
-        <p className="text-muted-foreground text-center text-xs">
+        <p className="text-muted-foreground text-center text-sm">
           ¿Prefieres el formulario externo?{" "}
           <a
             href={org.formularioInscripcion}

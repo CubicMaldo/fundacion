@@ -47,9 +47,9 @@ function DocenteCursosPage() {
       subtitle="Gestiona tus mallas de evaluación, asigna porcentajes y asienta las calificaciones oficiales de tus estudiantes."
       breadcrumbs={[{ label: "Mis cursos" }]}
     >
-      <section className="bg-surface mb-10 max-w-3xl rounded-xl p-6">
+      <section className="bg-surface mb-10 max-w-2xl rounded-xl p-6">
         <h2 className="font-sans text-base font-semibold">Cómo funciona la planilla</h2>
-        <p className="text-muted-foreground mt-2">
+        <p className="text-muted-foreground mt-2 max-w-[65ch] leading-relaxed">
           Define los componentes evaluativos de cada curso (deben sumar exactamente 100{" "}%),
           registra notas parciales del 0.0 al 5.0 y cierra el periodo para generar la nota
           definitiva de forma automática.

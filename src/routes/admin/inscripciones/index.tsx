@@ -402,7 +402,7 @@ function AdminInscripcionesPage() {
               size="sm"
               variant={filtroEstado === est ? "default" : "outline"}
               onClick={() => setFiltroEstado(est)}
-              className="capitalize text-sm"
+              className="capitalize text-sm tabular-nums"
             >
               {est === "todos"
                 ? `Todos (${inscripciones.length})`
@@ -535,7 +535,7 @@ function AdminInscripcionesPage() {
                 <Badge variant={ESTADOS_INFO[selectedItem.estado]?.variant ?? "neutral"}>
                   {ESTADOS_INFO[selectedItem.estado]?.label}
                 </Badge>
-                <span className="text-sm text-muted-foreground">
+                <span className="text-sm text-muted-foreground tabular-nums">
                   Registrado el {formatDate(selectedItem.created_at)}
                 </span>
               </div>
@@ -549,7 +549,7 @@ function AdminInscripcionesPage() {
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <span className="text-muted-foreground">Documento:</span>
-                  <p className="font-semibold text-foreground">
+                  <p className="font-semibold text-foreground tabular-nums">
                     {selectedItem.documento_tipo} {selectedItem.documento_numero}
                   </p>
                 </div>
@@ -564,7 +564,9 @@ function AdminInscripcionesPage() {
               <div className="grid grid-cols-2 gap-2 pt-2 border-t border-border">
                 <div>
                   <span className="text-muted-foreground">Teléfono:</span>
-                  <p className="font-semibold text-foreground">{selectedItem.telefono}</p>
+                  <p className="font-semibold text-foreground tabular-nums">
+                    {selectedItem.telefono}
+                  </p>
                 </div>
                 <div>
                   <span className="text-muted-foreground">Correo:</span>

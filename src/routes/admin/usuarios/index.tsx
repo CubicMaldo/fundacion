@@ -368,7 +368,7 @@ function AdminUsuariosPage() {
       {/* Controles y Botón de Creación */}
       <div className="border-border mb-6 border-b pb-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5 tabular-nums">
             <Button
               size="sm"
               variant={filtroRol === "todos" ? "default" : "outline"}
@@ -494,7 +494,9 @@ function AdminUsuariosPage() {
                         )}
                       </div>
                       {u.telefono && (
-                        <div className="text-sm text-muted-foreground">{u.telefono}</div>
+                        <div className="text-sm text-muted-foreground tabular-nums">
+                          {u.telefono}
+                        </div>
                       )}
                     </TableCell>
 

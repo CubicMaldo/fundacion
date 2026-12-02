@@ -93,7 +93,12 @@ export function Header() {
   return (
     <header className="border-border bg-background sticky top-0 z-50 w-full border-b">
       <div className="container-page flex h-18 items-center justify-between gap-6">
-        <Link to="/" onClick={closeMenus} aria-label="FUNASF, ir al inicio" className="shrink-0">
+        <Link
+          to="/"
+          onClick={closeMenus}
+          aria-label="FUNASF, ir al inicio"
+          className="inline-flex shrink-0 items-center rounded-md py-1"
+        >
           <Logo variant="horizontal" size="md" showSubtitle subtitleClassName="hidden sm:block" />
         </Link>
 
@@ -215,7 +220,7 @@ export function Header() {
                                     {child.label}
                                   </span>
                                   {child.description ? (
-                                    <span className="text-muted-foreground mt-0.5 block text-xs leading-snug">
+                                    <span className="text-muted-foreground mt-0.5 block text-sm leading-snug">
                                       {child.description}
                                     </span>
                                   ) : null}
@@ -389,14 +394,14 @@ export function Header() {
 
                 <div className="border-border bg-surface space-y-4 border-t p-4">
                   <div className="space-y-2">
-                    <p className="text-muted-foreground px-1 text-xs font-semibold">Ingresar</p>
+                    <p className="text-muted-foreground px-1 text-sm font-semibold">Ingresar</p>
                     <div className="flex flex-col gap-1.5">
                       {accesos.map((a) => (
                         <Link
                           key={a.to}
                           to={a.to}
                           onClick={() => setMobileOpen(false)}
-                          className="border-border bg-card text-foreground hover:bg-background block rounded-md border px-3 py-2 text-xs font-medium transition-colors"
+                          className="border-border bg-card text-foreground hover:bg-background block rounded-md border px-3 py-2 text-sm font-medium transition-colors"
                         >
                           {a.label}
                         </Link>
@@ -404,7 +409,7 @@ export function Header() {
                     </div>
                   </div>
 
-                  <div className="text-muted-foreground flex items-center justify-between text-xs">
+                  <div className="text-muted-foreground flex items-center justify-between text-sm">
                     <a
                       href={phoneHref}
                       className="hover:text-brand-green-deep inline-flex items-center gap-1.5 tabular-nums"

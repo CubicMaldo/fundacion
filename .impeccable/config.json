@@ -2,6 +2,19 @@
   "detector": {
     "ignoreRules": [],
     "ignoreFiles": [],
-    "ignoreValues": []
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "arial",
+        "createdAt": "2026-12-02T03:08:15.998Z",
+        "reason": "Claude: email HTML template in supabase/functions/notificar needs a web-safe font; email clients do not load web fonts"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "arial",
+        "createdAt": "2026-12-02T03:08:16.140Z",
+        "reason": "Claude: transactional email template, outside the site type system; web-safe font required by email clients"
+      }
+    ]
   }
 }

@@ -142,7 +142,7 @@ export function Footer() {
               <h3 className="font-display text-brand-green-deep text-lg">
                 Información institucional
               </h3>
-              <p className="text-muted-foreground max-w-3xl text-xs leading-relaxed tabular-nums">
+              <p className="text-muted-foreground max-w-3xl text-sm leading-relaxed tabular-nums">
                 {org.razonSocial} ({org.sigla}), {org.tipoContribuyente.toLowerCase()}, NIT{" "}
                 {org.nit}. Domicilio principal: {org.direccionPrincipal}, {org.ciudadPrincipal}.
               </p>
@@ -157,7 +157,7 @@ export function Footer() {
             </Link>
           </div>
 
-          <p className="text-muted-foreground mt-6 text-xs">
+          <p className="text-muted-foreground mt-6 text-sm">
             © {new Date().getFullYear()} Fundación Internacional Amigos Sin Fronteras (FUNASF).
             Todos los derechos reservados.
           </p>

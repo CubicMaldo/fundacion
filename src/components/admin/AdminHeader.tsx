@@ -21,11 +21,13 @@ export function AdminHeader({ onOpenMobile, title, subtitle }: AdminHeaderProps)
           <Menu strokeWidth={1.5} className="size-5" />
         </Button>
         <div className="min-w-0">
-          <h1 className="text-brand-green-deep truncate text-2xl leading-tight">
+          <h1 className="text-brand-green-deep text-2xl leading-tight sm:text-3xl">
             {title ?? "Panel administrativo"}
           </h1>
           {subtitle && (
-            <p className="text-muted-foreground hidden truncate text-sm sm:block">{subtitle}</p>
+            <p className="text-muted-foreground mt-0.5 hidden text-sm leading-snug sm:block">
+              {subtitle}
+            </p>
           )}
         </div>
       </div>

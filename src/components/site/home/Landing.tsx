@@ -39,7 +39,7 @@ export function Hero({ totalProgramas }: { totalProgramas: number }) {
         <div className="flex flex-col justify-center px-5 pt-12 pb-10 lg:py-16 lg:pr-16 lg:pl-[max(2rem,calc((100vw-80rem)/2+2rem))]">
           <h1
             id="hero-titulo"
-            className="text-brand-green-deep text-[clamp(2.5rem,4.5vw,4.25rem)] leading-[1.05]"
+            className="text-brand-green-deep text-[clamp(2.5rem,1.5rem+3vw,4.25rem)] leading-[1.08]"
           >
             Porque la educación{" "}
             <span className="lg:block">
@@ -56,7 +56,7 @@ export function Hero({ totalProgramas }: { totalProgramas: number }) {
               </span>
             </span>
           </h1>
-          <p className="text-foreground mt-6 max-w-xl text-lg leading-relaxed md:text-[1.3125rem]">
+          <p className="text-foreground mt-6 max-w-xl text-lg leading-relaxed md:text-xl">
             Becas, formación técnica, salud y emprendimiento para quienes hoy no tienen
             oportunidades. Una fundación nacida en Panamá que trabaja en Colombia y Estados Unidos.
           </p>
@@ -147,8 +147,11 @@ export function PorQueExistimos({ org }: { org: Organization }) {
     <>
       <Section id="por-que-existimos" tone="surface">
         <figure className="max-w-5xl">
-          <blockquote className="font-display text-brand-green-deep relative text-[clamp(2rem,4vw,3rem)] leading-[1.2]">
-            <span aria-hidden="true" className="text-brand-green absolute top-0 -left-[0.45em]">
+          <blockquote className="font-display text-brand-green-deep relative text-[clamp(2rem,1.25rem+2.5vw,3rem)] leading-[1.2]">
+            <span
+              aria-hidden="true"
+              className="text-brand-green-deep md:absolute md:top-0 md:-left-[0.45em]"
+            >
               “
             </span>
             {stripTrailingPeriod(org.frases[0] ?? "")}.”
@@ -160,7 +163,7 @@ export function PorQueExistimos({ org }: { org: Organization }) {
         </figure>
 
         <div className="mt-16 grid gap-8 lg:mt-20 lg:grid-cols-2 lg:gap-14">
-          <p className="text-xl leading-relaxed md:text-[1.375rem]">{quienesSomos.parrafos[0]}</p>
+          <p className="text-xl leading-relaxed">{quienesSomos.parrafos[0]}</p>
           <p className="text-muted-foreground text-lg leading-relaxed">
             {quienesSomos.parrafos[1]}
           </p>
@@ -175,8 +178,10 @@ export function PorQueExistimos({ org }: { org: Organization }) {
           <dl className="mt-10 grid gap-10 lg:grid-cols-2 lg:gap-14">
             {vivos.map((v) => (
               <div key={v.nombre}>
-                <dt className="font-display text-brand-green text-3xl">{v.nombre}</dt>
-                <dd className="mt-2 text-xl leading-relaxed md:text-[1.375rem]">
+                <dt className="font-display text-brand-green-deep text-3xl leading-[1.15]">
+                  {v.nombre}
+                </dt>
+                <dd className="mt-2 text-lg leading-relaxed md:text-xl">
                   {stripTrailingPeriod(v.texto)}
                 </dd>
               </div>
@@ -188,7 +193,9 @@ export function PorQueExistimos({ org }: { org: Organization }) {
       <Section id="historia">
         <div className="grid gap-10 lg:grid-cols-2 lg:gap-14">
           <div>
-            <h2 className="text-brand-green-deep text-3xl md:text-4xl">{resenaHistorica.titulo}</h2>
+            <h2 className="text-brand-green-deep text-3xl leading-[1.12] md:text-4xl">
+              {resenaHistorica.titulo}
+            </h2>
             <div className="mt-6">
               <ActionLink to="/quienes-somos" hash="resena-historica">
                 Conoce nuestra historia
@@ -213,7 +220,9 @@ export function PorQueExistimos({ org }: { org: Organization }) {
 export function Proyectos({ lineas }: { lineas: ProgramaSocial[] }) {
   return (
     <Section id="lineas" tone="surface">
-      <h2 className="text-brand-green-deep text-4xl md:text-5xl">{proposito.titulo}</h2>
+      <h2 className="text-brand-green-deep text-4xl leading-[1.12] md:text-5xl">
+        {proposito.titulo}
+      </h2>
       <p className="mt-5 max-w-3xl text-lg leading-relaxed">{proposito.intro}</p>
       <ul className="mt-12 grid gap-x-16 md:grid-cols-2">
         {lineas.map((l) => (
@@ -265,7 +274,7 @@ export function CercaDeCasa() {
             className="hidden aspect-[7/5] w-full object-cover lg:block"
           />
           <div className="lg:col-span-2">
-            <h2 className="text-brand-green-deep text-4xl md:text-5xl">
+            <h2 className="text-brand-green-deep text-4xl leading-[1.12] md:text-5xl">
               {stripTrailingPeriod(alcance.destacado)}
             </h2>
             <p className="text-muted-foreground mt-5 text-lg leading-relaxed">
@@ -315,7 +324,7 @@ export function DesdeElBlog({ articulos }: { articulos: ArticuloBlog[] }) {
   return (
     <Section id="blog" tone="surface">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <h2 className="text-brand-green-deep text-4xl md:text-5xl">Desde el blog</h2>
+        <h2 className="text-brand-green-deep text-4xl leading-[1.12] md:text-5xl">Desde el blog</h2>
         <ActionLink to="/blog">Ver todas las entradas</ActionLink>
       </div>
       <ol className="border-brand-green-deep mt-10 border-b">
@@ -500,7 +509,7 @@ export function EstudiarOAyudar({
 
   return (
     <Section id="estudiar-o-ayudar">
-      <h2 className="text-brand-green-deep text-4xl md:text-5xl">
+      <h2 className="text-brand-green-deep text-4xl leading-[1.12] md:text-5xl">
         ¿Quieres estudiar o quieres ayudar?
       </h2>
       <p className="text-muted-foreground mt-4 text-xl">
@@ -585,7 +594,7 @@ export function EstudiarOAyudar({
       ) : null}
 
       <div className="border-brand-green-deep mt-20 grid gap-8 border-t-2 pt-12 lg:grid-cols-2 lg:gap-20">
-        <h2 className="text-brand-green-deep text-4xl md:text-5xl">
+        <h2 className="text-brand-green-deep text-4xl leading-[1.12] md:text-5xl">
           {stripTrailingPeriod(org.esloganSecundario)}
         </h2>
         <div>

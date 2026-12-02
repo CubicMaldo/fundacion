@@ -29,7 +29,7 @@ export function LegalDocument({
       />
 
       <Section>
-        <div className="mx-auto max-w-3xl space-y-12">
+        <div className="mx-auto max-w-[65ch] space-y-12">
           <div className="border-brand-green-deep bg-surface border-t-2 p-6 md:p-8">
             <h2 className="text-brand-green-deep text-xl">{introTitle}</h2>
             <p className="text-foreground mt-3 text-base leading-relaxed">{intro}</p>

@@ -47,7 +47,7 @@ function Dato({ etiqueta, valor }: { etiqueta: string; valor?: string | undefine
   if (!valor) return null;
   return (
     <div className="border-border flex flex-col gap-0.5 border-t py-2.5 text-sm">
-      <dt className="text-muted-foreground text-xs font-medium">{etiqueta}</dt>
+      <dt className="text-muted-foreground text-sm font-medium">{etiqueta}</dt>
       <dd className="text-foreground font-medium tabular-nums">{valor}</dd>
     </div>
   );
@@ -190,7 +190,7 @@ function QuienesSomos() {
             </ul>
           </div>
           <div className="border-brand-green border-t-2 pt-5">
-            <h3 className="text-brand-green text-2xl">Proyección</h3>
+            <h3 className="text-brand-green-deep text-2xl">Proyección</h3>
             <ul className="text-foreground mt-4 space-y-2 text-base">
               {alcance.proyeccion.map((m) => (
                 <li key={m}>{m}</li>

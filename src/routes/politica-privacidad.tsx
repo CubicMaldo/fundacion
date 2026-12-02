@@ -103,7 +103,7 @@ function PoliticaPrivacidadPage() {
         </p>
         <dl className="border-border grid gap-4 border-t pt-4 text-sm sm:grid-cols-2">
           <div>
-            <dt className="text-muted-foreground text-xs">Correo de atención</dt>
+            <dt className="text-muted-foreground text-sm">Correo de atención</dt>
             <dd className="mt-1 font-semibold">
               <a
                 href={`mailto:${org.correo}`}
@@ -114,7 +114,7 @@ function PoliticaPrivacidadPage() {
             </dd>
           </div>
           <div>
-            <dt className="text-muted-foreground text-xs">Línea telefónica principal</dt>
+            <dt className="text-muted-foreground text-sm">Línea telefónica principal</dt>
             <dd className="mt-1 font-semibold tabular-nums">
               <a
                 href={toTelHref(org.telefonos[0])}

@@ -11,7 +11,7 @@ export interface LogoProps {
 
 const SIZE_MAP = {
   sm: { emblem: "size-8 sm:size-9", brandText: "text-base sm:text-lg", gap: "gap-2.5" },
-  md: { emblem: "size-9 sm:size-10", brandText: "text-lg sm:text-xl", gap: "gap-2.5" },
+  md: { emblem: "size-9 sm:size-11", brandText: "text-lg sm:text-xl", gap: "gap-2.5 sm:gap-3" },
   lg: { emblem: "size-12 sm:size-14", brandText: "text-2xl sm:text-3xl", gap: "gap-3" },
   xl: { emblem: "size-16 sm:size-20", brandText: "text-3xl sm:text-4xl", gap: "gap-4" },
 } as const;
@@ -22,8 +22,8 @@ export function EmblemSvg({ className }: { className?: string }) {
       src="/images/logo-emblem.svg"
       alt=""
       aria-hidden="true"
-      width={64}
-      height={64}
+      width={296}
+      height={280}
       className={cn("size-full shrink-0 select-none object-contain", className)}
     />
   );
