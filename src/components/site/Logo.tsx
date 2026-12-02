@@ -1,3 +1,4 @@
+import emblemUrl from "@/assets/logo-emblem.svg";
 import { cn } from "@/lib/utils";
 
 export interface LogoProps {
@@ -19,7 +20,7 @@ const SIZE_MAP = {
 export function EmblemSvg({ className }: { className?: string }) {
   return (
     <img
-      src="/images/logo-emblem.svg"
+      src={emblemUrl}
       alt=""
       aria-hidden="true"
       width={296}
