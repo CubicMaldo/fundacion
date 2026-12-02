@@ -41,14 +41,14 @@ jobs:
       - name: 🏗️ Compilar para Hostinger LiteSpeed (Vite + Postbuild)
         run: npm run build
 
-      - name: 🚀 Sincronizar por FTPS a Hostinger public_html
+      - name: 🚀 Sincronizar por FTP a Hostinger public_html
         if: env.HOSTINGER_FTP_SERVER != ''
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.HOSTINGER_FTP_SERVER }}
           username: ${{ secrets.HOSTINGER_FTP_USERNAME }}
           password: ${{ secrets.HOSTINGER_FTP_PASSWORD }}
-          protocol: ftps
+          protocol: ftp
           port: 21
           local-dir: ./dist/
           server-dir: ./
