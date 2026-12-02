@@ -8,7 +8,7 @@ on:
 
 jobs:
   build-and-deploy:
-    name: Build & Deploy a Hostinger public_html
+    name: Build & Deploy a Hostinger funasf.com
     runs-on: ubuntu-latest
     env:
       HOSTINGER_FTP_SERVER: ${{ secrets.HOSTINGER_FTP_SERVER }}
@@ -41,7 +41,7 @@ jobs:
       - name: 🏗️ Compilar para Hostinger LiteSpeed (Vite + Postbuild)
         run: npm run build
 
-      - name: 🚀 Sincronizar por FTP a Hostinger public_html
+      - name: 🚀 Sincronizar por FTP a Hostinger funasf.com
         if: env.HOSTINGER_FTP_SERVER != ''
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
@@ -51,7 +51,7 @@ jobs:
           protocol: ftp
           port: 21
           local-dir: ./dist/
-          server-dir: ./
+          server-dir: ./domains/funasf.com/public_html/
           dangerous-clean-slate: false
 
       - name: ℹ️ Aviso de configuración FTPS
