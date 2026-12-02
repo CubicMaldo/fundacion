@@ -42,9 +42,11 @@ jobs:
         run: npm run build
 
       - name: 🚀 Sincronizar por FTP a Hostinger funasf.com
+        id: ftp
         if: env.HOSTINGER_FTP_SERVER != ''
+        continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
+        with: &ftp
           server: ${{ secrets.HOSTINGER_FTP_SERVER }}
           username: ${{ secrets.HOSTINGER_FTP_USERNAME }}
           password: ${{ secrets.HOSTINGER_FTP_PASSWORD }}
@@ -54,6 +56,11 @@ jobs:
           server-dir: ./domains/funasf.com/public_html/
           dangerous-clean-slate: false
 
-      - name: ℹ️ Aviso de configuración FTPS
+      - name: 🔁 Reintentar sincronización FTP
+        if: steps.ftp.outcome == 'failure'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with: *ftp
+
+      - name: ℹ️ Aviso de configuración FTP
         if: env.HOSTINGER_FTP_SERVER == ''
-        run: echo "HOSTINGER_FTP_SERVER no configurado en los secretos de GitHub. Paso de sincronización FTPS omitido."
+        run: echo "HOSTINGER_FTP_SERVER no configurado en los secretos de GitHub. Paso de sincronización FTP omitido."
