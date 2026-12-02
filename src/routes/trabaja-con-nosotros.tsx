@@ -79,7 +79,7 @@ function TrabajaConNosotrosPage() {
             <ul className="mt-10 grid gap-x-10 sm:grid-cols-2">
               {PERFILES.map((perfil) => (
                 <li key={perfil.titulo} className="border-brand-green-deep border-t py-6">
-                  <span className="text-brand-brown text-xs font-semibold">{perfil.area}</span>
+                  <span className="text-brand-green text-xs font-semibold">{perfil.area}</span>
                   <h3 className="text-brand-green-deep mt-1.5 text-2xl">{perfil.titulo}</h3>
                   <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
                     {perfil.descripcion}
@@ -95,7 +95,7 @@ function TrabajaConNosotrosPage() {
               <ol className="divide-border mt-5 divide-y">
                 {PASOS_SELECCION.map((paso, idx) => (
                   <li key={paso} className="flex items-start gap-4 py-4 text-base">
-                    <span className="font-display text-brand-brown shrink-0 text-xl tabular-nums">
+                    <span className="font-display text-brand-green-deep shrink-0 text-xl tabular-nums">
                       {idx + 1}.
                     </span>
                     <span className="text-foreground">{paso}</span>

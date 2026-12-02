@@ -30,6 +30,16 @@ export function formatDateEs(iso: string, month: "short" | "long" = "short"): st
   });
 }
 
+const cop = new Intl.NumberFormat("es-CO", {
+  style: "currency",
+  currency: "COP",
+  maximumFractionDigits: 0,
+});
+
+export function formatCop(pesos: number): string {
+  return cop.format(pesos);
+}
+
 export function stripTrailingPeriod(text: string): string {
   return text.replace(/\.$/, "");
 }

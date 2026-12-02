@@ -27,6 +27,8 @@ import { Route as BlogIndexRouteImport } from './routes/blog/index'
 import { Route as BlogSlugRouteImport } from './routes/blog/$slug'
 import { Route as DocenteIndexRouteImport } from './routes/docente/index'
 import { Route as DocenteCursoIdRouteImport } from './routes/docente/$cursoId'
+import { Route as DonarIndexRouteImport } from './routes/donar/index'
+import { Route as DonarResultadoRouteImport } from './routes/donar/resultado'
 import { Route as ProgramasIndexRouteImport } from './routes/programas/index'
 import { Route as ProgramasSlugRouteImport } from './routes/programas/$slug'
 import { Route as AdminBlogIndexRouteImport } from './routes/admin/blog/index'
@@ -132,6 +134,16 @@ const DocenteCursoIdRoute = DocenteCursoIdRouteImport.update({
   path: '/docente/$cursoId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DonarIndexRoute = DonarIndexRouteImport.update({
+  id: '/donar/',
+  path: '/donar/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DonarResultadoRoute = DonarResultadoRouteImport.update({
+  id: '/donar/resultado',
+  path: '/donar/resultado',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProgramasIndexRoute = ProgramasIndexRouteImport.update({
   id: '/programas/',
   path: '/programas/',
@@ -219,10 +231,12 @@ export interface FileRoutesByFullPath {
   '/admin/login': typeof AdminLoginRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/docente/$cursoId': typeof DocenteCursoIdRoute
+  '/donar/resultado': typeof DonarResultadoRoute
   '/programas/$slug': typeof ProgramasSlugRoute
   '/admin/': typeof AdminIndexRoute
   '/blog/': typeof BlogIndexRoute
   '/docente/': typeof DocenteIndexRoute
+  '/donar/': typeof DonarIndexRoute
   '/programas/': typeof ProgramasIndexRoute
   '/admin/blog/$id': typeof AdminBlogIdRoute
   '/admin/blog/nuevo': typeof AdminBlogNuevoRoute
@@ -253,10 +267,12 @@ export interface FileRoutesByTo {
   '/admin/login': typeof AdminLoginRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/docente/$cursoId': typeof DocenteCursoIdRoute
+  '/donar/resultado': typeof DonarResultadoRoute
   '/programas/$slug': typeof ProgramasSlugRoute
   '/admin': typeof AdminIndexRoute
   '/blog': typeof BlogIndexRoute
   '/docente': typeof DocenteIndexRoute
+  '/donar': typeof DonarIndexRoute
   '/programas': typeof ProgramasIndexRoute
   '/admin/blog/$id': typeof AdminBlogIdRoute
   '/admin/blog/nuevo': typeof AdminBlogNuevoRoute
@@ -288,10 +304,12 @@ export interface FileRoutesById {
   '/admin/login': typeof AdminLoginRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/docente/$cursoId': typeof DocenteCursoIdRoute
+  '/donar/resultado': typeof DonarResultadoRoute
   '/programas/$slug': typeof ProgramasSlugRoute
   '/admin/': typeof AdminIndexRoute
   '/blog/': typeof BlogIndexRoute
   '/docente/': typeof DocenteIndexRoute
+  '/donar/': typeof DonarIndexRoute
   '/programas/': typeof ProgramasIndexRoute
   '/admin/blog/$id': typeof AdminBlogIdRoute
   '/admin/blog/nuevo': typeof AdminBlogNuevoRoute
@@ -324,10 +342,12 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/blog/$slug'
     | '/docente/$cursoId'
+    | '/donar/resultado'
     | '/programas/$slug'
     | '/admin/'
     | '/blog/'
     | '/docente/'
+    | '/donar/'
     | '/programas/'
     | '/admin/blog/$id'
     | '/admin/blog/nuevo'
@@ -358,10 +378,12 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/blog/$slug'
     | '/docente/$cursoId'
+    | '/donar/resultado'
     | '/programas/$slug'
     | '/admin'
     | '/blog'
     | '/docente'
+    | '/donar'
     | '/programas'
     | '/admin/blog/$id'
     | '/admin/blog/nuevo'
@@ -392,10 +414,12 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/blog/$slug'
     | '/docente/$cursoId'
+    | '/donar/resultado'
     | '/programas/$slug'
     | '/admin/'
     | '/blog/'
     | '/docente/'
+    | '/donar/'
     | '/programas/'
     | '/admin/blog/$id'
     | '/admin/blog/nuevo'
@@ -427,10 +451,12 @@ export interface RootRouteChildren {
   AdminLoginRoute: typeof AdminLoginRoute
   BlogSlugRoute: typeof BlogSlugRoute
   DocenteCursoIdRoute: typeof DocenteCursoIdRoute
+  DonarResultadoRoute: typeof DonarResultadoRoute
   ProgramasSlugRoute: typeof ProgramasSlugRoute
   AdminIndexRoute: typeof AdminIndexRoute
   BlogIndexRoute: typeof BlogIndexRoute
   DocenteIndexRoute: typeof DocenteIndexRoute
+  DonarIndexRoute: typeof DonarIndexRoute
   ProgramasIndexRoute: typeof ProgramasIndexRoute
   AdminBlogIdRoute: typeof AdminBlogIdRoute
   AdminBlogNuevoRoute: typeof AdminBlogNuevoRoute
@@ -574,6 +600,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DocenteCursoIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/donar/': {
+      id: '/donar/'
+      path: '/donar'
+      fullPath: '/donar/'
+      preLoaderRoute: typeof DonarIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/donar/resultado': {
+      id: '/donar/resultado'
+      path: '/donar/resultado'
+      fullPath: '/donar/resultado'
+      preLoaderRoute: typeof DonarResultadoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/programas/': {
       id: '/programas/'
       path: '/programas'
@@ -691,10 +731,12 @@ const rootRouteChildren: RootRouteChildren = {
   AdminLoginRoute: AdminLoginRoute,
   BlogSlugRoute: BlogSlugRoute,
   DocenteCursoIdRoute: DocenteCursoIdRoute,
+  DonarResultadoRoute: DonarResultadoRoute,
   ProgramasSlugRoute: ProgramasSlugRoute,
   AdminIndexRoute: AdminIndexRoute,
   BlogIndexRoute: BlogIndexRoute,
   DocenteIndexRoute: DocenteIndexRoute,
+  DonarIndexRoute: DonarIndexRoute,
   ProgramasIndexRoute: ProgramasIndexRoute,
   AdminBlogIdRoute: AdminBlogIdRoute,
   AdminBlogNuevoRoute: AdminBlogNuevoRoute,

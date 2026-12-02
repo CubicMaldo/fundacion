@@ -82,7 +82,7 @@ export function PageHero({
             <p
               className={cn(
                 "mb-4 text-sm font-semibold",
-                isDeep ? "text-brand-gold-on-dark" : "text-brand-brown",
+                isDeep ? "text-brand-gold-on-dark" : "text-brand-green",
               )}
             >
               {contextLabel}

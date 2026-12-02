@@ -1,4 +1,3 @@
-import { useState, useEffect } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { getHomeData } from "@/services/api";
 import {
@@ -11,7 +10,7 @@ import {
   Proyectos,
 } from "@/components/site/home/Landing";
 import { createSeoMeta, getFaqSchema } from "@/lib/seo";
-import { isStudentSubdomain } from "@/lib/subdomain";
+import { useStudentSubdomain } from "@/hooks/useStudentSubdomain";
 import { PortalEstudiantilView } from "@/components/site/portal-estudiantil/PortalEstudiantilView";
 
 export const Route = createFileRoute("/")({
@@ -51,11 +50,7 @@ function MainWebsiteView({ data }: { data: HomeData }) {
 
 function Inicio() {
   const data = Route.useLoaderData();
-  const [isStudentSub, setIsStudentSub] = useState(false);
-
-  useEffect(() => {
-    setIsStudentSub(isStudentSubdomain());
-  }, []);
+  const { isStudentSub } = useStudentSubdomain();
 
   if (isStudentSub) {
     return <PortalEstudiantilView />;

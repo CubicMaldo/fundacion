@@ -59,7 +59,7 @@ export function Footer() {
         <div className="grid gap-12 lg:grid-cols-[1.25fr_2fr]">
           <div>
             <Logo variant="horizontal" size="lg" showSubtitle className="mb-4" />
-            <p className="text-brand-brown mt-1 text-sm font-semibold">{org.eslogan}</p>
+            <p className="text-brand-green-deep mt-1 text-sm font-semibold">{org.eslogan}</p>
             <p className="font-display text-brand-green-deep mt-5 max-w-sm text-xl leading-snug">
               {org.frases[0]}
             </p>

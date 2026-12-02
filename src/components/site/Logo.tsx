@@ -39,7 +39,7 @@ export function Logo({
 }: LogoProps) {
   const s = SIZE_MAP[size];
   const wordmarkTone = invert ? "text-primary-foreground" : "text-brand-green-deep";
-  const subtitleTone = invert ? "text-brand-gold-on-dark" : "text-brand-brown";
+  const subtitleTone = invert ? "text-brand-gold-on-dark" : "text-brand-green-deep";
 
   if (variant === "emblem") {
     return (

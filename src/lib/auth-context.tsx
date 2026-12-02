@@ -1,4 +1,12 @@
-import { createContext, useContext, useEffect, useState, useCallback, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  useCallback,
+  type ReactNode,
+} from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase, isSupabaseConfigured } from "@/integrations/supabase/client";
 
@@ -71,11 +79,11 @@ function setStoredAuth(user: User | null, profile: UserProfile | null) {
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(() => getStoredAuth()?.user ?? null);
-  const [profile, setProfile] = useState<UserProfile | null>(
-    () => getStoredAuth()?.profile ?? null,
-  );
-  const [isLoading, setIsLoading] = useState(() => !getStoredAuth()?.user);
+  const [user, setUser] = useState<User | null>(null);
+  const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const signingInRef = useRef(false);
+  const syncSeqRef = useRef(0);
   const configured = isSupabaseConfigured();
 
   const fetchProfile = useCallback(
@@ -136,9 +144,44 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let isMounted = true;
 
+    async function applySessionUser(sessionUser: User | null) {
+      const seq = ++syncSeqRef.current;
+      if (!sessionUser) {
+        if (!isMounted || seq !== syncSeqRef.current) return;
+        setUser(null);
+        setProfile(null);
+        setStoredAuth(null, null);
+        setIsLoading(false);
+        return;
+      }
+
+      const p = await fetchProfile(sessionUser.id, sessionUser.email ?? "");
+      if (!isMounted || seq !== syncSeqRef.current) return;
+
+      if (p.activo === false) {
+        await supabase.auth.signOut();
+        if (!isMounted || seq !== syncSeqRef.current) return;
+        setUser(null);
+        setProfile(null);
+        setStoredAuth(null, null);
+      } else {
+        setUser(sessionUser);
+        setProfile(p);
+        setStoredAuth(sessionUser, p);
+      }
+      setIsLoading(false);
+    }
+
     async function initSession() {
       if (!configured) {
-        if (isMounted) setIsLoading(false);
+        const stored = getStoredAuth();
+        if (isMounted) {
+          if (stored?.user && stored?.profile) {
+            setUser(stored.user);
+            setProfile(stored.profile);
+          }
+          setIsLoading(false);
+        }
         return;
       }
 
@@ -146,60 +189,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const {
           data: { session },
         } = await supabase.auth.getSession();
-        if (session?.user && isMounted) {
-          setUser(session.user);
-          const p = await fetchProfile(session.user.id, session.user.email ?? "");
-          if (isMounted) {
-            if (p.activo === false) {
-              await supabase.auth.signOut();
-              setUser(null);
-              setProfile(null);
-              setStoredAuth(null, null);
-            } else {
-              setProfile(p);
-              setStoredAuth(session.user, p);
-            }
-          }
-        } else if (isMounted) {
-          setUser(null);
-          setProfile(null);
-          setStoredAuth(null, null);
-        }
+        await applySessionUser(session?.user ?? null);
       } catch (err) {
         console.warn("[Auth] No se pudo inicializar sesión:", err);
-      } finally {
         if (isMounted) setIsLoading(false);
       }
     }
 
-    initSession();
+    void initSession();
 
-    if (!configured) return;
+    if (!configured) {
+      return () => {
+        isMounted = false;
+      };
+    }
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange(async (event, session) => {
-      if (!isMounted) return;
-      if (session?.user) {
-        setUser(session.user);
-        const p = await fetchProfile(session.user.id, session.user.email ?? "");
-        if (isMounted) {
-          if (p.activo === false) {
-            await supabase.auth.signOut();
-            setUser(null);
-            setProfile(null);
-            setStoredAuth(null, null);
-          } else {
-            setProfile(p);
-            setStoredAuth(session.user, p);
-          }
-        }
-      } else {
-        setUser(null);
-        setProfile(null);
-        setStoredAuth(null, null);
-      }
-      setIsLoading(false);
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!isMounted || event === "INITIAL_SESSION") return;
+      if (event === "SIGNED_IN" && signingInRef.current) return;
+      void applySessionUser(session?.user ?? null);
     });
 
     return () => {
@@ -223,6 +233,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       : `${raw.toLowerCase()}@${LOGIN_EMAIL_DOMAIN}`;
 
     if (configured) {
+      signingInRef.current = true;
       try {
         if (!raw.includes("@")) {
           const { data: resolvedEmail } = await supabase.rpc("resolver_email_login", {
@@ -256,6 +267,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 "Tu cuenta ha sido desactivada temporalmente. Contacta a coordinación académica.",
             };
           }
+          syncSeqRef.current += 1;
           setUser(data.user);
           setProfile(p);
           setStoredAuth(data.user, p);
@@ -267,6 +279,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return {
           error: (err as Error).message || "Error al conectar con el servidor de autenticación.",
         };
+      } finally {
+        signingInRef.current = false;
       }
     }
 
@@ -391,6 +405,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const signOut = async () => {
+    syncSeqRef.current += 1;
     if (configured) {
       try {
         await supabase.auth.signOut();

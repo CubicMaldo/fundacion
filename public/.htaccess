@@ -1,3 +1,6 @@
+Options -Indexes
+DirectorySlash Off
+
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
@@ -19,9 +22,9 @@
   RewriteCond %{REQUEST_URI} ^/(programas|blog|estudia|inscripcion|contacto|quienes-somos|portal-estudiantil) [NC]
   RewriteRule ^(.*)$ /og.php [L]
 
-  # Servir archivos y carpetas reales directamente (CSS, JS, imágenes, api/notificar.php, etc.)
-  RewriteCond %{REQUEST_FILENAME} -f [OR]
-  RewriteCond %{REQUEST_FILENAME} -d
+  # Servir archivos reales directamente (CSS, JS, imágenes, api/notificar.php, etc.).
+  # Las carpetas no: /blog es ruta SPA y también carpeta de imágenes (public/blog/).
+  RewriteCond %{REQUEST_FILENAME} -f
   RewriteRule ^ - [L]
 
   # Redireccionar todas las demás rutas a index.html (SPA TanStack Router)

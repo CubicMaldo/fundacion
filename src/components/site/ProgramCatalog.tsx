@@ -135,7 +135,7 @@ export function ProgramCatalog({
         <ul className="grid gap-x-12 md:grid-cols-2 lg:grid-cols-3">
           {resultados.map((programa) => (
             <li key={programa.slug} className="border-border flex flex-col border-t py-6">
-              <span className="text-brand-brown text-xs font-semibold">
+              <span className="text-brand-green text-xs font-semibold">
                 {formatCategoryTag(programa.categoria, programa.categoriaId)}
               </span>
               <h3 className="font-display text-brand-green-deep mt-2 text-2xl leading-snug">

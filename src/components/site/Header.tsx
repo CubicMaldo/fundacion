@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState, type PointerEvent } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { ArrowRight, ChevronDown, Menu, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -10,11 +10,11 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { accesos, navegacion } from "./nav";
-import { ModalDonacion } from "@/components/site/ModalDonacion";
 import { useSiteSettings } from "@/lib/site-settings-context";
 import { Logo } from "@/components/site/Logo";
 import { toTelHref, toWhatsAppHref } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { useDismissableLayer } from "@/hooks/useBrowserSubscriptions";
 
 function isRouteActive(
   itemTo: string,
@@ -42,35 +42,53 @@ export function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const navRef = useRef<HTMLDivElement | null>(null);
+  const hoverTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const lastPointer = useRef("");
 
-  const closeMenus = () => setOpenMenu(null);
+  const closeMenus = useCallback(() => {
+    clearTimeout(hoverTimer.current);
+    setOpenMenu(null);
+  }, []);
+  useDismissableLayer(navRef, Boolean(openMenu), closeMenus);
 
-  useEffect(() => {
+  const routeKey = `${pathname}${hash}`;
+  const [prevRouteKey, setPrevRouteKey] = useState(routeKey);
+  if (prevRouteKey !== routeKey) {
+    setPrevRouteKey(routeKey);
     setMobileOpen(false);
     setOpenMenu(null);
-  }, [pathname, hash]);
+  }
 
-  useEffect(() => {
-    if (!openMenu) return;
+  const hoverMenu = (label: string | null) => {
+    clearTimeout(hoverTimer.current);
+    if (label && openMenu) {
+      setOpenMenu(label);
+      return;
+    }
+    hoverTimer.current = setTimeout(() => setOpenMenu(label), label ? 90 : 200);
+  };
 
-    const onPointerDown = (event: MouseEvent | TouchEvent) => {
-      if (navRef.current && !navRef.current.contains(event.target as Node)) {
-        setOpenMenu(null);
-      }
-    };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpenMenu(null);
-    };
+  const triggerProps = (label: string) => ({
+    type: "button" as const,
+    "aria-expanded": openMenu === label,
+    "aria-haspopup": "true" as const,
+    onPointerDown: (event: PointerEvent<HTMLButtonElement>) => {
+      lastPointer.current = event.pointerType;
+    },
+    onClick: () => {
+      clearTimeout(hoverTimer.current);
+      const fromMouse = lastPointer.current === "mouse";
+      lastPointer.current = "";
+      setOpenMenu((cur) => (fromMouse || cur !== label ? label : null));
+    },
+  });
 
-    document.addEventListener("mousedown", onPointerDown);
-    document.addEventListener("touchstart", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", onPointerDown);
-      document.removeEventListener("touchstart", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [openMenu]);
+  const isChildActive = (child: { to: string; hash?: string }) =>
+    child.to === pathname && (child.hash ? hash === child.hash : !hash);
+
+  const activeSection = navegacion.find((item) =>
+    isRouteActive(item.to, item.children, pathname),
+  )?.label;
 
   return (
     <header className="border-border bg-background sticky top-0 z-50 w-full border-b">
@@ -79,92 +97,121 @@ export function Header() {
           <Logo variant="horizontal" size="md" showSubtitle subtitleClassName="hidden sm:block" />
         </Link>
 
-        <div ref={navRef} className="flex items-center gap-4 lg:gap-6">
+        <div ref={navRef} className="flex items-center gap-4 self-stretch lg:gap-6">
           <nav
             aria-label="Navegación principal"
-            className="hidden lg:flex lg:items-center lg:gap-1"
+            className="hidden lg:flex lg:items-stretch lg:gap-1 lg:self-stretch"
           >
             {navegacion.map((item) => {
-              const active = isRouteActive(item.to, item.children, pathname);
+              const active = item.label === activeSection;
               const isOpen = openMenu === item.label;
+              const indicator = active ? (
+                <span
+                  aria-hidden="true"
+                  className="bg-brand-green-deep absolute inset-x-3 -bottom-px h-0.5 rounded-full"
+                />
+              ) : null;
 
               if (!item.children) {
                 return (
-                  <Link
-                    key={item.label}
-                    to={item.to}
-                    onClick={closeMenus}
-                    className={cn(
-                      "inline-flex h-10 items-center rounded-md px-3 text-sm font-medium whitespace-nowrap transition-colors",
-                      active
-                        ? "bg-surface text-brand-green-deep"
-                        : "text-foreground/85 hover:bg-surface hover:text-brand-green-deep",
-                    )}
-                  >
-                    {item.label}
-                  </Link>
+                  <div key={item.label} className="relative flex items-center">
+                    <Link
+                      to={item.to}
+                      onClick={closeMenus}
+                      aria-current={active ? "page" : undefined}
+                      className={cn(
+                        "hover:bg-surface hover:text-brand-green-deep inline-flex h-10 items-center rounded-md px-3 text-sm font-medium whitespace-nowrap transition-colors",
+                        active ? "text-brand-green-deep" : "text-foreground/85",
+                      )}
+                    >
+                      {item.label}
+                    </Link>
+                    {indicator}
+                  </div>
                 );
               }
 
               return (
                 <div
                   key={item.label}
-                  className="relative"
-                  onMouseEnter={() => setOpenMenu(item.label)}
-                  onMouseLeave={() => setOpenMenu((cur) => (cur === item.label ? null : cur))}
+                  className="relative flex items-center"
+                  onMouseEnter={() => hoverMenu(item.label)}
+                  onMouseLeave={() => hoverMenu(null)}
                 >
-                  <button
-                    type="button"
-                    onClick={() => setOpenMenu((cur) => (cur === item.label ? null : item.label))}
-                    aria-expanded={isOpen}
-                    aria-haspopup="true"
+                  <div
                     className={cn(
-                      "inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-md px-3 text-sm font-medium whitespace-nowrap transition-colors",
-                      active || isOpen
-                        ? "bg-surface text-brand-green-deep"
-                        : "text-foreground/85 hover:bg-surface hover:text-brand-green-deep",
+                      "group flex h-10 items-center rounded-md transition-colors",
+                      isOpen ? "bg-surface" : "hover:bg-surface",
                     )}
                   >
-                    <span>{item.label}</span>
-                    <ChevronDown
-                      aria-hidden="true"
-                      strokeWidth={1.5}
+                    <Link
+                      to={item.to}
+                      onClick={closeMenus}
+                      aria-current={active ? "true" : undefined}
                       className={cn(
-                        "size-4 transition-transform duration-150",
-                        isOpen && "rotate-180",
+                        "group-hover:text-brand-green-deep inline-flex h-full items-center rounded-l-md pr-1 pl-3 text-sm font-medium whitespace-nowrap transition-colors",
+                        active || isOpen ? "text-brand-green-deep" : "text-foreground/85",
                       )}
-                    />
-                  </button>
+                    >
+                      {item.label}
+                    </Link>
+                    <button
+                      {...triggerProps(item.label)}
+                      aria-label={`Ver secciones de ${item.label}`}
+                      className="text-muted-foreground group-hover:text-brand-green-deep inline-flex h-full cursor-pointer items-center rounded-r-md pr-2.5 pl-1 transition-colors"
+                    >
+                      <ChevronDown
+                        aria-hidden="true"
+                        strokeWidth={1.5}
+                        className={cn(
+                          "size-4 transition-transform duration-200 ease-out",
+                          isOpen && "rotate-180",
+                        )}
+                      />
+                    </button>
+                  </div>
+                  {indicator}
 
                   {isOpen ? (
-                    <div className="absolute top-full left-0 z-50 pt-1">
-                      <div className="border-border bg-popover w-72 rounded-xl border p-2 shadow-[var(--shadow-lift)]">
+                    <div className="absolute top-full left-0 z-50 pt-2">
+                      <div className="border-border bg-popover motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-1 w-76 rounded-xl border p-2 shadow-[var(--shadow-lift)] duration-150">
                         <Link
                           to={item.to}
                           onClick={closeMenus}
-                          className="border-border text-brand-green-deep mb-1 flex items-center justify-between border-b px-3 py-2 text-xs font-semibold hover:underline"
+                          aria-current={pathname === item.to && !hash ? "page" : undefined}
+                          className="group/all text-brand-green-deep hover:bg-surface flex items-center justify-between rounded-md px-3 py-2.5 text-sm font-semibold transition-colors"
                         >
                           <span>Ver todo en {item.label}</span>
-                          <ArrowRight aria-hidden="true" strokeWidth={1.5} className="size-3.5" />
+                          <ArrowRight
+                            aria-hidden="true"
+                            strokeWidth={1.5}
+                            className="size-4 transition-transform duration-200 ease-out group-hover/all:translate-x-0.5"
+                          />
                         </Link>
+                        <div aria-hidden="true" className="bg-border mx-3 my-1.5 h-px" />
                         <ul className="space-y-0.5">
                           {item.children.map((child) => {
-                            const isChildActive =
-                              child.to === pathname && (child.hash ? hash === child.hash : !hash);
+                            const childActive = isChildActive(child);
                             return (
                               <li key={child.label}>
                                 <Link
                                   to={child.to}
                                   {...(child.hash ? { hash: child.hash } : {})}
                                   onClick={closeMenus}
+                                  aria-current={childActive ? "page" : undefined}
                                   className={cn(
-                                    "block rounded-md px-3 py-2 transition-colors",
-                                    isChildActive
-                                      ? "bg-surface text-brand-green-deep"
-                                      : "hover:bg-surface/70",
+                                    "group/child block rounded-md px-3 py-2 transition-colors",
+                                    childActive ? "bg-surface" : "hover:bg-surface",
                                   )}
                                 >
-                                  <span className="text-foreground block text-sm font-medium">
+                                  <span
+                                    className={cn(
+                                      "block text-sm font-medium transition-colors",
+                                      childActive
+                                        ? "text-brand-green-deep"
+                                        : "text-foreground group-hover/child:text-brand-green-deep",
+                                    )}
+                                  >
                                     {child.label}
                                   </span>
                                   {child.description ? (
@@ -188,36 +235,36 @@ export function Header() {
           <div className="flex items-center gap-3">
             <div
               className="relative hidden lg:block"
-              onMouseEnter={() => setOpenMenu("Ingresar")}
-              onMouseLeave={() => setOpenMenu((cur) => (cur === "Ingresar" ? null : cur))}
+              onMouseEnter={() => hoverMenu("Ingresar")}
+              onMouseLeave={() => hoverMenu(null)}
             >
               <button
-                type="button"
-                onClick={() => setOpenMenu((cur) => (cur === "Ingresar" ? null : "Ingresar"))}
-                aria-expanded={openMenu === "Ingresar"}
-                aria-haspopup="true"
-                className="text-foreground hover:bg-surface inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-md px-3 text-sm font-medium transition-colors"
+                {...triggerProps("Ingresar")}
+                className={cn(
+                  "text-foreground inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-md px-3 text-sm font-medium transition-colors",
+                  openMenu === "Ingresar" ? "bg-surface" : "hover:bg-surface",
+                )}
               >
                 <span>Ingresar</span>
                 <ChevronDown
                   aria-hidden="true"
                   strokeWidth={1.5}
                   className={cn(
-                    "text-muted-foreground size-4 transition-transform duration-150",
+                    "text-muted-foreground size-4 transition-transform duration-200 ease-out",
                     openMenu === "Ingresar" && "rotate-180",
                   )}
                 />
               </button>
 
               {openMenu === "Ingresar" ? (
-                <div className="absolute top-full right-0 z-50 pt-1">
-                  <ul className="border-border bg-popover w-52 rounded-xl border p-1.5 shadow-[var(--shadow-lift)]">
+                <div className="absolute top-full right-0 z-50 pt-2">
+                  <ul className="border-border bg-popover motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-1 w-52 rounded-xl border p-1.5 shadow-[var(--shadow-lift)] duration-150">
                     {accesos.map((a) => (
                       <li key={a.to}>
                         <Link
                           to={a.to}
                           onClick={closeMenus}
-                          className="text-foreground hover:bg-surface block rounded-md px-3 py-2 text-sm font-medium transition-colors"
+                          className="text-foreground hover:bg-surface hover:text-brand-green-deep block rounded-md px-3 py-2 text-sm font-medium transition-colors"
                         >
                           {a.label}
                         </Link>
@@ -228,13 +275,9 @@ export function Header() {
               ) : null}
             </div>
 
-            <ModalDonacion
-              triggerButton={
-                <Button variant="gold" className="h-10 px-5 text-sm">
-                  Donar
-                </Button>
-              }
-            />
+            <Button asChild variant="gold" className="h-10 px-5 text-sm">
+              <Link to="/donar">Donar</Link>
+            </Button>
 
             <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
               <SheetTrigger asChild>
@@ -263,19 +306,21 @@ export function Header() {
                         Pedir beca
                       </Link>
                     </Button>
-                    <ModalDonacion
-                      triggerButton={
-                        <Button variant="gold" size="sm" className="h-10 w-full">
-                          Donar
-                        </Button>
-                      }
-                    />
+                    <Button asChild variant="gold" size="sm" className="h-10 w-full">
+                      <Link to="/donar" onClick={() => setMobileOpen(false)}>
+                        Donar
+                      </Link>
+                    </Button>
                   </div>
 
                   <nav aria-label="Navegación móvil" className="px-4 py-2">
-                    <Accordion type="multiple" className="w-full">
+                    <Accordion
+                      type="multiple"
+                      defaultValue={activeSection ? [activeSection] : []}
+                      className="w-full"
+                    >
                       {navegacion.map((item) => {
-                        const active = isRouteActive(item.to, item.children, pathname);
+                        const active = item.label === activeSection;
                         return item.children ? (
                           <AccordionItem
                             key={item.label}
@@ -294,21 +339,36 @@ export function Header() {
                               <Link
                                 to={item.to}
                                 onClick={() => setMobileOpen(false)}
-                                className="text-brand-green-deep block rounded-md px-3 py-2 text-sm font-semibold hover:bg-surface"
+                                aria-current={pathname === item.to && !hash ? "page" : undefined}
+                                className="text-brand-green-deep hover:bg-surface flex items-center justify-between rounded-md px-3 py-2.5 text-sm font-semibold"
                               >
-                                Ver todo en {item.label}
+                                <span>Ver todo en {item.label}</span>
+                                <ArrowRight
+                                  aria-hidden="true"
+                                  strokeWidth={1.5}
+                                  className="size-4"
+                                />
                               </Link>
-                              {item.children.map((child) => (
-                                <Link
-                                  key={child.label}
-                                  to={child.to}
-                                  {...(child.hash ? { hash: child.hash } : {})}
-                                  onClick={() => setMobileOpen(false)}
-                                  className="text-foreground/85 hover:bg-surface block rounded-md px-3 py-2 text-sm transition-colors"
-                                >
-                                  {child.label}
-                                </Link>
-                              ))}
+                              {item.children.map((child) => {
+                                const childActive = isChildActive(child);
+                                return (
+                                  <Link
+                                    key={child.label}
+                                    to={child.to}
+                                    {...(child.hash ? { hash: child.hash } : {})}
+                                    onClick={() => setMobileOpen(false)}
+                                    aria-current={childActive ? "page" : undefined}
+                                    className={cn(
+                                      "block rounded-md px-3 py-2.5 text-sm transition-colors",
+                                      childActive
+                                        ? "bg-surface text-brand-green-deep font-medium"
+                                        : "text-foreground/85 hover:bg-surface",
+                                    )}
+                                  >
+                                    {child.label}
+                                  </Link>
+                                );
+                              })}
                             </AccordionContent>
                           </AccordionItem>
                         ) : (

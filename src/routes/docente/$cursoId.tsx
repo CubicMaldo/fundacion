@@ -1,5 +1,6 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -9,12 +10,11 @@ import {
   Save,
   Trash2,
   Edit,
-  Sparkles,
   Users,
-  Award,
   MessageSquare,
   Lock,
   AlertCircle,
+  ListChecks,
   Download,
   FileCheck,
   FileText,
@@ -36,7 +36,6 @@ import {
   eliminarObservacionAcademica,
   actualizarDetallesCursoDocente,
   cerrarCursoDocente,
-  type CursoDetalleDocente,
   type ComponenteEvaluacion,
   type EstudianteMatriculado,
   type ObservacionAcademica,
@@ -78,6 +77,19 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Progress } from "@/components/ui/progress";
 import { toast } from "sonner";
 
+const TIPO_OBSERVACION: Record<string, string> = {
+  felicitacion: "Felicitación",
+  alerta_academica: "Alerta académica",
+  seguimiento: "Seguimiento",
+  asistencia: "Asistencia",
+};
+
+const ESTADO_ENTREGA = {
+  entregado: "Entregado",
+  revisado: "Revisado",
+  calificado: "Calificado",
+} as const;
+
 export const Route = createFileRoute("/docente/$cursoId")({
   head: () =>
     createSeoMeta({
@@ -90,11 +102,36 @@ export const Route = createFileRoute("/docente/$cursoId")({
   component: DocenteCursoDetallePage,
 });
 
+const OBSERVACION_TIPO_OPCIONES = [
+  { value: "seguimiento", label: "Seguimiento pedagógico" },
+  { value: "felicitacion", label: "Felicitación / Reconocimiento" },
+  { value: "alerta_academica", label: "Alerta Académica / Riesgo" },
+  { value: "asistencia", label: "Novedad de Asistencia" },
+] as const satisfies ReadonlyArray<{ value: ObservacionAcademica["tipo"]; label: string }>;
+
+function isObservacionTipo(v: string): v is ObservacionAcademica["tipo"] {
+  return OBSERVACION_TIPO_OPCIONES.some((opcion) => opcion.value === v);
+}
+
 function DocenteCursoDetallePage() {
   const { cursoId } = Route.useParams();
-  const [data, setData] = useState<CursoDetalleDocente | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const queryClient = useQueryClient();
+  const detalle = useQuery({
+    queryKey: ["docente-curso", cursoId],
+    queryFn: async () => {
+      const res = await getCursoDetalleDocente(cursoId);
+      if (!res.ok || !res.data) {
+        throw new Error(res.error || "No fue posible cargar los detalles del curso.");
+      }
+      return res.data;
+    },
+    retry: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  });
+  const data = detalle.data ?? null;
+  const loading = detalle.isFetching;
+  const error = detalle.error?.message ?? null;
 
   // Estados para diálogo de componente evaluativo
   const [modalCompOpen, setModalCompOpen] = useState(false);
@@ -117,9 +154,7 @@ function DocenteCursoDetallePage() {
   // Estados para observación académica (crear / editar)
   const [modalObsEst, setModalObsEst] = useState<EstudianteMatriculado | null>(null);
   const [obsEditando, setObsEditando] = useState<ObservacionAcademica | null>(null);
-  const [obsTipo, setObsTipo] = useState<
-    "felicitacion" | "alerta_academica" | "asistencia" | "seguimiento"
-  >("seguimiento");
+  const [obsTipo, setObsTipo] = useState<ObservacionAcademica["tipo"]>("seguimiento");
   const [obsTitulo, setObsTitulo] = useState("");
   const [obsDetalle, setObsDetalle] = useState("");
   const [guardandoObs, setGuardandoObs] = useState(false);
@@ -146,21 +181,7 @@ function DocenteCursoDetallePage() {
   } | null>(null);
   const [guardandoNotaEntrega, setGuardandoNotaEntrega] = useState(false);
 
-  const cargar = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    const res = await getCursoDetalleDocente(cursoId);
-    if (!res.ok || !res.data) {
-      setError(res.error || "No fue posible cargar los detalles del curso.");
-    } else {
-      setData(res.data);
-    }
-    setLoading(false);
-  }, [cursoId]);
-
-  useEffect(() => {
-    cargar();
-  }, [cargar]);
+  const cargar = () => queryClient.invalidateQueries({ queryKey: ["docente-curso", cursoId] });
 
   // Manejo de guardado de componente evaluativo (Malla)
   const handleGuardarComponente = async (e: React.FormEvent) => {
@@ -434,8 +455,8 @@ function DocenteCursoDetallePage() {
 
   if (loading) {
     return (
-      <DocenteLayout title="Cargando Curso...">
-        <div className="rounded-xl border border-border bg-white p-16 text-center ">
+      <DocenteLayout title="Cargando curso…">
+        <div className="rounded-xl border border-border bg-card p-16 text-center">
           <Loader2 className="size-8 animate-spin text-brand-green mx-auto mb-3" />
           <p className="text-sm font-medium text-foreground">
             Cargando malla y planilla de estudiantes...
@@ -451,7 +472,7 @@ function DocenteCursoDetallePage() {
         <Alert variant="destructive" className="rounded-xl max-w-2xl mx-auto">
           <AlertTriangle className="size-5" />
           <AlertTitle>No fue posible abrir el curso</AlertTitle>
-          <AlertDescription className="text-xs mt-1">
+          <AlertDescription className="text-sm mt-1">
             {error || "Curso no encontrado."}
           </AlertDescription>
         </Alert>
@@ -459,7 +480,7 @@ function DocenteCursoDetallePage() {
           <Button asChild variant="outline" size="sm">
             <Link to="/docente">
               <ArrowLeft className="size-4 mr-2" />
-              Volver a Mis Cursos
+              Volver a mis cursos
             </Link>
           </Button>
         </div>
@@ -482,19 +503,16 @@ function DocenteCursoDetallePage() {
     <DocenteLayout
       title={curso.nombre}
       subtitle={`${curso.programaNombre} · Código: ${curso.codigo} · Periodo: ${curso.periodo}`}
-      breadcrumbs={[{ label: "Mis Asignaturas", to: "/docente" }, { label: curso.codigo }]}
+      breadcrumbs={[{ label: "Mis cursos", to: "/docente" }, { label: curso.codigo }]}
     >
       {/* Barra de Estado de la Malla y Cierre */}
-      <div className="mb-6 rounded-xl border border-border bg-white p-5 ">
+      <div className="card-institucional mb-8">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1.5 flex-1 max-w-xl">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-bold text-foreground flex items-center gap-1.5">
-                <Sparkles className="size-3.5 text-brand-gold" />
-                Malla de Evaluación Ponderada
-              </span>
+            <div className="flex items-center justify-between text-sm">
+              <span className="font-semibold">Malla de evaluación ponderada</span>
               <span
-                className={`font-mono font-bold ${mallaCompleta ? "text-success" : "text-warning-deep"}`}
+                className={`font-semibold tabular-nums ${mallaCompleta ? "text-success-deep" : "text-warning-deep"}`}
               >
                 {sumaPorcentajes}% / 100%
               </span>
@@ -503,14 +521,14 @@ function DocenteCursoDetallePage() {
               value={Math.min(100, sumaPorcentajes)}
               className={`h-2.5 ${mallaCompleta ? "[&>div]:bg-success" : "[&>div]:bg-warning"}`}
             />
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               {mallaCompleta ? (
-                <span className="text-success font-semibold flex items-center gap-1">
+                <span className="text-success-deep flex items-center gap-1.5">
                   <CheckCircle2 className="size-3" /> Malla completa al 100%. Calificaciones y
                   definitivas listas para asentar.
                 </span>
               ) : (
-                <span className="text-warning-deep font-semibold flex items-center gap-1">
+                <span className="text-warning-deep flex items-center gap-1.5">
                   <AlertCircle className="size-3" />
                   {sumaPorcentajes < 100
                     ? `Faltan ${(100 - sumaPorcentajes).toFixed(0)}% por definir para completar el 100% requerido.`
@@ -530,10 +548,9 @@ function DocenteCursoDetallePage() {
                 setInfoDesc(curso.descripcion || "");
                 setModalInfoCursoOpen(true);
               }}
-              className="text-xs font-semibold border-border hover:bg-surface"
             >
-              <Settings className="size-3.5 mr-1 text-muted-foreground" />
-              Horario / Aula
+              <Settings aria-hidden="true" strokeWidth={1.5} />
+              Horario y aula
             </Button>
 
             <Button
@@ -541,10 +558,9 @@ function DocenteCursoDetallePage() {
               variant="outline"
               disabled={estudiantes.length === 0}
               onClick={exportarPlanillaCSV}
-              className="text-xs font-semibold border-border hover:bg-surface"
             >
-              <Download className="size-3.5 mr-1 text-muted-foreground" />
-              Exportar Planilla CSV
+              <Download aria-hidden="true" strokeWidth={1.5} />
+              Exportar planilla CSV
             </Button>
 
             <Button
@@ -557,10 +573,9 @@ function DocenteCursoDetallePage() {
                 setCompDesc("");
                 setModalCompOpen(true);
               }}
-              className="text-xs font-semibold border-border hover:bg-surface"
             >
-              <Plus className="size-3.5 mr-1 text-success" />
-              Añadir Componente a la Malla
+              <Plus aria-hidden="true" strokeWidth={1.5} />
+              Añadir componente a la malla
             </Button>
 
             <AlertDialog>
@@ -568,22 +583,21 @@ function DocenteCursoDetallePage() {
                 <Button
                   size="sm"
                   disabled={!mallaCompleta || estudiantes.length === 0 || cerrandoCurso}
-                  className="bg-brand-green hover:bg-brand-green-deep text-white font-semibold text-xs "
                 >
                   {cerrandoCurso ? (
                     <Loader2 className="size-3.5 mr-1.5 animate-spin" />
                   ) : (
                     <Lock className="size-3.5 mr-1.5" />
                   )}
-                  Cerrar Periodo Académico
+                  Cerrar periodo académico
                 </Button>
               </AlertDialogTrigger>
-              <AlertDialogContent className="rounded-xl">
+              <AlertDialogContent>
                 <AlertDialogHeader>
-                  <AlertDialogTitle className="text-lg font-bold text-foreground">
+                  <AlertDialogTitle>
                     ¿Confirmas el cierre del curso {curso.codigo}?
                   </AlertDialogTitle>
-                  <AlertDialogDescription className="text-xs text-muted-foreground leading-relaxed">
+                  <AlertDialogDescription>
                     Esta acción evaluará la nota definitiva de cada estudiante frente a la nota
                     mínima ({curso.notaMinimaAprobacion.toFixed(1)}) y asignará automáticamente el
                     estado <strong>Aprobado</strong> o <strong>Reprobado</strong> en las actas de
@@ -591,12 +605,9 @@ function DocenteCursoDetallePage() {
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
-                  <AlertDialogCancel className="text-xs">Cancelar</AlertDialogCancel>
-                  <AlertDialogAction
-                    onClick={handleCerrarPeriodo}
-                    className="bg-brand-green hover:bg-brand-green-deep text-white text-xs font-semibold"
-                  >
-                    Confirmar Cierre de Actas
+                  <AlertDialogCancel className="text-sm">Cancelar</AlertDialogCancel>
+                  <AlertDialogAction onClick={handleCerrarPeriodo}>
+                    Confirmar cierre de actas
                   </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>
@@ -607,41 +618,41 @@ function DocenteCursoDetallePage() {
 
       {/* Pestañas Principales */}
       <Tabs defaultValue="planilla" className="space-y-6">
-        <TabsList className="bg-border/70 p-1 rounded-xl">
-          <TabsTrigger value="planilla" className="text-xs font-semibold rounded-md">
-            <Users className="size-3.5 mr-1.5" />
-            Planilla de Calificaciones ({estudiantes.length})
+        <TabsList>
+          <TabsTrigger value="planilla">
+            <Users aria-hidden="true" strokeWidth={1.5} className="size-4" />
+            Planilla de calificaciones ({estudiantes.length})
           </TabsTrigger>
-          <TabsTrigger value="malla" className="text-xs font-semibold rounded-md">
-            <Sparkles className="size-3.5 mr-1.5" />
-            Malla y Porcentajes ({componentes.length})
+          <TabsTrigger value="malla">
+            <ListChecks aria-hidden="true" strokeWidth={1.5} className="size-4" />
+            Malla y porcentajes ({componentes.length})
           </TabsTrigger>
-          <TabsTrigger value="entregas" className="text-xs font-semibold rounded-md">
-            <FileCheck className="size-3.5 mr-1.5" />
-            Entregas y Trabajos ({todasLasEntregas.length})
+          <TabsTrigger value="entregas">
+            <FileCheck aria-hidden="true" strokeWidth={1.5} className="size-4" />
+            Entregas y trabajos ({todasLasEntregas.length})
           </TabsTrigger>
-          <TabsTrigger value="observaciones" className="text-xs font-semibold rounded-md">
-            <MessageSquare className="size-3.5 mr-1.5" />
-            Seguimiento Pedagógico
+          <TabsTrigger value="observaciones">
+            <MessageSquare aria-hidden="true" strokeWidth={1.5} className="size-4" />
+            Seguimiento pedagógico
           </TabsTrigger>
         </TabsList>
 
         {/* TAB 1: PLANILLA DE CALIFICACIONES INTERACTIVA */}
         <TabsContent value="planilla" className="space-y-4">
-          <div className="rounded-xl border border-border bg-white overflow-hidden ">
+          <div className="rounded-xl border border-border bg-card overflow-hidden">
             {estudiantes.length === 0 ? (
-              <div className="p-12 text-center text-muted-foreground text-xs">
+              <div className="p-12 text-center text-muted-foreground text-sm">
                 No hay estudiantes matriculados en este curso todavía.
               </div>
             ) : componentes.length === 0 ? (
-              <div className="p-12 text-center text-muted-foreground text-xs space-y-2">
+              <div className="p-12 text-center text-muted-foreground text-sm space-y-2">
                 <AlertCircle className="size-8 mx-auto text-warning-deep mb-2" />
-                <p className="font-bold text-sm text-foreground">
+                <p className="font-semibold text-sm text-foreground">
                   Malla sin componentes evaluativos
                 </p>
                 <p className="max-w-md mx-auto text-muted-foreground">
                   Para comenzar a calificar, define primero los componentes evaluativos en la
-                  pestaña <strong>"Malla y Porcentajes"</strong> (ej. Parciales, Talleres,
+                  pestaña <strong>"Malla y porcentajes"</strong> (ej. Parciales, Talleres,
                   Prácticas).
                 </p>
               </div>
@@ -650,30 +661,30 @@ function DocenteCursoDetallePage() {
                 <Table>
                   <TableHeader>
                     <TableRow className="bg-surface/80">
-                      <TableHead className="text-xs font-bold text-foreground min-w-[200px]">
+                      <TableHead className="text-sm font-semibold text-foreground min-w-[200px]">
                         Estudiante
                       </TableHead>
-                      <TableHead className="text-xs font-bold text-foreground text-center w-24">
+                      <TableHead className="text-sm font-semibold text-foreground text-center w-24">
                         Documento
                       </TableHead>
                       {componentes.map((comp) => (
                         <TableHead
                           key={comp.id}
-                          className="text-xs font-bold text-foreground text-center min-w-[130px]"
+                          className="text-sm font-semibold text-foreground text-center min-w-[130px]"
                         >
                           <div>{comp.nombre}</div>
-                          <span className="text-xs font-mono text-success font-semibold">
+                          <span className="text-muted-foreground text-sm font-normal tabular-nums">
                             {comp.porcentaje}%
                           </span>
                         </TableHead>
                       ))}
-                      <TableHead className="text-xs font-bold text-foreground text-center bg-surface-strong/80 min-w-[110px]">
-                        Definitiva Acumulada
+                      <TableHead className="text-sm font-semibold text-foreground text-center bg-surface-strong/80 min-w-[110px]">
+                        Definitiva acumulada
                       </TableHead>
-                      <TableHead className="text-xs font-bold text-foreground text-center w-28">
+                      <TableHead className="text-sm font-semibold text-foreground text-center w-28">
                         Estado
                       </TableHead>
-                      <TableHead className="text-xs font-bold text-foreground text-right w-24">
+                      <TableHead className="text-sm font-semibold text-foreground text-right w-24">
                         Acciones
                       </TableHead>
                     </TableRow>
@@ -689,22 +700,19 @@ function DocenteCursoDetallePage() {
                           className="hover:bg-surface/60 transition-colors"
                         >
                           <TableCell>
-                            <div className="flex items-center gap-2.5">
-                              <div className="flex size-7 items-center justify-center rounded-full bg-brand-green/10 text-brand-green font-bold text-xs shrink-0">
-                                {(est.nombreCompleto?.[0] || "E").toUpperCase()}
-                              </div>
+                            <div className="min-w-0">
                               <div className="truncate">
-                                <p className="font-semibold text-xs text-foreground truncate">
+                                <p className="font-semibold text-sm text-foreground truncate">
                                   {est.nombreCompleto}
                                 </p>
-                                <p className="text-xs text-muted-foreground truncate">
+                                <p className="text-sm text-muted-foreground truncate">
                                   {est.email}
                                 </p>
                               </div>
                             </div>
                           </TableCell>
 
-                          <TableCell className="text-xs font-mono text-center text-muted-foreground">
+                          <TableCell className="text-sm font-mono text-center text-muted-foreground">
                             {est.documento || "—"}
                           </TableCell>
 
@@ -726,7 +734,7 @@ function DocenteCursoDetallePage() {
                                       retro: cal?.retroalimentacion || "",
                                     })
                                   }
-                                  className={`w-full py-1.5 px-2 rounded-md text-xs font-bold transition-all border ${
+                                  className={`w-full py-1.5 px-2 rounded-md text-sm font-semibold transition-all border ${
                                     notaValor != null
                                       ? notaValor >= curso.notaMinimaAprobacion
                                         ? "bg-success-soft text-success-deep border-success-border hover:border-success"
@@ -745,14 +753,14 @@ function DocenteCursoDetallePage() {
                           })}
 
                           {/* Nota Definitiva Calculada Automáticamente */}
-                          <TableCell className="text-center font-bold bg-surface-strong/50">
+                          <TableCell className="text-center font-semibold bg-surface-strong/50">
                             <span
-                              className={`inline-block px-2.5 py-1 rounded-md text-xs font-mono font-bold ${
+                              className={`inline-block rounded-md px-2.5 py-1 text-sm font-semibold tabular-nums ${
                                 tieneDef
                                   ? aprueba
-                                    ? "bg-success text-white"
-                                    : "bg-destructive text-white"
-                                  : "bg-border text-muted-foreground"
+                                    ? "bg-success-soft text-success-deep"
+                                    : "bg-danger-soft text-danger-deep"
+                                  : "text-muted-foreground"
                               }`}
                             >
                               {tieneDef ? est.notaDefinitiva!.toFixed(2) : "Pendiente"}
@@ -763,7 +771,7 @@ function DocenteCursoDetallePage() {
                           <TableCell className="text-center">
                             <Badge
                               variant="outline"
-                              className={`capitalize text-xs font-semibold ${
+                              className={`capitalize text-sm font-semibold ${
                                 est.estado === "aprobado"
                                   ? tonoEstado.success
                                   : est.estado === "reprobado"
@@ -805,13 +813,13 @@ function DocenteCursoDetallePage() {
 
         {/* TAB 2: MALLA DE EVALUACIÓN Y PORCENTAJES */}
         <TabsContent value="malla" className="space-y-4">
-          <div className="rounded-xl border border-border bg-white p-6 ">
+          <div className="rounded-xl border border-border bg-card p-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
               <div>
-                <h3 className="font-bold text-base text-foreground">
-                  Esquema Curricular de Evaluación (Malla)
+                <h3 className="font-sans font-semibold text-base text-foreground">
+                  Esquema curricular de evaluación
                 </h3>
-                <p className="text-xs text-muted-foreground mt-0.5">
+                <p className="text-sm text-muted-foreground mt-0.5">
                   Los componentes determinan la ponderación de las notas de los estudiantes. Deben
                   sumar exactamente el 100%.
                 </p>
@@ -825,37 +833,34 @@ function DocenteCursoDetallePage() {
                   setCompDesc("");
                   setModalCompOpen(true);
                 }}
-                className="bg-brand-green hover:bg-brand-green-deep text-white text-xs font-semibold"
               >
                 <Plus className="size-3.5 mr-1" />
-                Nuevo Componente
+                Nuevo componente
               </Button>
             </div>
 
             {componentes.length === 0 ? (
-              <div className="p-8 text-center text-muted-foreground text-xs">
+              <div className="p-8 text-center text-muted-foreground text-sm">
                 Aún no has configurado la malla evaluativa de este curso.
               </div>
             ) : (
-              <div className="space-y-3">
+              <ol className="divide-border border-border divide-y border-y">
                 {componentes.map((comp, idx) => (
-                  <div
-                    key={comp.id}
-                    className="flex items-center justify-between p-4 rounded-xl border border-border hover:border-success-border transition-colors bg-surface/50"
-                  >
-                    <div className="flex items-start gap-3">
-                      <div className="flex size-7 items-center justify-center rounded-md bg-success-soft text-success-deep font-bold text-xs shrink-0 mt-0.5">
-                        {idx + 1}
-                      </div>
+                  <li key={comp.id} className="flex items-center justify-between gap-4 py-4">
+                    <div className="flex items-start gap-4">
+                      <span className="text-muted-foreground w-5 shrink-0 pt-0.5 text-sm tabular-nums">
+                        {idx + 1}.
+                      </span>
                       <div>
-                        <div className="flex items-center gap-2">
-                          <h4 className="font-bold text-sm text-foreground">{comp.nombre}</h4>
-                          <Badge className="bg-success text-white text-xs font-mono font-bold">
-                            {comp.porcentaje}%
-                          </Badge>
+                        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                          <h4 className="font-sans text-base font-semibold">{comp.nombre}</h4>
+                          <span className="text-muted-foreground text-sm tabular-nums">
+                            {comp.porcentaje}
+                            {" "}%
+                          </span>
                         </div>
                         {comp.descripcion && (
-                          <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
+                          <p className="text-sm text-muted-foreground mt-1 leading-relaxed">
                             {comp.descripcion}
                           </p>
                         )}
@@ -873,7 +878,8 @@ function DocenteCursoDetallePage() {
                           setCompDesc(comp.descripcion || "");
                           setModalCompOpen(true);
                         }}
-                        className="size-8 p-0 text-muted-foreground hover:text-foreground"
+                        className="text-muted-foreground hover:text-foreground size-9 p-0"
+                        aria-label={`Editar ${comp.nombre}`}
                         title="Editar componente"
                       >
                         <Edit className="size-3.5" />
@@ -882,66 +888,65 @@ function DocenteCursoDetallePage() {
                         variant="ghost"
                         size="sm"
                         onClick={() => handleEliminarComponente(comp.id, comp.nombre)}
-                        className="size-8 p-0 text-muted-foreground hover:text-destructive"
+                        className="text-muted-foreground hover:text-destructive size-9 p-0"
+                        aria-label={`Eliminar ${comp.nombre}`}
                         title="Eliminar componente"
                       >
                         <Trash2 className="size-3.5" />
                       </Button>
                     </div>
-                  </div>
+                  </li>
                 ))}
-              </div>
+              </ol>
             )}
           </div>
         </TabsContent>
 
         {/* TAB 3: SEGUIMIENTO PEDAGÓGICO Y OBSERVACIONES */}
         <TabsContent value="observaciones" className="space-y-4">
-          <div className="rounded-xl border border-border bg-white p-6 ">
-            <h3 className="font-bold text-base text-foreground mb-1">
-              Bitácora de Observaciones y Acompañamiento
+          <div className="rounded-xl border border-border bg-card p-6">
+            <h3 className="font-sans font-semibold text-base text-foreground mb-1">
+              Bitácora de observaciones y acompañamiento
             </h3>
-            <p className="text-xs text-muted-foreground mb-6">
+            <p className="text-sm text-muted-foreground mb-6">
               Registro histórico de felicitaciones, alertas académicas y notas de asistencia
               visibles para los estudiantes en su expediente.
             </p>
 
             {estudiantes.every((e) => e.observaciones.length === 0) ? (
-              <div className="p-8 text-center text-muted-foreground text-xs">
+              <div className="p-8 text-center text-muted-foreground text-sm">
                 No hay observaciones registradas en este curso todavía. Usa el botón de mensaje en
                 la planilla para añadir una.
               </div>
             ) : (
-              <div className="space-y-4">
+              <ul className="divide-border border-border divide-y border-y">
                 {estudiantes.map((est) =>
                   est.observaciones.map((obs) => (
-                    <div
-                      key={obs.id}
-                      className="p-4 rounded-xl border border-border bg-surface/60 flex items-start justify-between gap-4"
-                    >
+                    <li key={obs.id} className="flex items-start justify-between gap-4 py-4">
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
-                          <span className="font-bold text-xs text-foreground">
+                          <span className="font-semibold text-sm text-foreground">
                             {est.nombreCompleto}
                           </span>
                           <Badge
-                            variant="outline"
-                            className={`text-xs font-semibold capitalize ${
+                            variant={
                               obs.tipo === "felicitacion"
-                                ? tonoEstado.success
+                                ? "success"
                                 : obs.tipo === "alerta_academica"
-                                  ? tonoEstado.warning
-                                  : "bg-surface-strong text-foreground border-border"
-                            }`}
+                                  ? "warning"
+                                  : "neutral"
+                            }
                           >
-                            {obs.tipo.replace("_", " ")}
+                            {TIPO_OBSERVACION[obs.tipo] ?? obs.tipo}
                           </Badge>
-                          <span className="text-xs text-muted-foreground">
+                          <span className="text-sm text-muted-foreground">
                             {new Date(obs.createdAt).toLocaleDateString("es-CO")}
                           </span>
                         </div>
-                        <h4 className="font-semibold text-xs text-foreground">{obs.titulo}</h4>
-                        <p className="text-xs text-muted-foreground leading-relaxed">
+                        <h4 className="font-sans font-semibold text-sm text-foreground">
+                          {obs.titulo}
+                        </h4>
+                        <p className="text-sm text-muted-foreground leading-relaxed">
                           {obs.detalle}
                         </p>
                       </div>
@@ -957,7 +962,8 @@ function DocenteCursoDetallePage() {
                             setObsTitulo(obs.titulo);
                             setObsDetalle(obs.detalle);
                           }}
-                          className="size-8 p-0 text-muted-foreground hover:text-foreground"
+                          className="text-muted-foreground hover:text-foreground size-9 p-0"
+                          aria-label={`Editar la observación ${obs.titulo}`}
                           title="Editar observación"
                         >
                           <Edit className="size-3.5" />
@@ -966,43 +972,41 @@ function DocenteCursoDetallePage() {
                           variant="ghost"
                           size="sm"
                           onClick={() => handleEliminarObservacion(obs.id, obs.titulo)}
-                          className="size-8 p-0 text-muted-foreground hover:text-destructive"
+                          className="text-muted-foreground hover:text-destructive size-9 p-0"
+                          aria-label={`Eliminar la observación ${obs.titulo}`}
                           title="Eliminar observación"
                         >
                           <Trash2 className="size-3.5" />
                         </Button>
                       </div>
-                    </div>
+                    </li>
                   )),
                 )}
-              </div>
+              </ul>
             )}
           </div>
         </TabsContent>
 
         {/* TAB 4: ENTREGAS Y TRABAJOS DE ESTUDIANTES */}
         <TabsContent value="entregas" className="space-y-4">
-          <div className="rounded-xl border border-border bg-white p-6 ">
+          <div className="rounded-xl border border-border bg-card p-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
               <div>
-                <h3 className="font-bold text-base text-foreground">
-                  Evidencias y Trabajos Entregados por Estudiantes
+                <h3 className="font-sans font-semibold text-base text-foreground">
+                  Evidencias y trabajos entregados
                 </h3>
-                <p className="text-xs text-muted-foreground mt-0.5">
+                <p className="text-sm text-muted-foreground mt-0.5">
                   Revisa los archivos adjuntos en el repositorio seguro, califica y envía
                   retroalimentación al estudiante.
                 </p>
               </div>
-              <Badge
-                variant="outline"
-                className="bg-surface-strong text-foreground font-mono text-xs w-fit"
-              >
+              <span className="text-muted-foreground shrink-0 text-sm tabular-nums">
                 {todasLasEntregas.length} entrega{todasLasEntregas.length === 1 ? "" : "s"}
-              </Badge>
+              </span>
             </div>
 
             {todasLasEntregas.length === 0 ? (
-              <div className="p-12 text-center text-muted-foreground text-xs">
+              <div className="p-12 text-center text-muted-foreground text-sm">
                 <FileText className="size-8 mx-auto text-border-strong mb-2" />
                 <p className="font-semibold text-foreground">Sin evidencias entregadas</p>
                 <p className="text-muted-foreground mt-1">
@@ -1014,54 +1018,54 @@ function DocenteCursoDetallePage() {
                 <Table>
                   <TableHeader>
                     <TableRow className="bg-surface/80">
-                      <TableHead className="text-xs font-bold text-foreground">
+                      <TableHead className="text-sm font-semibold text-foreground">
                         Estudiante
                       </TableHead>
-                      <TableHead className="text-xs font-bold text-foreground">
-                        Trabajo / Evidencia
+                      <TableHead className="text-sm font-semibold text-foreground">
+                        Trabajo o evidencia
                       </TableHead>
-                      <TableHead className="text-xs font-bold text-foreground text-center">
-                        Fecha Entrega
+                      <TableHead className="text-sm font-semibold text-foreground text-center">
+                        Fecha de entrega
                       </TableHead>
-                      <TableHead className="text-xs font-bold text-foreground text-center">
-                        Archivo Adjunto
+                      <TableHead className="text-sm font-semibold text-foreground text-center">
+                        Archivo adjunto
                       </TableHead>
-                      <TableHead className="text-xs font-bold text-foreground text-center">
+                      <TableHead className="text-sm font-semibold text-foreground text-center">
                         Estado
                       </TableHead>
-                      <TableHead className="text-xs font-bold text-foreground text-center">
+                      <TableHead className="text-sm font-semibold text-foreground text-center">
                         Nota
                       </TableHead>
-                      <TableHead className="text-xs font-bold text-foreground text-right">
+                      <TableHead className="text-sm font-semibold text-foreground text-right">
                         Acción
                       </TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {todasLasEntregas.map((entrega) => (
-                      <TableRow key={entrega.id} className="hover:bg-surface/70 text-xs">
+                      <TableRow key={entrega.id} className="hover:bg-surface/70 text-sm">
                         <TableCell>
                           <div className="font-semibold text-foreground">
                             {entrega.estudianteNombre}
                           </div>
-                          <div className="text-xs text-muted-foreground font-mono">
+                          <div className="text-muted-foreground text-sm tabular-nums">
                             {entrega.documento || entrega.estudianteEmail}
                           </div>
                         </TableCell>
                         <TableCell>
                           <div className="font-semibold text-foreground">{entrega.titulo}</div>
                           {entrega.descripcion && (
-                            <p className="text-xs text-muted-foreground line-clamp-2 max-w-sm">
+                            <p className="text-sm text-muted-foreground line-clamp-2 max-w-sm">
                               {entrega.descripcion}
                             </p>
                           )}
                           {entrega.retroalimentacion && (
-                            <p className="text-xs text-success-deep bg-success-soft rounded px-1.5 py-0.5 mt-1 border border-success-border w-fit">
-                              Retro: {entrega.retroalimentacion}
+                            <p className="text-success-deep mt-1 text-sm">
+                              Retroalimentación: {entrega.retroalimentacion}
                             </p>
                           )}
                         </TableCell>
-                        <TableCell className="text-center font-mono text-xs text-muted-foreground">
+                        <TableCell className="text-muted-foreground text-center text-sm tabular-nums">
                           {new Date(entrega.fechaEntrega).toLocaleDateString("es-CO")}
                         </TableCell>
                         <TableCell className="text-center">
@@ -1069,25 +1073,18 @@ function DocenteCursoDetallePage() {
                             size="sm"
                             variant="ghost"
                             onClick={() => handleAbrirEvidencia(entrega.archivoUrl)}
-                            className="text-xs text-brand-green hover:text-brand-green-deep hover:bg-success-soft h-8 px-2"
+                            className="text-brand-green-deep h-9 px-2"
                           >
                             <ExternalLink className="size-3.5 mr-1" />
-                            Ver Archivo
+                            Ver archivo
                           </Button>
                         </TableCell>
                         <TableCell className="text-center">
-                          <Badge
-                            variant="outline"
-                            className={`text-xs uppercase font-semibold ${
-                              entrega.estado === "calificado"
-                                ? "bg-success-soft text-success border-success-border"
-                                : tonoEstado.warning
-                            }`}
-                          >
-                            {entrega.estado}
+                          <Badge variant={entrega.estado === "calificado" ? "success" : "warning"}>
+                            {ESTADO_ENTREGA[entrega.estado]}
                           </Badge>
                         </TableCell>
-                        <TableCell className="text-center font-mono font-bold text-foreground">
+                        <TableCell className="text-center font-semibold tabular-nums">
                           {entrega.nota !== null && entrega.nota !== undefined
                             ? entrega.nota.toFixed(1)
                             : "—"}
@@ -1110,9 +1107,9 @@ function DocenteCursoDetallePage() {
                                 componenteId: "",
                               })
                             }
-                            className="text-xs font-semibold h-8"
+                            className="text-sm font-semibold h-8"
                           >
-                            {entrega.estado === "calificado" ? "Modificar Nota" : "Calificar"}
+                            {entrega.estado === "calificado" ? "Modificar nota" : "Calificar"}
                           </Button>
                         </TableCell>
                       </TableRow>
@@ -1127,12 +1124,12 @@ function DocenteCursoDetallePage() {
 
       {/* DIÁLOGO: CREAR / EDITAR COMPONENTE DE LA MALLA */}
       <Dialog open={modalCompOpen} onOpenChange={setModalCompOpen}>
-        <DialogContent className="rounded-xl max-w-md">
+        <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle className="text-base font-bold text-foreground">
-              {compEditando ? "Editar Componente Evaluativo" : "Nuevo Componente en la Malla"}
+            <DialogTitle>
+              {compEditando ? "Editar Componente Evaluativo" : "Nuevo componente en la Malla"}
             </DialogTitle>
-            <DialogDescription className="text-xs text-muted-foreground">
+            <DialogDescription>
               Define el nombre de la evaluación (parcial, taller, quiz) y su porcentaje sobre la
               nota final.
             </DialogDescription>
@@ -1140,18 +1137,17 @@ function DocenteCursoDetallePage() {
 
           <form onSubmit={handleGuardarComponente} className="space-y-4 py-2">
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold">Nombre de la Evaluación</Label>
+              <Label className="text-sm font-semibold">Nombre de la Evaluación</Label>
               <Input
                 placeholder="Ej. Primer Parcial Teórico"
                 value={compNombre}
                 onChange={(e) => setCompNombre(e.target.value)}
                 required
-                className="text-xs"
               />
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold">Porcentaje (%)</Label>
+              <Label className="text-sm font-semibold">Porcentaje (%)</Label>
               <Input
                 type="number"
                 min="1"
@@ -1160,19 +1156,18 @@ function DocenteCursoDetallePage() {
                 value={compPorcentaje}
                 onChange={(e) => setCompPorcentaje(Number(e.target.value))}
                 required
-                className="text-xs font-mono"
+                className="text-sm font-mono"
               />
-              <p className="text-xs text-muted-foreground">La suma actual es {sumaPorcentajes}%.</p>
+              <p className="text-sm text-muted-foreground">La suma actual es {sumaPorcentajes}%.</p>
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold">Descripción o Criterios (Opcional)</Label>
+              <Label className="text-sm font-semibold">Descripción o Criterios (Opcional)</Label>
               <Textarea
                 placeholder="Indica temas a evaluar o guías requeridas..."
                 value={compDesc}
                 onChange={(e) => setCompDesc(e.target.value)}
                 rows={3}
-                className="text-xs"
               />
             </div>
 
@@ -1182,22 +1177,16 @@ function DocenteCursoDetallePage() {
                 variant="outline"
                 size="sm"
                 onClick={() => setModalCompOpen(false)}
-                className="text-xs"
               >
                 Cancelar
               </Button>
-              <Button
-                type="submit"
-                size="sm"
-                disabled={guardandoComp}
-                className="bg-brand-green hover:bg-brand-green-deep text-white text-xs font-semibold"
-              >
+              <Button type="submit" size="sm" disabled={guardandoComp}>
                 {guardandoComp ? (
                   <Loader2 className="size-3.5 animate-spin mr-1" />
                 ) : (
                   <Save className="size-3.5 mr-1" />
                 )}
-                Guardar Componente
+                Guardar componente
               </Button>
             </DialogFooter>
           </form>
@@ -1209,28 +1198,21 @@ function DocenteCursoDetallePage() {
         open={Boolean(calificandoEstudiante)}
         onOpenChange={(open) => !open && setCalificandoEstudiante(null)}
       >
-        <DialogContent className="rounded-xl max-w-md">
+        <DialogContent className="max-w-md">
           {calificandoEstudiante && (
             <form onSubmit={handleGuardarNota} className="space-y-4">
               <DialogHeader>
-                <div className="inline-flex items-center gap-1.5 rounded-full bg-success-soft px-2.5 py-0.5 text-xs font-semibold text-success-deep w-fit mb-1 border border-success-border">
-                  <Award className="size-3 text-success" />
-                  <span>
-                    {calificandoEstudiante.componente.nombre} (
-                    {calificandoEstudiante.componente.porcentaje}%)
-                  </span>
-                </div>
-                <DialogTitle className="text-base font-bold text-foreground">
-                  Calificar a {calificandoEstudiante.nombreEstudiante}
-                </DialogTitle>
-                <DialogDescription className="text-xs text-muted-foreground">
-                  Ingresa la valoración del 0.0 al 5.0. La nota definitiva del curso se recalculará
-                  automáticamente.
+                <DialogTitle>Calificar a {calificandoEstudiante.nombreEstudiante}</DialogTitle>
+                <DialogDescription>
+                  {calificandoEstudiante.componente.nombre} (
+                  {calificandoEstudiante.componente.porcentaje}
+                  {" "}%). Ingresa la valoración del 0.0 al 5.0. La nota definitiva del curso se
+                  recalculará automáticamente.
                 </DialogDescription>
               </DialogHeader>
 
               <div className="space-y-1.5">
-                <Label className="text-xs font-semibold">Calificación Obtenida (0.0 - 5.0)</Label>
+                <Label className="text-sm font-semibold">Calificación obtenida (0.0 a 5.0)</Label>
                 <Input
                   type="number"
                   min="0"
@@ -1246,13 +1228,13 @@ function DocenteCursoDetallePage() {
                   }
                   required
                   placeholder="Ej. 4.5"
-                  className="text-lg font-mono font-bold"
+                  className="text-lg font-semibold tabular-nums"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-xs font-semibold">
-                  Retroalimentación / Comentarios para el Estudiante
+                <Label className="text-sm font-semibold">
+                  Retroalimentación para el estudiante
                 </Label>
                 <Textarea
                   placeholder="Comentarios pedagógicos sobre el desempeño..."
@@ -1264,7 +1246,6 @@ function DocenteCursoDetallePage() {
                     })
                   }
                   rows={3}
-                  className="text-xs"
                 />
               </div>
 
@@ -1274,22 +1255,16 @@ function DocenteCursoDetallePage() {
                   variant="outline"
                   size="sm"
                   onClick={() => setCalificandoEstudiante(null)}
-                  className="text-xs"
                 >
                   Cancelar
                 </Button>
-                <Button
-                  type="submit"
-                  size="sm"
-                  disabled={guardandoNota}
-                  className="bg-brand-green hover:bg-brand-green-deep text-white text-xs font-semibold"
-                >
+                <Button type="submit" size="sm" disabled={guardandoNota}>
                   {guardandoNota ? (
                     <Loader2 className="size-3.5 animate-spin mr-1" />
                   ) : (
                     <Save className="size-3.5 mr-1" />
                   )}
-                  Asentar Calificación
+                  Asentar calificación
                 </Button>
               </DialogFooter>
             </form>
@@ -1307,52 +1282,54 @@ function DocenteCursoDetallePage() {
           }
         }}
       >
-        <DialogContent className="rounded-xl max-w-md">
+        <DialogContent className="max-w-md">
           {modalObsEst && (
             <form onSubmit={handleGuardarObservacion} className="space-y-4">
               <DialogHeader>
-                <DialogTitle className="text-base font-bold text-foreground">
+                <DialogTitle>
                   {obsEditando ? "Editar Observación Pedagógica" : "Nueva Observación Pedagógica"}
                 </DialogTitle>
-                <DialogDescription className="text-xs text-muted-foreground">
+                <DialogDescription>
                   Estudiante: <strong>{modalObsEst.nombreCompleto}</strong>
                 </DialogDescription>
               </DialogHeader>
 
               <div className="space-y-1.5">
-                <Label className="text-xs font-semibold">Tipo de Registro</Label>
+                <Label className="text-sm font-semibold">Tipo de Registro</Label>
                 <select
                   value={obsTipo}
-                  onChange={(e) => setObsTipo(e.target.value as any)}
-                  className="w-full text-xs rounded-md border border-border-strong p-2 bg-white"
+                  onChange={(e) => {
+                    const { value } = e.target;
+                    if (isObservacionTipo(value)) setObsTipo(value);
+                  }}
+                  className="w-full text-sm rounded-md border border-border-strong p-2 bg-card"
                 >
-                  <option value="seguimiento">Seguimiento Pedagógico</option>
-                  <option value="felicitacion">Felicitación / Reconocimiento</option>
-                  <option value="alerta_academica">Alerta Académica / Riesgo</option>
-                  <option value="asistencia">Novedad de Asistencia</option>
+                  {OBSERVACION_TIPO_OPCIONES.map((opcion) => (
+                    <option key={opcion.value} value={opcion.value}>
+                      {opcion.label}
+                    </option>
+                  ))}
                 </select>
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-xs font-semibold">Título del Registro</Label>
+                <Label className="text-sm font-semibold">Título del Registro</Label>
                 <Input
                   placeholder="Ej. Destacada participación en simulación"
                   value={obsTitulo}
                   onChange={(e) => setObsTitulo(e.target.value)}
                   required
-                  className="text-xs"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-xs font-semibold">Detalle y Recomendaciones</Label>
+                <Label className="text-sm font-semibold">Detalle y Recomendaciones</Label>
                 <Textarea
                   placeholder="Escribe el seguimiento correspondiente..."
                   value={obsDetalle}
                   onChange={(e) => setObsDetalle(e.target.value)}
                   rows={4}
                   required
-                  className="text-xs"
                 />
               </div>
 
@@ -1365,16 +1342,10 @@ function DocenteCursoDetallePage() {
                     setModalObsEst(null);
                     setObsEditando(null);
                   }}
-                  className="text-xs"
                 >
                   Cancelar
                 </Button>
-                <Button
-                  type="submit"
-                  size="sm"
-                  disabled={guardandoObs}
-                  className="bg-brand-green hover:bg-brand-green-deep text-white text-xs font-semibold"
-                >
+                <Button type="submit" size="sm" disabled={guardandoObs}>
                   {guardandoObs ? (
                     <Loader2 className="size-3.5 animate-spin mr-1" />
                   ) : (
@@ -1393,24 +1364,20 @@ function DocenteCursoDetallePage() {
         open={Boolean(modalCalificarEntrega)}
         onOpenChange={(open) => !open && setModalCalificarEntrega(null)}
       >
-        <DialogContent className="rounded-xl max-w-md">
+        <DialogContent className="max-w-md">
           {modalCalificarEntrega && (
             <form onSubmit={handleGuardarNotaEntrega} className="space-y-4">
               <DialogHeader>
-                <div className="inline-flex items-center gap-1.5 rounded-full bg-success-soft px-2.5 py-0.5 text-xs font-semibold text-success-deep w-fit mb-1 border border-success-border">
-                  <FileCheck className="size-3 text-success" />
-                  <span>Calificación de Entrega</span>
-                </div>
-                <DialogTitle className="text-base font-bold text-foreground">
-                  {modalCalificarEntrega.estudianteNombre}
+                <DialogTitle>
+                  Calificar la entrega de {modalCalificarEntrega.estudianteNombre}
                 </DialogTitle>
-                <DialogDescription className="text-xs text-muted-foreground">
+                <DialogDescription>
                   Trabajo: <strong>{modalCalificarEntrega.titulo}</strong>
                 </DialogDescription>
               </DialogHeader>
 
               <div className="space-y-1.5">
-                <Label className="text-xs font-semibold">Calificación Obtenida (0.0 - 5.0) *</Label>
+                <Label className="text-sm font-semibold">Calificación obtenida (0.0 a 5.0) *</Label>
                 <Input
                   type="number"
                   min="0"
@@ -1426,14 +1393,14 @@ function DocenteCursoDetallePage() {
                   }
                   required
                   placeholder="Ej. 4.5"
-                  className="text-lg font-mono font-bold"
+                  className="text-lg font-semibold tabular-nums"
                 />
               </div>
 
               {componentes.length > 0 && (
                 <div className="space-y-1.5">
-                  <Label className="text-xs font-semibold">
-                    Vincular a Componente de la Planilla (Opcional)
+                  <Label className="text-sm font-semibold">
+                    Vincular a un componente de la planilla (opcional)
                   </Label>
                   <select
                     value={modalCalificarEntrega.componenteId}
@@ -1443,7 +1410,7 @@ function DocenteCursoDetallePage() {
                         componenteId: e.target.value,
                       })
                     }
-                    className="w-full text-xs rounded-md border border-border-strong p-2 bg-white"
+                    className="w-full text-sm rounded-md border border-border-strong p-2 bg-card"
                   >
                     <option value="">
                       -- Solo calificar la evidencia (No sincronizar a planilla) --
@@ -1454,7 +1421,7 @@ function DocenteCursoDetallePage() {
                       </option>
                     ))}
                   </select>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-sm text-muted-foreground">
                     Si seleccionas un componente, esta nota se asentará también en la columna
                     correspondiente del estudiante.
                   </p>
@@ -1462,8 +1429,8 @@ function DocenteCursoDetallePage() {
               )}
 
               <div className="space-y-1.5">
-                <Label className="text-xs font-semibold">
-                  Retroalimentación / Comentarios para el Estudiante
+                <Label className="text-sm font-semibold">
+                  Retroalimentación para el estudiante
                 </Label>
                 <Textarea
                   placeholder="Comentarios pedagógicos sobre el trabajo presentado..."
@@ -1475,7 +1442,6 @@ function DocenteCursoDetallePage() {
                     })
                   }
                   rows={3}
-                  className="text-xs"
                 />
               </div>
 
@@ -1485,22 +1451,16 @@ function DocenteCursoDetallePage() {
                   variant="outline"
                   size="sm"
                   onClick={() => setModalCalificarEntrega(null)}
-                  className="text-xs"
                 >
                   Cancelar
                 </Button>
-                <Button
-                  type="submit"
-                  size="sm"
-                  disabled={guardandoNotaEntrega}
-                  className="bg-brand-green hover:bg-brand-green-deep text-white text-xs font-semibold"
-                >
+                <Button type="submit" size="sm" disabled={guardandoNotaEntrega}>
                   {guardandoNotaEntrega ? (
                     <Loader2 className="size-3.5 animate-spin mr-1" />
                   ) : (
                     <Save className="size-3.5 mr-1" />
                   )}
-                  Guardar Calificación
+                  Guardar calificación
                 </Button>
               </DialogFooter>
             </form>
@@ -1510,46 +1470,41 @@ function DocenteCursoDetallePage() {
 
       {/* DIÁLOGO: CONFIGURACIÓN OPERATIVA DEL CURSO */}
       <Dialog open={modalInfoCursoOpen} onOpenChange={setModalInfoCursoOpen}>
-        <DialogContent className="rounded-xl max-w-md">
+        <DialogContent className="max-w-md">
           <form onSubmit={handleGuardarInfoCurso} className="space-y-4">
             <DialogHeader>
-              <DialogTitle className="text-base font-bold text-foreground">
-                Información Operativa del Curso
-              </DialogTitle>
-              <DialogDescription className="text-xs text-muted-foreground">
+              <DialogTitle>Información operativa del curso</DialogTitle>
+              <DialogDescription>
                 Actualiza el horario, salón o indicaciones generales visibles para los estudiantes
                 matriculados.
               </DialogDescription>
             </DialogHeader>
 
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold">Horario de Clases</Label>
+              <Label className="text-sm font-semibold">Horario de Clases</Label>
               <Input
                 placeholder="Ej. Sábados 8:00 AM - 12:00 PM"
                 value={infoHorario}
                 onChange={(e) => setInfoHorario(e.target.value)}
-                className="text-xs"
               />
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold">Aula / Enlace Virtual</Label>
+              <Label className="text-sm font-semibold">Aula / Enlace Virtual</Label>
               <Input
                 placeholder="Ej. Laboratorio 204 / Campus Virtual"
                 value={infoAula}
                 onChange={(e) => setInfoAula(e.target.value)}
-                className="text-xs"
               />
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold">Descripción / Indicaciones del Módulo</Label>
+              <Label className="text-sm font-semibold">Descripción / Indicaciones del Módulo</Label>
               <Textarea
                 placeholder="Objetivos, metodología o materiales requeridos para las sesiones..."
                 value={infoDesc}
                 onChange={(e) => setInfoDesc(e.target.value)}
                 rows={3}
-                className="text-xs"
               />
             </div>
 
@@ -1559,22 +1514,16 @@ function DocenteCursoDetallePage() {
                 variant="outline"
                 size="sm"
                 onClick={() => setModalInfoCursoOpen(false)}
-                className="text-xs"
               >
                 Cancelar
               </Button>
-              <Button
-                type="submit"
-                size="sm"
-                disabled={guardandoInfoCurso}
-                className="bg-brand-green hover:bg-brand-green-deep text-white text-xs font-semibold"
-              >
+              <Button type="submit" size="sm" disabled={guardandoInfoCurso}>
                 {guardandoInfoCurso ? (
                   <Loader2 className="size-3.5 animate-spin mr-1" />
                 ) : (
                   <Save className="size-3.5 mr-1" />
                 )}
-                Guardar Información
+                Guardar información
               </Button>
             </DialogFooter>
           </form>

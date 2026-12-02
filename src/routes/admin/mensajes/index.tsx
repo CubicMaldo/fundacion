@@ -1,5 +1,6 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Archive,
   Check,
@@ -94,22 +95,16 @@ const DEMO_MENSAJES: MensajeItem[] = [
   },
 ];
 
+const MENSAJES_KEY = ["admin", "mensajes"];
+
 function AdminMensajesPage() {
   const { isConfigured, isAdmin } = useAuth();
-  const [mensajes, setMensajes] = useState<MensajeItem[]>([]);
-  const [busqueda, setBusqueda] = useState("");
-  const [filtroEstado, setFiltroEstado] = useState<string>("todos");
-  const [selectedMensaje, setSelectedMensaje] = useState<MensajeItem | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    async function loadMensajes() {
-      if (!isConfigured) {
-        setMensajes(DEMO_MENSAJES);
-        setLoading(false);
-        return;
-      }
-
+  const queryClient = useQueryClient();
+  const { data: mensajes = [], isLoading: loading } = useQuery({
+    queryKey: MENSAJES_KEY,
+    enabled: isConfigured,
+    initialData: isConfigured ? undefined : DEMO_MENSAJES,
+    queryFn: async (): Promise<MensajeItem[]> => {
       try {
         const { data, error } = await supabase
           .from("mensajes_contacto")
@@ -118,32 +113,30 @@ function AdminMensajesPage() {
 
         if (error) {
           console.error("Error cargando mensajes:", error);
-          setMensajes([]);
-        } else {
-          setMensajes(
-            (data || []).map((row) => ({
-              id: row.id,
-              nombre: row.nombre,
-              correo: row.correo,
-              telefono: row.telefono,
-              asunto: row.asunto,
-              mensaje: row.mensaje,
-              leido: row.leido,
-              estado: (row.estado as "nuevo" | "respondido" | "archivado") || "nuevo",
-              created_at: row.created_at,
-            })),
-          );
+          return [];
         }
+        return (data || []).map((row) => ({
+          id: row.id,
+          nombre: row.nombre,
+          correo: row.correo,
+          telefono: row.telefono,
+          asunto: row.asunto,
+          mensaje: row.mensaje,
+          leido: row.leido,
+          estado: (row.estado as "nuevo" | "respondido" | "archivado") || "nuevo",
+          created_at: row.created_at,
+        }));
       } catch (err) {
         console.warn("Error cargando mensajes:", err);
-        setMensajes([]);
-      } finally {
-        setLoading(false);
+        return [];
       }
-    }
-
-    loadMensajes();
-  }, [isConfigured]);
+    },
+  });
+  const setMensajes = (update: (prev: MensajeItem[]) => MensajeItem[]) =>
+    queryClient.setQueryData<MensajeItem[]>(MENSAJES_KEY, (prev) => prev && update(prev));
+  const [busqueda, setBusqueda] = useState("");
+  const [filtroEstado, setFiltroEstado] = useState<string>("todos");
+  const [selectedMensaje, setSelectedMensaje] = useState<MensajeItem | null>(null);
 
   const filtrados = useMemo(() => {
     const q = busqueda.trim().toLowerCase();
@@ -225,7 +218,7 @@ function AdminMensajesPage() {
 
   return (
     <AdminLayout
-      title="Buzón de Mensajes de Contacto"
+      title="Mensajes de contacto"
       subtitle="Mensajes y solicitudes enviadas por visitantes desde el sitio web público."
     >
       {/* Filtros y Buscador */}
@@ -249,7 +242,7 @@ function AdminMensajesPage() {
               size="sm"
               variant={filtroEstado === est ? "default" : "outline"}
               onClick={() => setFiltroEstado(est)}
-              className="capitalize text-xs"
+              className="capitalize text-sm"
             >
               {est === "no_leidos" ? "No leídos" : est}
             </Button>
@@ -258,13 +251,13 @@ function AdminMensajesPage() {
       </div>
 
       {/* Tabla de Mensajes */}
-      <div className="mt-6 rounded-xl border border-border bg-card overflow-hidden ">
+      <div className="mt-6 rounded-xl border border-border bg-card overflow-hidden">
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead className="w-8"></TableHead>
               <TableHead>Remitente</TableHead>
-              <TableHead>Asunto & Resumen</TableHead>
+              <TableHead>Asunto & resumen</TableHead>
               <TableHead>Fecha</TableHead>
               <TableHead className="text-center">Estado</TableHead>
               <TableHead className="text-right">Acciones</TableHead>
@@ -299,13 +292,13 @@ function AdminMensajesPage() {
                   </TableCell>
                   <TableCell>
                     <div className="text-sm text-foreground">{item.nombre}</div>
-                    <div className="text-xs text-muted-foreground">{item.correo}</div>
+                    <div className="text-sm text-muted-foreground">{item.correo}</div>
                   </TableCell>
                   <TableCell className="max-w-md">
                     <div className="truncate text-sm text-foreground">{item.asunto}</div>
-                    <div className="truncate text-xs text-muted-foreground">{item.mensaje}</div>
+                    <div className="truncate text-sm text-muted-foreground">{item.mensaje}</div>
                   </TableCell>
-                  <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
+                  <TableCell className="text-sm text-muted-foreground whitespace-nowrap">
                     {formatDate(item.created_at)}
                   </TableCell>
                   <TableCell className="text-center">
@@ -317,7 +310,7 @@ function AdminMensajesPage() {
                             ? "secondary"
                             : "outline"
                       }
-                      className="capitalize text-xs"
+                      className="capitalize text-sm"
                     >
                       {item.estado}
                     </Badge>
@@ -328,7 +321,7 @@ function AdminMensajesPage() {
                         variant="ghost"
                         size="sm"
                         onClick={() => abrirMensaje(item)}
-                        className="h-8 text-xs text-brand-green"
+                        className="text-sm text-brand-green"
                       >
                         <Eye className="size-3.5 mr-1" /> Ver
                       </Button>
@@ -359,17 +352,15 @@ function AdminMensajesPage() {
           <DialogContent className="sm:max-w-lg">
             <DialogHeader>
               <div className="flex items-center gap-2">
-                <Badge variant="outline" className="capitalize text-xs">
+                <Badge variant="outline" className="capitalize text-sm">
                   {selectedMensaje.estado}
                 </Badge>
-                <span className="text-xs text-muted-foreground">
+                <span className="text-sm text-muted-foreground">
                   {formatDate(selectedMensaje.created_at)}
                 </span>
               </div>
-              <DialogTitle className="text-lg font-bold text-foreground mt-2">
-                {selectedMensaje.asunto}
-              </DialogTitle>
-              <DialogDescription className="text-xs text-muted-foreground">
+              <DialogTitle>{selectedMensaje.asunto}</DialogTitle>
+              <DialogDescription>
                 Remitente: <strong>{selectedMensaje.nombre}</strong> &bull; {selectedMensaje.correo}
               </DialogDescription>
             </DialogHeader>
@@ -379,7 +370,7 @@ function AdminMensajesPage() {
             </div>
 
             {selectedMensaje.telefono && (
-              <div className="text-xs text-muted-foreground flex items-center gap-1.5 mb-2">
+              <div className="text-sm text-muted-foreground flex items-center gap-1.5 mb-2">
                 <Phone className="size-3.5 text-brand-green" />
                 <span>Teléfono suministrado: {selectedMensaje.telefono}</span>
               </div>
@@ -388,12 +379,12 @@ function AdminMensajesPage() {
             <div className="pt-2 border-t border-border flex flex-wrap gap-2 items-center justify-between">
               {/* Cambiar estado */}
               <div className="flex items-center gap-1">
-                <span className="text-xs text-muted-foreground mr-1">Marcar como:</span>
+                <span className="text-sm text-muted-foreground mr-1">Marcar como:</span>
                 <Button
                   size="sm"
                   variant={selectedMensaje.estado === "respondido" ? "secondary" : "outline"}
                   onClick={() => cambiarEstado(selectedMensaje.id, "respondido")}
-                  className="text-xs h-7"
+                  className="text-sm"
                 >
                   <CheckCircle2 className="size-3 mr-1 text-success" /> Respondido
                 </Button>
@@ -401,7 +392,7 @@ function AdminMensajesPage() {
                   size="sm"
                   variant={selectedMensaje.estado === "archivado" ? "secondary" : "outline"}
                   onClick={() => cambiarEstado(selectedMensaje.id, "archivado")}
-                  className="text-xs h-7"
+                  className="text-sm"
                 >
                   <Archive className="size-3 mr-1" /> Archivar
                 </Button>
@@ -414,18 +405,14 @@ function AdminMensajesPage() {
                     const digits = selectedMensaje.telefono.replace(/\D/g, "");
                     const waNumber = digits.startsWith("57") ? digits : `57${digits}`;
                     return (
-                      <Button
-                        asChild
-                        size="sm"
-                        className="bg-success hover:bg-success text-white text-xs h-8"
-                      >
+                      <Button asChild size="sm" className="text-sm">
                         <a href={`https://wa.me/${waNumber}`} target="_blank" rel="noreferrer">
                           <MessageCircle className="size-3.5 mr-1" /> WhatsApp
                         </a>
                       </Button>
                     );
                   })()}
-                <Button asChild size="sm" variant="outline" className="text-xs h-8">
+                <Button asChild size="sm" variant="outline" className="text-sm">
                   <a
                     href={`mailto:${selectedMensaje.correo}?subject=Respuesta:%20${encodeURIComponent(
                       selectedMensaje.asunto,

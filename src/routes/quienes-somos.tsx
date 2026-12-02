@@ -72,7 +72,7 @@ function QuienesSomos() {
             ))}
             <h2 className="text-brand-green-deep pt-4 text-2xl md:text-3xl">Nuestro compromiso</h2>
             <p className="text-muted-foreground">{quienesSomos.compromiso}</p>
-            <p className="border-brand-brown text-brand-green-deep mt-6 border-l-2 pl-5 font-display text-xl leading-snug md:text-2xl">
+            <p className="border-brand-green text-brand-green-deep mt-6 border-l-2 pl-5 font-display text-xl leading-snug md:text-2xl">
               {quienesSomos.destacado}
             </p>
           </div>
@@ -108,7 +108,7 @@ function QuienesSomos() {
                 <p key={p}>{p}</p>
               ))}
             </div>
-            <h3 className="text-brand-brown mt-8 text-xl">Metas de crecimiento</h3>
+            <h3 className="text-brand-green-deep mt-8 text-xl">Metas de crecimiento</h3>
             <ul className="border-border text-muted-foreground mt-4 grid gap-x-8 gap-y-2 border-t pt-4 text-sm sm:grid-cols-2">
               {vision.futuro.map((f) => (
                 <li key={f} className="py-1">
@@ -133,7 +133,7 @@ function QuienesSomos() {
               {resenaHistorica.destacados.map((d) => (
                 <p
                   key={d}
-                  className="border-brand-brown text-brand-green-deep border-l-2 pl-5 font-display text-xl leading-snug"
+                  className="border-brand-green text-brand-green-deep border-l-2 pl-5 font-display text-xl leading-snug"
                 >
                   {d}
                 </p>
@@ -189,8 +189,8 @@ function QuienesSomos() {
               ))}
             </ul>
           </div>
-          <div className="border-brand-brown border-t-2 pt-5">
-            <h3 className="text-brand-brown text-2xl">Proyección</h3>
+          <div className="border-brand-green border-t-2 pt-5">
+            <h3 className="text-brand-green text-2xl">Proyección</h3>
             <ul className="text-foreground mt-4 space-y-2 text-base">
               {alcance.proyeccion.map((m) => (
                 <li key={m}>{m}</li>

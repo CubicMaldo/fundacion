@@ -1,4 +1,5 @@
-import { useEffect, useState, useMemo } from "react";
+import { useState, useMemo } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   Edit,
@@ -50,81 +51,65 @@ export interface ProgramaAdminItem extends ProgramaAcademico {
   orden?: number;
 }
 
+const PROGRAMAS_QUERY_KEY = ["admin", "programas"];
+
+function localProgramas(): ProgramaAdminItem[] {
+  return programasAcademicos.map((p, i) => ({
+    ...p,
+    id: `local-${i}`,
+    activo: true,
+    orden: i + 1,
+  }));
+}
+
+async function fetchProgramasAdmin(isConfigured: boolean): Promise<ProgramaAdminItem[]> {
+  if (!isConfigured) return localProgramas();
+
+  try {
+    const { data, error } = await supabase
+      .from("programas")
+      .select("*")
+      .order("orden", { ascending: true });
+
+    if (error || !data || data.length === 0) return localProgramas();
+
+    return data.map((row) => ({
+      id: row.id,
+      slug: row.slug,
+      nombre: row.nombre,
+      categoria: row.categoria,
+      categoriaId: row.categoria_id,
+      descripcion: row.descripcion,
+      objetivo: row.objetivo,
+      modalidades: row.modalidades || [],
+      perfilOcupacional: row.perfil_ocupacional || [],
+      requisitos: row.requisitos || [],
+      certificacionNota: row.certificacion_nota || undefined,
+      duracionEstimada: row.duracion_estimada || undefined,
+      activo: row.activo,
+      orden: row.orden,
+    }));
+  } catch (err) {
+    console.warn("Error cargando programas:", err);
+    return localProgramas();
+  }
+}
+
 function AdminProgramasIndex() {
   const { isConfigured, isAdmin } = useAuth();
-  const [programas, setProgramas] = useState<ProgramaAdminItem[]>([]);
+  const queryClient = useQueryClient();
+  const { data: programas = [], isPending: loading } = useQuery({
+    queryKey: PROGRAMAS_QUERY_KEY,
+    queryFn: () => fetchProgramasAdmin(isConfigured),
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  });
   const [busqueda, setBusqueda] = useState("");
   const [categoriaFiltro, setCategoriaFiltro] = useState<string>("todas");
-  const [loading, setLoading] = useState(true);
   const [itemToDelete, setItemToDelete] = useState<ProgramaAdminItem | null>(null);
 
-  useEffect(() => {
-    async function loadProgramas() {
-      if (!isConfigured) {
-        setProgramas(
-          programasAcademicos.map((p, i) => ({
-            ...p,
-            id: `local-${i}`,
-            activo: true,
-            orden: i + 1,
-          })),
-        );
-        setLoading(false);
-        return;
-      }
-
-      try {
-        const { data, error } = await supabase
-          .from("programas")
-          .select("*")
-          .order("orden", { ascending: true });
-
-        if (error || !data || data.length === 0) {
-          setProgramas(
-            programasAcademicos.map((p, i) => ({
-              ...p,
-              id: `local-${i}`,
-              activo: true,
-              orden: i + 1,
-            })),
-          );
-        } else {
-          setProgramas(
-            data.map((row) => ({
-              id: row.id,
-              slug: row.slug,
-              nombre: row.nombre,
-              categoria: row.categoria,
-              categoriaId: row.categoria_id,
-              descripcion: row.descripcion,
-              objetivo: row.objetivo,
-              modalidades: row.modalidades || [],
-              perfilOcupacional: row.perfil_ocupacional || [],
-              requisitos: row.requisitos || [],
-              certificacionNota: row.certificacion_nota || undefined,
-              duracionEstimada: row.duracion_estimada || undefined,
-              activo: row.activo,
-              orden: row.orden,
-            })),
-          );
-        }
-      } catch (err) {
-        console.warn("Error cargando programas:", err);
-        setProgramas(
-          programasAcademicos.map((p, i) => ({
-            ...p,
-            id: `local-${i}`,
-            activo: true,
-            orden: i + 1,
-          })),
-        );
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    loadProgramas();
-  }, [isConfigured]);
+  const updateProgramas = (fn: (prev: ProgramaAdminItem[]) => ProgramaAdminItem[]) =>
+    queryClient.setQueryData<ProgramaAdminItem[]>(PROGRAMAS_QUERY_KEY, (prev = []) => fn(prev));
 
   const categorias = useMemo(() => {
     const map = new Map<string, string>();
@@ -151,13 +136,14 @@ function AdminProgramasIndex() {
 
   const toggleEstado = async (item: ProgramaAdminItem) => {
     const nuevoEstado = !item.activo;
-    setProgramas((prev) =>
+    updateProgramas((prev) =>
       prev.map((p) => (p.slug === item.slug ? { ...p, activo: nuevoEstado } : p)),
     );
 
     if (isConfigured && item.id && !item.id.startsWith("local-")) {
       try {
         await supabase.from("programas").update({ activo: nuevoEstado }).eq("id", item.id);
+        void queryClient.invalidateQueries({ queryKey: PROGRAMAS_QUERY_KEY });
       } catch (err) {
         console.error("Error actualizando estado:", err);
       }
@@ -167,11 +153,12 @@ function AdminProgramasIndex() {
   const confirmarEliminar = async () => {
     if (!itemToDelete) return;
 
-    setProgramas((prev) => prev.filter((p) => p.slug !== itemToDelete.slug));
+    updateProgramas((prev) => prev.filter((p) => p.slug !== itemToDelete.slug));
 
     if (isConfigured && itemToDelete.id && !itemToDelete.id.startsWith("local-")) {
       try {
         await supabase.from("programas").delete().eq("id", itemToDelete.id);
+        void queryClient.invalidateQueries({ queryKey: PROGRAMAS_QUERY_KEY });
       } catch (err) {
         console.error("Error eliminando programa:", err);
       }
@@ -182,7 +169,7 @@ function AdminProgramasIndex() {
 
   return (
     <AdminLayout
-      title="Catálogo de Programas Académicos"
+      title="Programas académicos"
       subtitle="Gestiona la oferta formativa, requisitos, modalidades y visibilidad en el sitio."
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -220,19 +207,19 @@ function AdminProgramasIndex() {
         >
           <Link to="/admin/programas/nuevo">
             <Plus className="size-4 mr-2" />
-            Nuevo Programa
+            Nuevo programa
           </Link>
         </Button>
       </div>
 
       {/* Tabla de Programas */}
-      <div className="mt-6 rounded-xl border border-border bg-card overflow-hidden ">
+      <div className="mt-6 rounded-xl border border-border bg-card overflow-hidden">
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead className="w-12 text-center">Ord.</TableHead>
               <TableHead>Programa & Slug</TableHead>
-              <TableHead>Área / Categoría</TableHead>
+              <TableHead>Área / categoría</TableHead>
               <TableHead>Modalidades</TableHead>
               <TableHead className="text-center">Estado</TableHead>
               <TableHead className="text-right">Acciones</TableHead>
@@ -254,17 +241,17 @@ function AdminProgramasIndex() {
             ) : (
               filtrados.map((item, index) => (
                 <TableRow key={item.slug}>
-                  <TableCell className="text-center text-xs font-mono text-muted-foreground">
+                  <TableCell className="text-center text-sm font-mono text-muted-foreground">
                     {item.orden ?? index + 1}
                   </TableCell>
                   <TableCell>
                     <div className="font-medium text-foreground">{item.nombre}</div>
-                    <div className="text-xs text-muted-foreground font-mono">
+                    <div className="text-sm text-muted-foreground font-mono">
                       /programas/{item.slug}
                     </div>
                   </TableCell>
                   <TableCell>
-                    <Badge variant="outline" className="font-normal text-xs">
+                    <Badge variant="outline" className="font-normal text-sm">
                       {item.categoria}
                     </Badge>
                   </TableCell>
@@ -273,7 +260,7 @@ function AdminProgramasIndex() {
                       {item.modalidades.map((m) => (
                         <span
                           key={m}
-                          className="rounded-md bg-muted px-1.5 py-0.5 text-xs text-muted-foreground"
+                          className="rounded-md bg-muted px-1.5 py-0.5 text-sm text-muted-foreground"
                         >
                           {m}
                         </span>
@@ -284,7 +271,7 @@ function AdminProgramasIndex() {
                     <button
                       type="button"
                       onClick={() => toggleEstado(item)}
-                      className="inline-flex items-center gap-1.5 text-xs font-medium cursor-pointer transition-opacity hover:opacity-80"
+                      className="inline-flex items-center gap-1.5 text-sm font-medium cursor-pointer transition-opacity hover:opacity-80"
                       title="Haz clic para activar o pausar"
                     >
                       {item.activo !== false ? (
@@ -360,7 +347,7 @@ function AdminProgramasIndex() {
               onClick={confirmarEliminar}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              Eliminar Programa
+              Eliminar programa
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

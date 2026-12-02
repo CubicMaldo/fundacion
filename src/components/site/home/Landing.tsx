@@ -2,7 +2,6 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ModalDonacion } from "@/components/site/ModalDonacion";
 import { ActionLink, Section } from "@/components/site/Section";
 import { useSiteSettings } from "@/lib/site-settings-context";
 import { formatDateEs, stripTrailingPeriod, toTelHref, toWhatsAppHref } from "@/lib/format";
@@ -24,7 +23,7 @@ export function Hero({ totalProgramas }: { totalProgramas: number }) {
   const puertas = [
     {
       titulo: "Quiero estudiar con beca",
-      detalle: `${totalProgramas} programas técnicos, becas de hasta el 90 %`,
+      detalle: `${totalProgramas} programas técnicos, becas de hasta el 90\u00a0%`,
       hash: "pedir-beca",
     },
     {
@@ -42,7 +41,20 @@ export function Hero({ totalProgramas }: { totalProgramas: number }) {
             id="hero-titulo"
             className="text-brand-green-deep text-[clamp(2.5rem,4.5vw,4.25rem)] leading-[1.05]"
           >
-            Porque la educación <span className="lg:block">no tiene fronteras</span>
+            Porque la educación{" "}
+            <span className="lg:block">
+              no tiene{" "}
+              <span className="relative inline-block">
+                fronteras
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 320 16"
+                  className="hero-frontera pointer-events-none absolute top-[58%] -left-[4%] w-[108%] -translate-y-1/2 overflow-visible"
+                >
+                  <path d="M3 9C42 4 74 13 112 8S184 3 222 9 292 13 317 6" />
+                </svg>
+              </span>
+            </span>
           </h1>
           <p className="text-foreground mt-6 max-w-xl text-lg leading-relaxed md:text-[1.3125rem]">
             Becas, formación técnica, salud y emprendimiento para quienes hoy no tienen
@@ -59,12 +71,12 @@ export function Hero({ totalProgramas }: { totalProgramas: number }) {
         />
       </div>
 
-      <nav aria-label="¿Qué quieres hacer?" className="border-brand-green-deep border-b">
+      <nav aria-label="¿Qué quieres hacer?" className="hero-umbrales relative">
         {puertas.map((p) => (
           <a
             key={p.hash}
             href={`#${p.hash}`}
-            className="border-brand-green-deep group hover:bg-surface block border-t transition-colors duration-150"
+            className="hero-umbral group hover:bg-surface relative block transition-colors duration-150"
           >
             <span className="container-page flex items-center gap-6 py-5">
               <span className="flex-1 md:grid md:grid-cols-2 md:items-baseline md:gap-6">
@@ -136,13 +148,13 @@ export function PorQueExistimos({ org }: { org: Organization }) {
       <Section id="por-que-existimos" tone="surface">
         <figure className="max-w-5xl">
           <blockquote className="font-display text-brand-green-deep relative text-[clamp(2rem,4vw,3rem)] leading-[1.2]">
-            <span aria-hidden="true" className="text-brand-brown absolute top-0 -left-[0.45em]">
+            <span aria-hidden="true" className="text-brand-green absolute top-0 -left-[0.45em]">
               “
             </span>
             {stripTrailingPeriod(org.frases[0] ?? "")}.”
           </blockquote>
           <figcaption className="text-muted-foreground mt-8 flex items-center gap-3 text-sm md:text-base">
-            <span aria-hidden="true" className="bg-brand-brown h-0.5 w-6" />
+            <span aria-hidden="true" className="bg-brand-green h-0.5 w-6" />
             Fundación Internacional Amigos Sin Fronteras
           </figcaption>
         </figure>
@@ -154,7 +166,7 @@ export function PorQueExistimos({ org }: { org: Organization }) {
           </p>
         </div>
 
-        <div className="border-brand-brown mt-16 border-t pt-8 lg:mt-20">
+        <div className="border-brand-green mt-16 border-t pt-8 lg:mt-20">
           <ul className="text-brand-green-deep flex flex-wrap gap-x-6 gap-y-2 text-base font-semibold">
             {base.map((v) => (
               <li key={v.nombre}>{v.nombre}</li>
@@ -163,7 +175,7 @@ export function PorQueExistimos({ org }: { org: Organization }) {
           <dl className="mt-10 grid gap-10 lg:grid-cols-2 lg:gap-14">
             {vivos.map((v) => (
               <div key={v.nombre}>
-                <dt className="font-display text-brand-brown text-3xl">{v.nombre}</dt>
+                <dt className="font-display text-brand-green text-3xl">{v.nombre}</dt>
                 <dd className="mt-2 text-xl leading-relaxed md:text-[1.375rem]">
                   {stripTrailingPeriod(v.texto)}
                 </dd>
@@ -222,9 +234,13 @@ export function Proyectos({ lineas }: { lineas: ProgramaSocial[] }) {
 
 const ruta = [
   { nombre: "Panamá", detalle: "Donde nació la fundación" },
-  { nombre: "Cali", detalle: "Sede principal, Valle del Cauca", principal: true },
-  { nombre: "Costa Atlántica", detalle: "Soledad, Santo Tomás, Ponedera y Sabanalarga" },
-  { nombre: "Valledupar", detalle: "En proyección, junto a nuevos territorios", proyeccion: true },
+  {
+    nombre: "Colombia",
+    detalle: "Sede principal en Cali, con presencia en el Atlántico y el Cesar",
+    principal: true,
+  },
+  { nombre: "Estados Unidos", detalle: "Presencia de la fundación" },
+  { nombre: "España", detalle: "En proyección", proyeccion: true },
 ];
 
 export function CercaDeCasa() {
@@ -266,7 +282,7 @@ export function CercaDeCasa() {
           />
           <span
             aria-hidden="true"
-            className="border-brand-brown absolute hidden border-t-2 border-dashed lg:top-[9px] lg:right-[-50vw] lg:left-[calc(50%+1.875rem)] lg:block"
+            className="border-brand-green absolute hidden border-t-2 border-dashed lg:top-[9px] lg:right-[-50vw] lg:left-[calc(50%+1.875rem)] lg:block"
           />
           {ruta.map((p) => (
             <li key={p.nombre} className="relative pl-10 lg:pt-10 lg:pl-0">
@@ -277,7 +293,7 @@ export function CercaDeCasa() {
                   p.principal
                     ? "bg-brand-green-deep size-5"
                     : "bg-brand-green-deep left-[3px] size-3.5 lg:top-[3px] lg:left-[3px]",
-                  p.proyeccion && "border-brand-brown bg-background border-2",
+                  p.proyeccion && "border-brand-green bg-background border-2",
                 )}
               />
               <h3 className="text-2xl">{p.nombre}</h3>
@@ -285,9 +301,6 @@ export function CercaDeCasa() {
             </li>
           ))}
         </ol>
-        <p className="text-muted-foreground mt-10 text-sm">
-          También tenemos presencia en Estados Unidos.
-        </p>
       </div>
     </section>
   );
@@ -434,21 +447,7 @@ function Ayudar() {
           titulo="Donar"
           texto="Apadrina la matrícula o los materiales de un estudiante. Te contamos cómo hacer tu aporte."
         >
-          <ModalDonacion
-            triggerButton={
-              <button
-                type="button"
-                className="text-brand-green-deep group inline-flex cursor-pointer items-center gap-2 py-1 font-semibold underline-offset-4 hover:underline"
-              >
-                <span>Hacer una donación</span>
-                <ArrowRight
-                  aria-hidden="true"
-                  strokeWidth={1.5}
-                  className="size-4 transition-transform duration-150 group-hover:translate-x-0.5"
-                />
-              </button>
-            }
-          />
+          <ActionLink to="/donar">Hacer una donación</ActionLink>
         </Ruta>
         <Ruta
           titulo="Ser aliado"
@@ -548,7 +547,7 @@ export function EstudiarOAyudar({
             {becas.porcentaje}. {becas.aclaracion}
           </p>
           <div className="mt-10">
-            <span aria-hidden="true" className="bg-brand-brown block h-0.5 w-12" />
+            <span aria-hidden="true" className="bg-brand-green block h-0.5 w-12" />
             <p className="mt-5 text-xl leading-relaxed">
               {modeloAlianzas.responsabilidades.destacado}
             </p>

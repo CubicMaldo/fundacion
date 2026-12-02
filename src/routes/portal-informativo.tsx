@@ -80,7 +80,7 @@ function PortalInformativo() {
         <div className="mt-10 grid gap-10 md:grid-cols-2 md:gap-14">
           {formacionAcademica.comoFunciona.map((c, idx) => (
             <div key={c} className="border-brand-green-deep border-t-2 pt-5">
-              <span className="text-brand-brown text-sm font-semibold tabular-nums">
+              <span className="text-brand-green-deep text-sm font-semibold tabular-nums">
                 {idx === 0 ? "Acompañamiento FUNASF" : "Titulación aliada"}
               </span>
               <p className="text-foreground mt-2 text-base leading-relaxed">{c}</p>
@@ -99,7 +99,7 @@ function PortalInformativo() {
               title="De la idea al proyecto sostenible"
               description={emprendimiento.intro}
             />
-            <p className="font-display text-brand-brown mt-6 text-xl leading-snug">
+            <p className="font-display text-brand-green mt-6 text-xl leading-snug">
               {emprendimiento.cierre}
             </p>
           </div>

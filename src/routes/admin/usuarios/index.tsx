@@ -1,5 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   BookOpen,
   CheckCircle2,
@@ -19,7 +20,8 @@ import { AdminLayout } from "@/components/admin/AdminLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Badge, tonoEstado } from "@/components/ui/badge";
+import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
 import {
   Table,
   TableBody,
@@ -40,8 +42,19 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth, type UserProfile, type UserRole } from "@/lib/auth-context";
 import { cleanPhoneDigits } from "@/services/api";
+import { getErrorMessage } from "@/lib/errors";
 import type { Database } from "@/integrations/supabase/types";
 import { toast } from "sonner";
+
+const ROL_INFO: Record<
+  string,
+  { label: string; variant: "warning" | "info" | "success" | "neutral" }
+> = {
+  admin: { label: "Administrador", variant: "warning" },
+  editor: { label: "Editor", variant: "info" },
+  docente: { label: "Docente", variant: "info" },
+  estudiante: { label: "Estudiante", variant: "success" },
+};
 
 export const Route = createFileRoute("/admin/usuarios/")({
   head: () =>
@@ -73,10 +86,41 @@ interface CredencialesGeneradas {
   telefono: string | null;
 }
 
+const USUARIOS_KEY = ["admin", "usuarios"];
+
 function AdminUsuariosPage() {
   const { isAdmin, isConfigured, user } = useAuth();
-  const [usuarios, setUsuarios] = useState<UserProfile[]>([]);
-  const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
+  const { data: usuarios = [], isLoading: loading } = useQuery({
+    queryKey: USUARIOS_KEY,
+    enabled: isConfigured,
+    retry: false,
+    queryFn: async (): Promise<UserProfile[]> => {
+      const { data, error } = await supabase
+        .from("perfiles")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        console.error("Error cargando usuarios:", error);
+        throw error;
+      }
+      return data.map((row) => ({
+        id: row.id,
+        email: row.email,
+        nombre_completo: row.nombre_completo,
+        rol: (row.rol as UserRole) || "estudiante",
+        avatar_url: row.avatar_url,
+        usuario: row.usuario,
+        documento: row.documento,
+        telefono: row.telefono,
+        activo: row.activo ?? true,
+      }));
+    },
+  });
+  const setUsuarios = (update: (prev: UserProfile[]) => UserProfile[]) =>
+    queryClient.setQueryData<UserProfile[]>(USUARIOS_KEY, (prev) => prev && update(prev));
+  const recargarUsuarios = () => queryClient.invalidateQueries({ queryKey: USUARIOS_KEY });
   const [filtroRol, setFiltroRol] = useState<string>("todos");
   const [busqueda, setBusqueda] = useState("");
 
@@ -101,46 +145,6 @@ function AdminUsuariosPage() {
   const [editRol, setEditRol] = useState<UserRole>("estudiante");
   const [editPassword, setEditPassword] = useState("");
   const [guardandoEdicion, setGuardandoEdicion] = useState(false);
-
-  const cargarUsuarios = async () => {
-    if (!isConfigured) {
-      setLoading(false);
-      return;
-    }
-
-    try {
-      const { data, error } = await supabase
-        .from("perfiles")
-        .select("*")
-        .order("created_at", { ascending: false });
-
-      if (error) {
-        console.error("Error cargando usuarios:", error);
-      } else {
-        setUsuarios(
-          (data || []).map((row) => ({
-            id: row.id,
-            email: row.email,
-            nombre_completo: row.nombre_completo,
-            rol: (row.rol as UserRole) || "estudiante",
-            avatar_url: row.avatar_url,
-            usuario: row.usuario,
-            documento: row.documento,
-            telefono: row.telefono,
-            activo: row.activo ?? true,
-          })),
-        );
-      }
-    } catch (err) {
-      console.warn("Error cargando usuarios:", err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    cargarUsuarios();
-  }, [isConfigured]);
 
   const actualizarUsuarioBackend = async (payload: ActualizarUsuarioPayload) => {
     const { data, error } = await supabase.functions.invoke("admin-usuarios", {
@@ -182,7 +186,7 @@ function AdminUsuariosPage() {
     const res = await actualizarUsuarioBackend({ id: userId, rol: targetRol });
     if (!res.ok) {
       toast.error("No se pudo cambiar el rol: " + res.error);
-      setUsuarios(prev);
+      setUsuarios(() => prev);
     } else {
       toast.success(`Rol actualizado a ${targetRol}.`);
     }
@@ -196,7 +200,7 @@ function AdminUsuariosPage() {
     const res = await actualizarUsuarioBackend({ id: userId, activo: next });
     if (!res.ok) {
       toast.error("Error al cambiar estado: " + res.error);
-      setUsuarios(prev);
+      setUsuarios(() => prev);
     } else {
       toast.success(next ? "Usuario activado." : "Usuario desactivado temporalmente.");
     }
@@ -243,7 +247,7 @@ function AdminUsuariosPage() {
             : "Datos del usuario actualizados.",
         );
         setUsuarioEditando(null);
-        await cargarUsuarios();
+        await recargarUsuarios();
       }
     } finally {
       setGuardandoEdicion(false);
@@ -305,10 +309,10 @@ function AdminUsuariosPage() {
         setNuevoDocumento("");
         setNuevoTelefono("");
         setNuevoPassword("");
-        await cargarUsuarios();
+        await recargarUsuarios();
       }
-    } catch (err: any) {
-      toast.error(err.message || "Error al procesar la solicitud.");
+    } catch (err) {
+      toast.error(getErrorMessage(err, "Error al procesar la solicitud."));
     } finally {
       setCreandoUsuario(false);
     }
@@ -329,13 +333,13 @@ function AdminUsuariosPage() {
 
   if (!isAdmin) {
     return (
-      <AdminLayout title="Acceso Restringido">
+      <AdminLayout title="Acceso restringido">
         <div className="py-12">
           <Alert variant="destructive" className="max-w-xl mx-auto rounded-xl">
             <ShieldAlert className="size-5" />
-            <AlertTitle className="text-base font-bold">Permisos insuficientes</AlertTitle>
-            <AlertDescription className="text-xs mt-1">
-              Esta sección está restringida exclusivamente a Administradores del sistema FUNASF.
+            <AlertTitle className="text-base font-semibold">Permisos insuficientes</AlertTitle>
+            <AlertDescription className="text-sm mt-1">
+              Esta sección está restringida exclusivamente a administradores del sistema FUNASF.
             </AlertDescription>
           </Alert>
         </div>
@@ -358,18 +362,17 @@ function AdminUsuariosPage() {
 
   return (
     <AdminLayout
-      title="Gestión de Cuentas y Roles Académicos"
-      subtitle="Administración centralizada de Estudiantes, Docentes, Editores y Administradores de FUNASF."
+      title="Usuarios y roles"
+      subtitle="Administración de estudiantes, docentes, editores y administradores de FUNASF."
     >
       {/* Controles y Botón de Creación */}
-      <div className="mb-6 rounded-xl border border-border bg-white p-5 ">
+      <div className="border-border mb-6 border-b pb-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-1.5">
             <Button
               size="sm"
               variant={filtroRol === "todos" ? "default" : "outline"}
               onClick={() => setFiltroRol("todos")}
-              className={`text-xs h-8 ${filtroRol === "todos" ? "bg-brand-green hover:bg-brand-green-deep text-white" : ""}`}
             >
               Todos ({usuarios.length})
             </Button>
@@ -377,7 +380,6 @@ function AdminUsuariosPage() {
               size="sm"
               variant={filtroRol === "estudiante" ? "default" : "outline"}
               onClick={() => setFiltroRol("estudiante")}
-              className={`text-xs h-8 ${filtroRol === "estudiante" ? "bg-success hover:bg-success text-white" : ""}`}
             >
               <GraduationCap className="size-3.5 mr-1" />
               Estudiantes ({usuarios.filter((u) => u.rol === "estudiante").length})
@@ -386,7 +388,6 @@ function AdminUsuariosPage() {
               size="sm"
               variant={filtroRol === "docente" ? "default" : "outline"}
               onClick={() => setFiltroRol("docente")}
-              className={`text-xs h-8 ${filtroRol === "docente" ? "bg-info hover:bg-info text-white" : ""}`}
             >
               <BookOpen className="size-3.5 mr-1" />
               Docentes ({usuarios.filter((u) => u.rol === "docente").length})
@@ -395,7 +396,6 @@ function AdminUsuariosPage() {
               size="sm"
               variant={filtroRol === "admin" ? "default" : "outline"}
               onClick={() => setFiltroRol("admin")}
-              className={`text-xs h-8 ${filtroRol === "admin" ? "bg-warning hover:bg-warning text-white" : ""}`}
             >
               <Shield className="size-3.5 mr-1" />
               Admins ({usuarios.filter((u) => u.rol === "admin").length})
@@ -409,7 +409,7 @@ function AdminUsuariosPage() {
                 placeholder="Buscar por nombre, usuario, cédula..."
                 value={busqueda}
                 onChange={(e) => setBusqueda(e.target.value)}
-                className="pl-8 h-8 text-xs"
+                className="pl-8 text-sm"
               />
             </div>
             <Button
@@ -418,29 +418,33 @@ function AdminUsuariosPage() {
                 setCredencialesCreadas(null);
                 setModalCrearOpen(true);
               }}
-              className="bg-brand-green hover:bg-brand-green-deep text-white text-xs font-semibold h-8 shrink-0 "
+              className="text-sm font-semibold shrink-0"
             >
               <UserPlus className="size-3.5 mr-1.5" />
-              Nueva Cuenta
+              Nueva cuenta
             </Button>
           </div>
         </div>
       </div>
 
       {/* Tabla de Usuarios */}
-      <div className="rounded-xl border border-border bg-white overflow-hidden ">
+      <div className="rounded-xl border border-border bg-card overflow-hidden">
         <Table>
           <TableHeader>
             <TableRow className="bg-surface/70">
-              <TableHead className="text-xs font-bold text-foreground">Usuario / Nombre</TableHead>
-              <TableHead className="text-xs font-bold text-foreground">
-                Identificación / Teléfono
+              <TableHead className="text-sm font-semibold text-foreground">
+                Usuario / nombre
               </TableHead>
-              <TableHead className="text-xs font-bold text-foreground text-center">Rol</TableHead>
-              <TableHead className="text-xs font-bold text-foreground text-center">
+              <TableHead className="text-sm font-semibold text-foreground">
+                Identificación / teléfono
+              </TableHead>
+              <TableHead className="text-sm font-semibold text-foreground text-center">
+                Rol
+              </TableHead>
+              <TableHead className="text-sm font-semibold text-foreground text-center">
                 Estado
               </TableHead>
-              <TableHead className="text-xs font-bold text-foreground text-right">
+              <TableHead className="text-sm font-semibold text-foreground text-right">
                 Acciones
               </TableHead>
             </TableRow>
@@ -448,14 +452,14 @@ function AdminUsuariosPage() {
           <TableBody>
             {loading ? (
               <TableRow>
-                <TableCell colSpan={5} className="text-center py-12 text-muted-foreground text-xs">
+                <TableCell colSpan={5} className="text-center py-12 text-muted-foreground text-sm">
                   <Loader2 className="size-6 animate-spin mx-auto text-success mb-2" />
                   Consultando base de datos de usuarios...
                 </TableCell>
               </TableRow>
             ) : usuariosFiltrados.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={5} className="text-center py-12 text-muted-foreground text-xs">
+                <TableCell colSpan={5} className="text-center py-12 text-muted-foreground text-sm">
                   No se encontraron usuarios registrados con el filtro actual.
                 </TableCell>
               </TableRow>
@@ -466,29 +470,14 @@ function AdminUsuariosPage() {
                   <TableRow key={u.id} className="hover:bg-surface/60">
                     <TableCell>
                       <div className="flex items-center gap-3">
-                        <div
-                          className={`flex size-8 items-center justify-center rounded-full font-bold text-xs ${
-                            u.rol === "admin"
-                              ? "bg-warning-soft text-warning-deep"
-                              : u.rol === "docente"
-                                ? "bg-info-soft text-info-deep"
-                                : "bg-success-soft text-success-deep"
-                          }`}
-                        >
-                          {(u.nombre_completo?.[0] || u.email[0] || "U").toUpperCase()}
-                        </div>
                         <div>
-                          <p className="font-semibold text-xs text-foreground flex items-center gap-1.5">
+                          <p className="font-semibold text-sm text-foreground flex items-center gap-1.5">
                             {u.nombre_completo || "Usuario"}
-                            {esYo && (
-                              <span className="rounded-md bg-surface-strong px-1.5 py-0.2 text-xs font-bold text-muted-foreground">
-                                Tú
-                              </span>
-                            )}
+                            {esYo && <Badge variant="neutral">Tú</Badge>}
                           </p>
-                          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                          <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
                             {u.usuario && (
-                              <span className="font-mono font-bold text-success">@{u.usuario}</span>
+                              <span className="text-foreground font-medium">@{u.usuario}</span>
                             )}
                             <span className="truncate max-w-[180px]">{u.email}</span>
                           </div>
@@ -496,58 +485,37 @@ function AdminUsuariosPage() {
                       </div>
                     </TableCell>
 
-                    <TableCell className="text-xs text-muted-foreground">
+                    <TableCell className="text-sm text-muted-foreground">
                       <div>
                         {u.documento ? (
-                          <span className="font-mono font-medium">CC {u.documento}</span>
+                          <span className="tabular-nums">CC {u.documento}</span>
                         ) : (
                           <span className="text-muted-foreground italic">Sin documento</span>
                         )}
                       </div>
                       {u.telefono && (
-                        <div className="text-xs text-muted-foreground">{u.telefono}</div>
+                        <div className="text-sm text-muted-foreground">{u.telefono}</div>
                       )}
                     </TableCell>
 
                     <TableCell className="text-center">
-                      <Badge
-                        variant="outline"
-                        className={`capitalize text-xs font-semibold ${
-                          u.rol === "admin"
-                            ? tonoEstado.warning
-                            : u.rol === "docente"
-                              ? tonoEstado.info
-                              : u.rol === "editor"
-                                ? tonoEstado.info
-                                : tonoEstado.success
-                        }`}
-                      >
-                        {u.rol === "admin" ? (
-                          <Shield className="size-3 mr-1" />
-                        ) : u.rol === "docente" ? (
-                          <BookOpen className="size-3 mr-1" />
-                        ) : (
-                          <GraduationCap className="size-3 mr-1" />
-                        )}
-                        {u.rol}
+                      <Badge variant={ROL_INFO[u.rol]?.variant ?? "neutral"}>
+                        {ROL_INFO[u.rol]?.label ?? u.rol}
                       </Badge>
                     </TableCell>
 
                     <TableCell className="text-center">
                       {esYo ? (
-                        <Badge className="bg-success text-white text-xs">Activo</Badge>
+                        <Badge variant="success">Activo</Badge>
                       ) : (
-                        <button
-                          type="button"
-                          onClick={() => toggleActivo(u.id, u.activo)}
-                          className={`text-xs font-bold px-2 py-0.5 rounded-full border transition-all ${
-                            u.activo
-                              ? "bg-success-soft text-success border-success-border hover:bg-success-soft"
-                              : "bg-surface-strong text-muted-foreground border-border-strong hover:bg-border"
-                          }`}
-                        >
-                          {u.activo ? "Activo" : "Inactivo"}
-                        </button>
+                        <label className="inline-flex items-center gap-2 text-sm">
+                          <Switch
+                            checked={u.activo}
+                            onCheckedChange={() => toggleActivo(u.id, u.activo)}
+                            aria-label={`Cuenta de ${u.nombre_completo || u.email} activa`}
+                          />
+                          {u.activo ? "Activa" : "Inactiva"}
+                        </label>
                       )}
                     </TableCell>
 
@@ -558,16 +526,16 @@ function AdminUsuariosPage() {
                           variant="outline"
                           size="sm"
                           onClick={() => abrirModalEdicion(u)}
-                          className="h-7 px-2.5 text-xs font-medium"
+                          className="px-2.5 text-sm font-medium"
                         >
                           <Pencil className="size-3 mr-1" />
-                          Editar / Clave
+                          Editar
                         </Button>
                         {!esYo && (
                           <select
                             value={u.rol}
                             onChange={(e) => cambiarRol(u.id, e.target.value as UserRole)}
-                            className="text-xs border border-border-strong rounded-md px-2 py-1 bg-white text-foreground font-medium h-7"
+                            className="border-input bg-background h-9 w-auto rounded-md border px-3 text-sm"
                           >
                             <option value="estudiante">Estudiante</option>
                             <option value="docente">Docente</option>
@@ -587,14 +555,14 @@ function AdminUsuariosPage() {
 
       {/* DIÁLOGO: CREAR NUEVA CUENTA DE USUARIO */}
       <Dialog open={modalCrearOpen} onOpenChange={setModalCrearOpen}>
-        <DialogContent className="rounded-xl max-w-md">
+        <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle className="text-base font-bold text-foreground">
+            <DialogTitle>
               {credencialesCreadas
                 ? "Credenciales de Acceso Generadas"
-                : "Crear Nueva Cuenta de Usuario"}
+                : "Crear Nueva cuenta de Usuario"}
             </DialogTitle>
-            <DialogDescription className="text-xs text-muted-foreground">
+            <DialogDescription>
               {credencialesCreadas
                 ? "Comparte estos datos de ingreso con el usuario. Puede ingresar con su número de documento o su nombre de usuario."
                 : "Registra un estudiante, docente o administrador para habilitar su acceso inmediato al portal."}
@@ -603,33 +571,33 @@ function AdminUsuariosPage() {
 
           {credencialesCreadas ? (
             <div className="space-y-4 py-2">
-              <div className="rounded-xl bg-success-soft border border-success-border p-4 space-y-2 text-xs">
-                <div className="flex items-center gap-2 text-success-deep font-bold text-sm">
+              <div className="rounded-xl bg-success-soft border border-success-border p-4 space-y-2 text-sm">
+                <div className="flex items-center gap-2 text-success-deep font-semibold text-sm">
                   <CheckCircle2 className="size-4 text-success" />
                   {credencialesCreadas.nombre}
                 </div>
                 <div className="grid grid-cols-2 gap-2 pt-1">
                   <div>
-                    <span className="text-xs uppercase font-bold text-muted-foreground block">
-                      Documento de Ingreso
+                    <span className="text-sm font-semibold text-muted-foreground block">
+                      Documento de ingreso
                     </span>
-                    <span className="font-mono font-bold text-foreground">
+                    <span className="font-mono font-semibold text-foreground">
                       {credencialesCreadas.documento || "N/A"}
                     </span>
                   </div>
                   <div>
-                    <span className="text-xs uppercase font-bold text-muted-foreground block">
-                      Usuario Alterno
+                    <span className="text-sm font-semibold text-muted-foreground block">
+                      Usuario alterno
                     </span>
-                    <span className="font-mono font-bold text-success">
+                    <span className="font-mono font-semibold text-success">
                       @{credencialesCreadas.usuario}
                     </span>
                   </div>
                   <div className="col-span-2 pt-1 border-t border-success-border/60">
-                    <span className="text-xs uppercase font-bold text-muted-foreground block">
-                      Contraseña Inicial
+                    <span className="text-sm font-semibold text-muted-foreground block">
+                      Contraseña inicial
                     </span>
-                    <span className="font-mono font-bold text-sm text-foreground">
+                    <span className="font-mono font-semibold text-sm text-foreground">
                       {credencialesCreadas.password}
                     </span>
                   </div>
@@ -642,17 +610,13 @@ function AdminUsuariosPage() {
                   variant="outline"
                   size="sm"
                   onClick={() => copiarCredenciales(credencialesCreadas)}
-                  className="flex-1 text-xs"
+                  className="flex-1 text-sm"
                 >
                   <Copy className="size-3.5 mr-1.5" />
                   Copiar credenciales
                 </Button>
                 {credencialesCreadas.telefono && (
-                  <Button
-                    asChild
-                    size="sm"
-                    className="flex-1 bg-success hover:bg-success text-white text-xs"
-                  >
+                  <Button asChild size="sm" className="flex-1 text-sm">
                     <a
                       href={`https://wa.me/${cleanPhoneDigits(credencialesCreadas.telefono)}?text=${encodeURIComponent(
                         `Hola ${credencialesCreadas.nombre}, tu cuenta académica en FUNASF ha sido habilitada.\n\n📌 Ingresa con tu documento: ${credencialesCreadas.documento || credencialesCreadas.usuario}\n🔑 Contraseña inicial: ${credencialesCreadas.password}\n🌐 Portal: https://funasf.org/${credencialesCreadas.rol === "docente" ? "docente" : "portal-estudiantil"}`,
@@ -675,7 +639,7 @@ function AdminUsuariosPage() {
                     setCredencialesCreadas(null);
                     setModalCrearOpen(false);
                   }}
-                  className="w-full bg-foreground text-white text-xs"
+                  className="w-full text-sm"
                 >
                   Cerrar
                 </Button>
@@ -684,33 +648,33 @@ function AdminUsuariosPage() {
           ) : (
             <form onSubmit={handleCrearUsuario} className="space-y-3.5 py-1">
               <div className="space-y-1">
-                <Label className="text-xs font-semibold">Rol Asignado</Label>
+                <Label className="text-sm font-semibold">Rol asignado</Label>
                 <select
                   value={nuevoRol}
                   onChange={(e) => setNuevoRol(e.target.value as UserRole)}
-                  className="w-full text-xs rounded-md border border-border-strong p-2 bg-white font-medium"
+                  className="border-input bg-background h-9 w-full rounded-md border px-3 text-sm"
                 >
                   <option value="estudiante">Estudiante</option>
                   <option value="docente">Docente</option>
-                  <option value="editor">Editor de Contenido</option>
+                  <option value="editor">Editor de contenido</option>
                   <option value="admin">Administrador</option>
                 </select>
               </div>
 
               <div className="space-y-1">
-                <Label className="text-xs font-semibold">Nombre Completo *</Label>
+                <Label className="text-sm font-semibold">Nombre completo *</Label>
                 <Input
                   placeholder="Ej. Camila Andrea Rodríguez"
                   value={nuevoNombre}
                   onChange={(e) => setNuevoNombre(e.target.value)}
                   required
-                  className="text-xs"
+                  className="text-sm"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <Label className="text-xs font-semibold">
+                  <Label className="text-sm font-semibold">
                     Documento (CC/TI){" "}
                     {nuevoRol === "estudiante" || nuevoRol === "docente" ? "*" : ""}
                   </Label>
@@ -719,46 +683,46 @@ function AdminUsuariosPage() {
                     value={nuevoDocumento}
                     onChange={(e) => setNuevoDocumento(e.target.value)}
                     required={nuevoRol === "estudiante" || nuevoRol === "docente"}
-                    className="text-xs font-mono"
+                    className="text-sm font-mono"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <Label className="text-xs font-semibold">Usuario (Opcional)</Label>
+                  <Label className="text-sm font-semibold">Usuario (Opcional)</Label>
                   <Input
                     placeholder="Auto: documento o nombre"
                     value={nuevoUsuario}
                     onChange={(e) => setNuevoUsuario(e.target.value.toLowerCase())}
-                    className="text-xs font-mono"
+                    className="text-sm font-mono"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <Label className="text-xs font-semibold">Teléfono / WhatsApp</Label>
+                  <Label className="text-sm font-semibold">Teléfono / WhatsApp</Label>
                   <Input
                     placeholder="3154829102"
                     value={nuevoTelefono}
                     onChange={(e) => setNuevoTelefono(e.target.value)}
-                    className="text-xs"
+                    className="text-sm"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <Label className="text-xs font-semibold">Contraseña Inicial</Label>
+                  <Label className="text-sm font-semibold">Contraseña inicial</Label>
                   <Input
                     type="text"
                     placeholder="Por defecto: documento"
                     value={nuevoPassword}
                     onChange={(e) => setNuevoPassword(e.target.value)}
-                    className="text-xs font-mono"
+                    className="text-sm font-mono"
                   />
                 </div>
               </div>
 
-              <p className="text-xs text-muted-foreground bg-surface p-2.5 rounded-md border border-border">
-                El usuario podrá iniciar sesión ingresando su <strong>Número de Documento</strong>{" "}
+              <p className="text-sm text-muted-foreground bg-surface p-2.5 rounded-md border border-border">
+                El usuario podrá iniciar sesión ingresando su <strong>Número de documento</strong>{" "}
                 (o usuario) y su contraseña inicial.
               </p>
 
@@ -768,7 +732,7 @@ function AdminUsuariosPage() {
                   variant="outline"
                   size="sm"
                   onClick={() => setModalCrearOpen(false)}
-                  className="text-xs"
+                  className="text-sm"
                 >
                   Cancelar
                 </Button>
@@ -776,14 +740,14 @@ function AdminUsuariosPage() {
                   type="submit"
                   size="sm"
                   disabled={creandoUsuario}
-                  className="bg-brand-green hover:bg-brand-green-deep text-white text-xs font-semibold"
+                  className="text-sm font-semibold"
                 >
                   {creandoUsuario ? (
                     <Loader2 className="size-3.5 animate-spin mr-1" />
                   ) : (
                     <UserPlus className="size-3.5 mr-1" />
                   )}
-                  Crear Usuario
+                  Crear usuario
                 </Button>
               </DialogFooter>
             </form>
@@ -796,12 +760,10 @@ function AdminUsuariosPage() {
         open={Boolean(usuarioEditando)}
         onOpenChange={(open) => !open && setUsuarioEditando(null)}
       >
-        <DialogContent className="rounded-xl max-w-md">
+        <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle className="text-base font-bold text-foreground">
-              Editar Usuario y Contraseña
-            </DialogTitle>
-            <DialogDescription className="text-xs text-muted-foreground">
+            <DialogTitle>Editar usuario y contraseña</DialogTitle>
+            <DialogDescription>
               Actualiza los datos de identificación o asigna una nueva contraseña de acceso para{" "}
               <strong>{usuarioEditando?.nombre_completo || usuarioEditando?.email}</strong>.
             </DialogDescription>
@@ -809,69 +771,69 @@ function AdminUsuariosPage() {
 
           <form onSubmit={handleGuardarEdicion} className="space-y-3.5 py-1">
             <div className="space-y-1">
-              <Label className="text-xs font-semibold">Nombre Completo *</Label>
+              <Label className="text-sm font-semibold">Nombre completo *</Label>
               <Input
                 value={editNombre}
                 onChange={(e) => setEditNombre(e.target.value)}
                 required
-                className="text-xs"
+                className="text-sm"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <Label className="text-xs font-semibold">Documento (CC/TI)</Label>
+                <Label className="text-sm font-semibold">Documento (CC/TI)</Label>
                 <Input
                   value={editDocumento}
                   onChange={(e) => setEditDocumento(e.target.value)}
                   placeholder="Ej. 1005847291"
-                  className="text-xs font-mono"
+                  className="text-sm font-mono"
                 />
               </div>
 
               <div className="space-y-1">
-                <Label className="text-xs font-semibold">Teléfono / WhatsApp</Label>
+                <Label className="text-sm font-semibold">Teléfono / WhatsApp</Label>
                 <Input
                   value={editTelefono}
                   onChange={(e) => setEditTelefono(e.target.value)}
                   placeholder="Ej. 3154829102"
-                  className="text-xs"
+                  className="text-sm"
                 />
               </div>
             </div>
 
             <div className="space-y-1">
-              <Label className="text-xs font-semibold">Rol en el Sistema</Label>
+              <Label className="text-sm font-semibold">Rol en el sistema</Label>
               <select
                 value={editRol}
                 onChange={(e) => setEditRol(e.target.value as UserRole)}
                 disabled={Boolean(user && usuarioEditando?.id === user.id)}
-                className="w-full text-xs rounded-md border border-border-strong p-2 bg-white font-medium disabled:opacity-60"
+                className="border-input bg-background h-9 w-full rounded-md border px-3 text-sm disabled:opacity-60"
               >
                 <option value="estudiante">Estudiante</option>
                 <option value="docente">Docente</option>
-                <option value="editor">Editor de Contenido</option>
+                <option value="editor">Editor de contenido</option>
                 <option value="admin">Administrador</option>
               </select>
             </div>
 
             <div className="rounded-xl bg-warning-soft/70 border border-warning-border p-3 space-y-1.5">
-              <Label className="text-xs font-bold text-warning-deep flex items-center gap-1.5">
+              <Label className="text-sm font-semibold text-warning-deep flex items-center gap-1.5">
                 <KeyRound className="size-3.5 text-warning-deep" />
-                Restablecer Contraseña (Opcional)
+                Restablecer contraseña (Opcional)
               </Label>
               <Input
                 type="text"
                 value={editPassword}
                 onChange={(e) => setEditPassword(e.target.value)}
                 placeholder="Dejar en blanco para conservar la actual"
-                className="text-xs font-mono bg-white"
+                className="text-sm font-mono bg-card"
               />
               {editDocumento && (
                 <button
                   type="button"
                   onClick={() => setEditPassword(editDocumento.trim())}
-                  className="text-xs font-semibold text-warning-deep underline hover:text-warning-deep"
+                  className="text-sm font-semibold text-warning-deep underline hover:text-warning-deep"
                 >
                   Usar número de documento ({editDocumento.trim()}) como nueva contraseña
                 </button>
@@ -884,7 +846,7 @@ function AdminUsuariosPage() {
                 variant="outline"
                 size="sm"
                 onClick={() => setUsuarioEditando(null)}
-                className="text-xs"
+                className="text-sm"
               >
                 Cancelar
               </Button>
@@ -892,10 +854,10 @@ function AdminUsuariosPage() {
                 type="submit"
                 size="sm"
                 disabled={guardandoEdicion}
-                className="bg-brand-green hover:bg-brand-green-deep text-white text-xs font-semibold"
+                className="text-sm font-semibold"
               >
                 {guardandoEdicion && <Loader2 className="size-3.5 animate-spin mr-1" />}
-                Guardar Cambios
+                Guardar cambios
               </Button>
             </DialogFooter>
           </form>

@@ -173,7 +173,7 @@ function BlogPage() {
                   <div className="flex flex-col">
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
                       {articulo.categoria ? (
-                        <span className="text-brand-brown font-semibold">{articulo.categoria}</span>
+                        <span className="text-brand-green font-semibold">{articulo.categoria}</span>
                       ) : null}
                       <time
                         dateTime={articulo.fechaPublicacion}

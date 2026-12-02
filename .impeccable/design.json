@@ -1,203 +1,113 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-11T16:05:22.169Z",
+  "generatedAt": "2026-11-27T23:09:40.819114Z",
   "title": "Design System: FUNASF",
   "extensions": {
     "colorMeta": {
-      "foliage": {
+      "dark-spruce": {
         "role": "primary",
-        "displayName": "Verde follaje",
-        "canonical": "#285d3d",
+        "displayName": "Dark Spruce",
+        "canonical": "#064e3b",
         "tonalRamp": [
-          "oklch(0.18 0.05 155)",
-          "oklch(0.26 0.07 155)",
-          "oklch(0.34 0.085 155)",
-          "oklch(0.42 0.085 155)",
-          "oklch(0.55 0.08 155)",
-          "oklch(0.68 0.06 155)",
-          "oklch(0.82 0.035 155)",
-          "oklch(0.94 0.015 155)"
+          "oklch(0.18 0.049 166)",
+          "oklch(0.28 0.059 166)",
+          "oklch(0.38 0.068 166)",
+          "oklch(0.48 0.078 166)",
+          "oklch(0.6 0.07 166)",
+          "oklch(0.72 0.059 166)",
+          "oklch(0.84 0.047 166)",
+          "oklch(0.95 0.037 166)"
         ]
       },
-      "foliage-deep": {
-        "role": "primary",
-        "displayName": "Verde follaje profundo",
-        "canonical": "#193f28"
-      },
-      "foliage-soft": {
-        "role": "primary",
-        "displayName": "Verde follaje suave",
-        "canonical": "#eaf2ec"
-      },
-      "honey": {
+      "forest-green": {
         "role": "secondary",
-        "displayName": "Dorado miel",
-        "canonical": "#d69d30",
+        "displayName": "Forest Green",
+        "canonical": "#087f5b",
         "tonalRamp": [
-          "oklch(0.25 0.05 80)",
-          "oklch(0.35 0.07 80)",
-          "oklch(0.46 0.09 80)",
-          "oklch(0.58 0.11 80)",
-          "oklch(0.74 0.14 80)",
-          "oklch(0.82 0.11 80)",
-          "oklch(0.9 0.07 80)",
-          "oklch(0.96 0.03 80)"
+          "oklch(0.18 0.068 162)",
+          "oklch(0.28 0.081 162)",
+          "oklch(0.38 0.094 162)",
+          "oklch(0.48 0.107 162)",
+          "oklch(0.6 0.097 162)",
+          "oklch(0.72 0.081 162)",
+          "oklch(0.84 0.065 162)",
+          "oklch(0.95 0.051 162)"
         ]
       },
-      "honey-light": {
-        "role": "secondary",
-        "displayName": "Dorado miel claro",
-        "canonical": "#e3b14d"
-      },
-      "honey-on-dark": {
-        "role": "secondary",
-        "displayName": "Dorado miel sobre oscuro",
-        "canonical": "#fad074"
-      },
-      "earth": {
+      "honey-gold": {
         "role": "tertiary",
-        "displayName": "Marrón tierra",
-        "canonical": "#854d0e",
+        "displayName": "Honey Gold",
+        "canonical": "#d9a02e",
         "tonalRamp": [
-          "oklch(0.22 0.05 65)",
-          "oklch(0.3 0.07 65)",
-          "oklch(0.38 0.09 65)",
-          "oklch(0.46 0.1 65)",
-          "oklch(0.58 0.1 65)",
-          "oklch(0.7 0.08 65)",
-          "oklch(0.84 0.05 65)",
-          "oklch(0.95 0.02 65)"
+          "oklch(0.18 0.086 78)",
+          "oklch(0.28 0.103 78)",
+          "oklch(0.38 0.12 78)",
+          "oklch(0.48 0.137 78)",
+          "oklch(0.6 0.123 78)",
+          "oklch(0.72 0.103 78)",
+          "oklch(0.84 0.083 78)",
+          "oklch(0.95 0.064 78)"
         ]
       },
-      "cream": {
-        "role": "tertiary",
-        "displayName": "Crema",
-        "canonical": "#fbf5ea"
-      },
-      "accent-ink": {
-        "role": "tertiary",
-        "displayName": "Tinta verde",
-        "canonical": "#152b1d"
-      },
-      "warm-paper": {
+      "warm-ivory": {
         "role": "neutral",
-        "displayName": "Papel cálido",
-        "canonical": "oklch(0.988 0.006 95)",
+        "displayName": "Warm Ivory",
+        "canonical": "#faf8f3",
         "tonalRamp": [
-          "oklch(0.225 0.028 148)",
-          "oklch(0.34 0.026 140)",
-          "oklch(0.43 0.025 125)",
-          "oklch(0.6 0.02 110)",
-          "oklch(0.78 0.018 100)",
-          "oklch(0.885 0.02 91)",
-          "oklch(0.95 0.015 90)",
-          "oklch(0.988 0.006 95)"
+          "oklch(0.18 0.006 90)",
+          "oklch(0.28 0.007 90)",
+          "oklch(0.38 0.009 90)",
+          "oklch(0.48 0.01 90)",
+          "oklch(0.6 0.009 90)",
+          "oklch(0.72 0.007 90)",
+          "oklch(0.84 0.006 90)",
+          "oklch(0.95 0.005 90)"
         ]
       },
-      "paper-surface": {
+      "warm-sand": {
         "role": "neutral",
-        "displayName": "Superficie papel",
-        "canonical": "oklch(0.976 0.011 92)"
+        "displayName": "Warm Sand",
+        "canonical": "#e8e5dc",
+        "tonalRamp": [
+          "oklch(0.18 0.009 95)",
+          "oklch(0.28 0.011 95)",
+          "oklch(0.38 0.013 95)",
+          "oklch(0.48 0.015 95)",
+          "oklch(0.6 0.013 95)",
+          "oklch(0.72 0.011 95)",
+          "oklch(0.84 0.009 95)",
+          "oklch(0.95 0.007 95)"
+        ]
       },
-      "sand": {
+      "muted-sage": {
         "role": "neutral",
-        "displayName": "Arena",
-        "canonical": "oklch(0.962 0.022 86)"
+        "displayName": "Muted Sage",
+        "canonical": "#718477",
+        "tonalRamp": [
+          "oklch(0.18 0.015 150)",
+          "oklch(0.28 0.018 150)",
+          "oklch(0.38 0.021 150)",
+          "oklch(0.48 0.024 150)",
+          "oklch(0.6 0.022 150)",
+          "oklch(0.72 0.018 150)",
+          "oklch(0.84 0.015 150)",
+          "oklch(0.95 0.012 150)"
+        ]
       },
-      "card": {
+      "charcoal": {
         "role": "neutral",
-        "displayName": "Tarjeta",
-        "canonical": "oklch(1 0 0)"
-      },
-      "ink": {
-        "role": "neutral",
-        "displayName": "Tinta",
-        "canonical": "oklch(0.225 0.028 148)"
-      },
-      "muted-ink": {
-        "role": "neutral",
-        "displayName": "Tinta apagada",
-        "canonical": "oklch(0.43 0.025 125)"
-      },
-      "hairline": {
-        "role": "neutral",
-        "displayName": "Filete",
-        "canonical": "oklch(0.885 0.02 91)"
-      },
-      "on-foliage": {
-        "role": "neutral",
-        "displayName": "Sobre follaje",
-        "canonical": "oklch(0.985 0.01 95)"
-      },
-      "alert": {
-        "role": "neutral",
-        "displayName": "Alerta",
-        "canonical": "oklch(0.55 0.2 27)"
-      },
-      "border-strong": {
-        "role": "neutral",
-        "displayName": "Filete fuerte",
-        "canonical": "oklch(0.8 0.025 90)"
-      },
-      "foliage-mist": {
-        "role": "neutral",
-        "displayName": "Niebla de follaje",
-        "canonical": "#d3e0d6"
-      },
-      "success": {
-        "role": "status",
-        "displayName": "Éxito",
-        "canonical": "oklch(0.45 0.09 155)"
-      },
-      "success-soft": {
-        "role": "status",
-        "displayName": "Éxito suave",
-        "canonical": "#eaf2ec"
-      },
-      "success-deep": {
-        "role": "status",
-        "displayName": "Éxito profundo",
-        "canonical": "#193f28"
-      },
-      "warning": {
-        "role": "status",
-        "displayName": "Aviso",
-        "canonical": "oklch(0.62 0.13 75)"
-      },
-      "warning-soft": {
-        "role": "status",
-        "displayName": "Aviso suave",
-        "canonical": "oklch(0.965 0.04 85)"
-      },
-      "warning-deep": {
-        "role": "status",
-        "displayName": "Aviso profundo",
-        "canonical": "#854d0e"
-      },
-      "danger-soft": {
-        "role": "status",
-        "displayName": "Peligro suave",
-        "canonical": "oklch(0.965 0.025 25)"
-      },
-      "danger-deep": {
-        "role": "status",
-        "displayName": "Peligro profundo",
-        "canonical": "oklch(0.4 0.14 27)"
-      },
-      "info": {
-        "role": "status",
-        "displayName": "Información",
-        "canonical": "oklch(0.5 0.1 245)"
-      },
-      "info-soft": {
-        "role": "status",
-        "displayName": "Información suave",
-        "canonical": "oklch(0.965 0.02 240)"
-      },
-      "info-deep": {
-        "role": "status",
-        "displayName": "Información profunda",
-        "canonical": "oklch(0.38 0.09 245)"
+        "displayName": "Charcoal",
+        "canonical": "#252c29",
+        "tonalRamp": [
+          "oklch(0.18 0.006 160)",
+          "oklch(0.28 0.007 160)",
+          "oklch(0.38 0.009 160)",
+          "oklch(0.48 0.01 160)",
+          "oklch(0.6 0.009 160)",
+          "oklch(0.72 0.007 160)",
+          "oklch(0.84 0.006 160)",
+          "oklch(0.95 0.005 160)"
+        ]
       }
     },
     "typographyMeta": {
@@ -207,15 +117,15 @@
       },
       "headline": {
         "displayName": "Headline",
-        "purpose": "Encabezados de sección y de páginas internas."
+        "purpose": "Encabezados de sección y cabeceras de página interna."
       },
       "title": {
         "displayName": "Title",
-        "purpose": "Títulos de tarjeta o bloque dentro de una sección."
+        "purpose": "Títulos de bloque, artículo o elemento de lista."
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Texto corrido, 65 a 75 caracteres por línea."
+        "purpose": "Texto corrido."
       },
       "body-lead": {
         "displayName": "Body lead",
@@ -223,7 +133,7 @@
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Etiqueta superior de sección, discreta y en mayúsculas."
+        "purpose": "Etiqueta de contexto sobre un titular."
       },
       "button": {
         "displayName": "Button",
@@ -232,26 +142,26 @@
     },
     "shadows": [
       {
-        "name": "soft",
-        "value": "0 1px 3px 0 oklch(0.2 0.03 148 / 0.05), 0 1px 2px -1px oklch(0.2 0.03 148 / 0.04)",
-        "purpose": "Separación mínima en superficies que ya tienen borde."
-      },
-      {
         "name": "lift",
         "value": "0 4px 12px -2px oklch(0.2 0.03 148 / 0.08), 0 2px 4px -2px oklch(0.2 0.03 148 / 0.04)",
-        "purpose": "Solo elementos flotantes: menús, popovers, diálogos."
+        "purpose": "Menús desplegables, popovers y diálogos."
       }
     ],
     "motion": [
       {
-        "name": "ease-entrada",
-        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
-        "purpose": "Animación de entrada fade-up de 0.35s con desplazamiento de 6px."
+        "name": "ease-ui",
+        "value": "150ms ease-out",
+        "purpose": "Hover, foco y presión de botones y enlaces."
       },
       {
-        "name": "ease-estado",
-        "value": "150ms ease-out",
-        "purpose": "Transiciones de estado en botones y enlaces."
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Trazo de la línea de frontera y filetes de las puertas del hero."
+      },
+      {
+        "name": "ease-fray",
+        "value": "cubic-bezier(0.55, 0, 0.45, 1)",
+        "purpose": "La línea de frontera se rompe en puntos y se desvanece."
       }
     ],
     "breakpoints": [
@@ -270,148 +180,149 @@
       {
         "name": "xl",
         "value": "1280px"
-      },
-      {
-        "name": "2xl",
-        "value": "1536px"
       }
     ]
   },
   "components": [
     {
-      "name": "Primary Button",
+      "name": "Botón principal",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "Acción principal sobre fondo claro.",
-      "html": "<button class=\"ds-btn-primary\">Postularme a una beca</button>",
-      "css": ".ds-btn-primary { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:40px; padding:8px 16px; border:0; border-radius:6px; background:var(--primary); color:var(--primary-foreground); font:600 14px/1.43 Karla, ui-sans-serif, system-ui, sans-serif; cursor:pointer; transition:background-color .15s ease-out, transform .15s ease-out; } .ds-btn-primary:hover { background:var(--brand-green-deep); } .ds-btn-primary:active { transform:scale(.98); } .ds-btn-primary:focus-visible { outline:2px solid var(--ring); outline-offset:2px; }"
+      "description": "Acción principal sobre fondo claro; una por vista.",
+      "html": "<button class=\"ds-btn-primary\">Postularme a beca</button>",
+      "css": ".ds-btn-primary { font-family: var(--font-sans); font-size: 0.875rem; font-weight: 600; height: 40px; padding: 0 16px; border-radius: var(--radius-md); border: none; cursor: pointer; transition: background-color .15s ease-out, transform .15s ease-out; background: var(--primary); color: var(--primary-foreground); } .ds-btn-primary:hover { background: color-mix(in srgb, var(--primary) 90%, transparent); } .ds-btn-primary:active { transform: scale(.98); } .ds-btn-primary:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }"
     },
     {
-      "name": "Gold Button",
+      "name": "Botón Donar",
       "kind": "button",
       "refersTo": "button-gold",
-      "description": "Acción dominante sobre fondo oscuro; una por vista.",
-      "html": "<div class=\"ds-on-dark\"><button class=\"ds-btn-gold\">Ver programas y becas</button></div>",
-      "css": ".ds-on-dark { background:var(--brand-green-deep); padding:24px; } .ds-btn-gold { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:44px; padding:8px 28px; border:0; border-radius:6px; background:var(--brand-gold); color:var(--brand-green-deep); font:700 14px/1.43 Karla, ui-sans-serif, system-ui, sans-serif; cursor:pointer; transition:background-color .15s ease-out; } .ds-btn-gold:hover { background:var(--brand-gold-light); } .ds-btn-gold:focus-visible { outline:2px solid var(--brand-gold-on-dark); outline-offset:2px; }"
+      "description": "Solo para donar y oportunidades; nunca como segundo primario.",
+      "html": "<button class=\"ds-btn-gold\">Donar</button>",
+      "css": ".ds-btn-gold { font-family: var(--font-sans); font-size: 0.875rem; font-weight: 600; height: 40px; padding: 0 16px; border-radius: var(--radius-md); border: none; cursor: pointer; transition: background-color .15s ease-out, transform .15s ease-out; padding: 0 20px; background: var(--brand-gold); color: var(--foreground); } .ds-btn-gold:hover { background: var(--brand-gold-light); } .ds-btn-gold:active { transform: scale(.98); } .ds-btn-gold:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }"
     },
     {
-      "name": "Outline Button",
+      "name": "Botón Forest",
+      "kind": "button",
+      "refersTo": "button-forest",
+      "description": "Acciones secundarias de los portales.",
+      "html": "<button class=\"ds-btn-forest\">Ver expediente</button>",
+      "css": ".ds-btn-forest { font-family: var(--font-sans); font-size: 0.875rem; font-weight: 600; height: 40px; padding: 0 16px; border-radius: var(--radius-md); border: none; cursor: pointer; transition: background-color .15s ease-out, transform .15s ease-out; background: var(--brand-green); color: var(--primary-foreground); } .ds-btn-forest:hover { background: var(--brand-green-deep); } .ds-btn-forest:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }"
+    },
+    {
+      "name": "Botón de contorno",
       "kind": "button",
       "refersTo": "button-outline",
-      "description": "Acción secundaria sobre fondo claro.",
-      "html": "<button class=\"ds-btn-outline\">Conoce la Fundación</button>",
-      "css": ".ds-btn-outline { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:40px; padding:8px 16px; border:1px solid color-mix(in oklab, var(--primary) 30%, transparent); border-radius:6px; background:var(--background); color:var(--primary); font:600 14px/1.43 Karla, ui-sans-serif, system-ui, sans-serif; cursor:pointer; transition:background-color .15s ease-out, border-color .15s ease-out; } .ds-btn-outline:hover { background:var(--brand-green-soft); border-color:var(--primary); } .ds-btn-outline:focus-visible { outline:2px solid var(--ring); outline-offset:2px; }"
+      "description": "Acción secundaria sobre Warm Ivory.",
+      "html": "<button class=\"ds-btn-outline\">Ver programas</button>",
+      "css": ".ds-btn-outline { font-family: var(--font-sans); font-size: 0.875rem; font-weight: 600; height: 40px; padding: 0 16px; border-radius: var(--radius-md); border: none; cursor: pointer; transition: background-color .15s ease-out, transform .15s ease-out; background: var(--background); color: var(--primary); border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent); } .ds-btn-outline:hover { border-color: var(--primary); background: var(--brand-green-soft); } .ds-btn-outline:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }"
     },
     {
-      "name": "Input",
+      "name": "Campo de texto",
       "kind": "input",
       "refersTo": "input",
-      "description": "Campo de texto de formularios de inscripción y contacto.",
-      "html": "<input class=\"ds-input\" placeholder=\"Nombre completo\" />",
-      "css": ".ds-input { box-sizing:border-box; width:100%; height:36px; padding:4px 12px; border:1px solid var(--input); border-radius:6px; background:transparent; color:var(--foreground); font:400 14px/1.43 Karla, ui-sans-serif, system-ui, sans-serif; } .ds-input::placeholder { color:var(--muted-foreground); } .ds-input:focus-visible { outline:none; box-shadow:0 0 0 1px var(--ring); }"
+      "description": "Campo de formulario con borde Muted Sage.",
+      "html": "<label class=\"ds-field\"><span>Correo</span><input class=\"ds-input\" placeholder=\"nombre@correo.com\"></label>",
+      "css": ".ds-field { display: grid; gap: 6px; font-family: var(--font-sans); font-size: .875rem; font-weight: 600; color: var(--foreground); } .ds-input { height: 36px; padding: 4px 12px; border: 1px solid var(--input); border-radius: var(--radius-md); background: transparent; color: var(--foreground); font: 400 1rem var(--font-sans); } .ds-input::placeholder { color: var(--muted-foreground); } .ds-input:focus-visible { outline: none; box-shadow: 0 0 0 1px var(--ring); }"
     },
     {
-      "name": "Card",
-      "kind": "card",
-      "refersTo": "card-institucional",
-      "description": "Agrupa una unidad real (sede, programa, proyecto). Plano en reposo.",
-      "html": "<article class=\"ds-card\"><h3 class=\"ds-card-title\">Sede Cali</h3><p class=\"ds-card-text\">CR 96 45 119, Cali, Valle del Cauca.</p></article>",
-      "css": ".ds-card { box-sizing:border-box; padding:24px; border:1px solid var(--border); border-radius:12px; background:var(--card); color:var(--card-foreground); } .ds-card-title { margin:0 0 8px; font:700 20px/1.4 Newsreader, Georgia, serif; letter-spacing:-0.015em; } .ds-card-text { margin:0; font:400 16px/1.625 Karla, ui-sans-serif, system-ui, sans-serif; color:var(--muted-foreground); }"
-    },
-    {
-      "name": "Eyebrow",
+      "name": "Puertas del hero",
       "kind": "custom",
-      "refersTo": "label",
-      "description": "Etiqueta superior de sección, discreta.",
-      "html": "<span class=\"ds-eyebrow\">Nuestras sedes</span>",
-      "css": ".ds-eyebrow { display:inline-flex; align-items:center; gap:8px; font:600 12px/1.33 Karla, ui-sans-serif, system-ui, sans-serif; letter-spacing:0.06em; text-transform:uppercase; color:var(--brand-brown); }"
+      "refersTo": "",
+      "description": "Dos líneas-título de igual peso separadas por filetes de 1px Dark Spruce.",
+      "html": "<nav class=\"ds-doors\"><a href=\"#\">Quiero estudiar con beca<small>19 programas técnicos, becas de hasta el 90 %</small><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a><a href=\"#\">Quiero donar o aliarme<small>Donaciones, empresas y voluntariado</small><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></nav>",
+      "css": ".ds-doors { border-bottom: 1px solid var(--brand-green-deep); background: var(--background); } .ds-doors a { display: grid; grid-template-columns: 1fr auto; column-gap: 24px; align-items: center; padding: 20px; border-top: 1px solid var(--brand-green-deep); color: var(--brand-green-deep); font: 500 1.75rem/1.2 var(--font-display); text-decoration: none; transition: background-color .15s; } .ds-doors small { grid-row: 2; font: 400 .9375rem var(--font-sans); color: var(--muted-foreground); } .ds-doors svg { grid-row: 1 / span 2; grid-column: 2; transition: transform .15s; } .ds-doors a:hover { background: var(--surface); } .ds-doors a:hover svg { transform: translateX(4px); } .ds-doors a:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }"
     },
     {
-      "name": "Topbar",
-      "kind": "nav",
-      "refersTo": "topbar",
-      "description": "Barra superior institucional con contacto y accesos a portales.",
-      "html": "<div class=\"ds-topbar\"><span class=\"ds-dot\"></span><p class=\"ds-topbar-text\">Porque la educación no tiene fronteras.</p></div>",
-      "css": ".ds-topbar { display:flex; align-items:center; gap:8px; padding:6px 24px; background:var(--brand-green-deep); border-bottom:1px solid rgb(255 255 255 / .1); } .ds-dot { width:6px; height:6px; border-radius:9999px; background:var(--brand-gold); } .ds-topbar-text { margin:0; font:500 12px/1.33 Karla, ui-sans-serif, system-ui, sans-serif; letter-spacing:0.025em; color:var(--primary-foreground); }"
+      "name": "Tarjeta",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Solo para unidades reales: un proyecto, una sede, un programa.",
+      "html": "<article class=\"ds-card\"><h3>Sede Cali</h3><p>Formación técnica en alianza con instituciones educativas.</p></article>",
+      "css": ".ds-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 24px; color: var(--foreground); font-family: var(--font-sans); } .ds-card h3 { margin: 0 0 8px; font: 500 1.25rem/1.375 var(--font-display); color: var(--brand-green-deep); } .ds-card p { margin: 0; color: var(--muted-foreground); line-height: 1.625; }"
     },
     {
-      "name": "Status Badge",
+      "name": "Badge de estado",
       "kind": "chip",
-      "refersTo": "card-institucional",
-      "description": "Etiqueta de estado con tonos de éxito, aviso, peligro e información.",
-      "html": "<span class=\"ds-badge ds-badge-success\">Aprobado</span> <span class=\"ds-badge ds-badge-warning\">Pendiente</span>",
-      "css": ".ds-badge{display:inline-flex;align-items:center;border:1px solid;border-radius:6px;padding:2px 10px;font:600 12px/1.33 Karla,ui-sans-serif,system-ui,sans-serif}.ds-badge-success{background:var(--success-soft);color:var(--success-deep);border-color:var(--success-border)}.ds-badge-warning{background:var(--warning-soft);color:var(--warning-deep);border-color:var(--warning-border)}"
+      "refersTo": "",
+      "description": "Estado del sistema con fondo suave, borde y texto profundo del tono.",
+      "html": "<span class=\"ds-badge\">Aprobada</span>",
+      "css": ".ds-badge { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: var(--radius-md); border: 1px solid var(--success-border); background: var(--success-soft); color: var(--success-deep); font: 600 .75rem var(--font-sans); }"
     }
   ],
   "narrative": {
-    "northStar": "La casa abierta",
-    "overview": "FUNASF se presenta como una casa de puertas abiertas: un lugar firme, cálido y verificable donde cada país y cada proyecto es una habitación de la misma casa. El sistema combina un verde follaje profundo con un dorado miel de uso escaso, sobre un papel cálido, y una serif editorial para los titulares.\n\nEl tono es institucional y confiable, editorial y sobrio, esperanzador y cercano. La confianza viene de lo real: fotografía verdadera y datos con fuente; lo que aún no existe se marca como pendiente.",
+    "northStar": "El informe de campo",
+    "overview": "FUNASF se presenta como un informe de campo bien hecho: hechos con fuente, fotografía real de lugares y personas, y una estructura de líneas finas antes que de cajas. Cada país y cada proyecto entra al sitio como un capítulo más del mismo informe, escrito con la misma tinta. El sistema usa pocos colores a propósito: un Dark Spruce profundo como identidad, un Warm Ivory como papel, un Forest Green para los detalles y un dorado que aparece solo donde hay una oportunidad. FUNASF debe reconocerse aunque se vea una sola sección de la página.\n\nEl tono es **institucional y confiable, editorial y sobrio, esperanzador y cercano**. Puede sostener una página de beca, la ficha de un proyecto en Panamá o el informe de una comunidad con el mismo lenguaje. La confianza viene de lo verificable: lo que aún no existe se marca como pendiente en vez de maquillarse.\n\nRechazos confirmados: el aspecto de plantilla genérica de IA (rejillas de tarjetas idénticas, íconos en cuadritos, píldoras decorativas, brillos y gradientes difusos, hover en todo), la combinación crema, serif, verde bosque y dorado que hacía ver el sitio como hecho por IA, y la fotografía de stock o la ilustración plana sin contexto.",
     "keyCharacteristics": [
-      "Papel cálido, verde follaje como voz principal, dorado miel como señal de acción.",
-      "Serif editorial (Newsreader) para titulares, sans humanista (Karla) para el resto.",
-      "Plano por defecto: borde fino y fondo tonal en vez de sombra.",
-      "Componentes firmes y sobrios: esquinas moderadas, un botón dominante por vista.",
-      "Fotografía real y datos verificables antes que adorno."
+      "Pocos colores y siempre los mismos: Dark Spruce, Warm Ivory, Forest Green y Honey Gold, con tres neutros de soporte.",
+      "El dorado señala oportunidades (donar, becas, impacto) y nunca actúa como segundo color primario.",
+      "Serif editorial (Newsreader) en titulares y sans humanista (Karla) en el resto.",
+      "Filetes de 1px como estructura; plano por defecto, sin sombras en reposo.",
+      "Fotografía real y datos con fuente antes que adorno."
     ],
     "rules": [
       {
-        "name": "The One Voice Rule",
-        "body": "El verde follaje es la identidad; el dorado miel es una señal, no un fondo. El dorado aparece en una sola acción dominante por pantalla y en detalles puntuales.",
+        "name": "The Single Gold Rule",
+        "body": "El dorado no se convierte en un segundo color primario. Se reserva a donaciones y a lo que representa oportunidades o impacto. Si todo está destacado, nada está destacado.",
         "section": "colors"
       },
       {
-        "name": "The Warm Paper Rule",
-        "body": "El fondo de página nunca es blanco puro ni negro; el blanco solo existe como superficie de tarjeta.",
+        "name": "The Forest On Sand Rule",
+        "body": "Forest Green como texto solo va sobre Warm Ivory o blanco. Sobre Warm Sand queda en 3.97:1, así que ahí el texto menor de 24px va en Dark Spruce.",
         "section": "colors"
       },
       {
-        "name": "The Token Only Rule",
-        "body": "Ningún color fuera de las variables de marca; un color nuevo se agrega primero como token.",
+        "name": "The Recognizable Rule",
+        "body": "Pocos colores y siempre los mismos, para que FUNASF se reconozca en cualquier recorte de la página. Un color nuevo se declara primero como token y se justifica.",
+        "section": "colors"
+      },
+      {
+        "name": "The No Default Palette Rule",
+        "body": "Prohibido usar slate, gray, emerald, red, amber o blue de Tailwind; los neutros son los de arriba y los estados son los tokens de estado.",
         "section": "colors"
       },
       {
         "name": "The Smallest Readable Rule",
-        "body": "Ningún texto de lectura baja de 0.875rem; 0.75rem solo para etiquetas cortas y metadatos.",
+        "body": "Ningún texto de lectura baja de 0.875rem; 0.75rem solo para metadatos cortos.",
         "section": "typography"
       },
       {
         "name": "The Tabular Numbers Rule",
-        "body": "Cifras, teléfonos y fechas usan tabular-nums.",
+        "body": "Cifras, teléfonos y fechas usan `tabular-nums`.",
         "section": "typography"
       },
       {
         "name": "The Flat-By-Default Rule",
-        "body": "Una superficie en reposo no lleva sombra. Si necesitas jerarquía, usa fondo y borde, no elevación.",
+        "body": "Una superficie en reposo no lleva sombra. Si necesitas jerarquía, usa fondo y filete.",
         "section": "elevation"
       },
       {
-        "name": "The No Default Palette Rule",
-        "body": "Prohibido usar slate, gray, emerald, red, amber o blue de Tailwind: los neutros son los tonos cálidos y los estados son los tokens de estado.",
-        "section": "colors"
+        "name": "The Lines Before Boxes Rule",
+        "body": "La estructura se dibuja con filetes de 1px (las puertas del hero, las listas, los divisores de la banda de datos) antes que con tarjetas.",
+        "section": "shapes"
       }
     ],
     "dos": [
-      "Do usar solo tokens de color de marca; un color nuevo se declara primero como variable.",
-      "Do dejar un único botón dorado o primario dominante por vista.",
-      "Do usar fotografía real de actividades, personas y sedes; si falta, marcar como pendiente y no rellenar con stock.",
-      "Do variar la estructura entre secciones: listas abiertas, texto editorial, filetes y bandas de fondo, no solo rejillas de tarjetas.",
-      "Do anclar cada cifra a una fuente y a un contexto concreto, y mostrar el NIT como dato legal en el pie, no como métrica.",
-      "Do mantener text-wrap: balance en titulares, tabular-nums en cifras y foco visible en todo elemento interactivo.",
-      "Do dimensionar y comprimir imágenes (WebP, tamaños acordes al contenedor) y cargarlas de forma diferida salvo la principal."
+      "**Do** usar solo los tokens de color; un color nuevo se declara primero como variable.",
+      "**Do** dejar un único botón dominante por vista: Dark Spruce para la acción principal y Honey Gold solo cuando la acción es donar o una oportunidad.",
+      "**Do** escribir el texto pequeño sobre Warm Sand en Dark Spruce, nunca en Forest Green.",
+      "**Do** usar fotografía real de actividades, personas y sedes. Los duotonos actuales (`public/images/sedes/duotono-*.webp`) siguen teñidos con la paleta sepia anterior: el nuevo tono está pendiente.",
+      "**Do** anclar cada cifra a una fuente y un contexto, y dejar el NIT como dato legal en el pie.",
+      "**Do** mantener `text-wrap: balance` en titulares, `tabular-nums` en cifras y foco visible en todo elemento interactivo.",
+      "**Do** comprimir y dimensionar las imágenes (WebP, tamaño acorde al contenedor) y cargarlas de forma diferida salvo la principal."
     ],
     "donts": [
-      "Don't repetir tarjetas idénticas con borde y sombra para todo el contenido (card spam).",
-      "Don't poner un ícono dentro de un cuadrito tintado al inicio de cada tarjeta.",
-      "Don't añadir píldoras o insignias decorativas sin función informativa o de navegación; el ícono Sparkles queda fuera.",
-      "Don't usar gradientes morados, azules o difusos, ni brillos o halos de fondo.",
-      "Don't aplicar elevación o zoom de imagen al pasar el cursor como reflejo general; el hover se reserva a elementos interactivos y es un solo gesto coherente.",
-      "Don't escribir texto de lectura menor a 0.875rem ni usar tamaños de 9 a 11 px.",
-      "Don't introducir colores fuera de la paleta ni blanco puro como fondo de página.",
-      "Don't usar fotos de stock, ilustraciones planas genéricas ni imágenes escaneadas de baja calidad como protagonistas.",
-      "Don't mezclar radios de esquina distintos para el mismo tipo de componente en una misma vista.",
-      "Don't usar las paletas por defecto de Tailwind (slate, gray, emerald, red, amber, blue): usa neutros cálidos y tokens de estado.",
-      "Don't escribir a mano el trío fondo, texto y borde de un estado: usa Badge o tonoEstado.",
-      "Don't dejar componentes de librería sin uso en src/components/ui: se agrega cuando se necesita."
+      "**Don't** usar el dorado como fondo de secciones, en hovers genéricos ni en más de una acción por vista.",
+      "**Don't** usar Muted Sage para texto de lectura: queda en 3.76:1; usa Sage profundo.",
+      "**Don't** repetir tarjetas idénticas con borde y sombra para todo el contenido (*card spam*).",
+      "**Don't** poner un ícono dentro de un cuadrito tintado al inicio de cada tarjeta.",
+      "**Don't** añadir píldoras o insignias decorativas sin función informativa o de navegación.",
+      "**Don't** usar gradientes, brillos ni halos de fondo.",
+      "**Don't** aplicar elevación o zoom de imagen al pasar el cursor como reflejo general.",
+      "**Don't** escribir texto de lectura menor a 0.875rem.",
+      "**Don't** usar blanco puro como fondo de página: el blanco es solo para tarjetas, menús y diálogos.",
+      "**Don't** escribir a mano el trío fondo, texto y borde de un estado: usa `Badge` o `tonoEstado`.",
+      "**Don't** usar fotos de stock, ilustraciones planas genéricas ni imágenes escaneadas de baja calidad como protagonistas.",
+      "**Don't** mezclar radios distintos para el mismo tipo de componente en una misma vista."
     ]
   }
 }

@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
+  ClientOnly,
   Outlet,
   Link,
   createRootRouteWithContext,
@@ -8,13 +9,12 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import { reportLovableError } from "../lib/lovable-error-reporting";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { StudentPortalLayout } from "@/components/site/portal-estudiantil/StudentPortalLayout";
-import { isStudentSubdomain } from "@/lib/subdomain";
+import { useStudentSubdomain } from "@/hooks/useStudentSubdomain";
 import { AuthProvider } from "@/lib/auth-context";
 import { SiteSettingsProvider } from "@/lib/site-settings-context";
 import { Toaster } from "@/components/ui/sonner";
@@ -24,7 +24,7 @@ function NotFoundComponent() {
   return (
     <div className="bg-background flex min-h-[70dvh] items-center justify-center px-5 py-20">
       <div className="max-w-md text-center">
-        <p className="text-brand-brown text-sm font-semibold tabular-nums">Error 404</p>
+        <p className="text-brand-green-deep text-sm font-semibold tabular-nums">Error 404</p>
         <h1 className="text-brand-green-deep mt-2 text-4xl">Página no encontrada</h1>
         <p className="text-muted-foreground mt-3 text-base leading-relaxed">
           La página que buscas no existe o fue movida.
@@ -44,9 +44,6 @@ function NotFoundComponent() {
 
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
-  useEffect(() => {
-    reportLovableError(error, { source: "root error boundary" });
-  }, [error]);
 
   return (
     <div className="bg-background flex min-h-[70dvh] items-center justify-center px-5 py-20">
@@ -152,52 +149,11 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
-function ScrollToTop() {
-  const { pathname, hash } = useLocation();
-
-  useEffect(() => {
-    if (typeof window !== "undefined" && "scrollRestoration" in window.history) {
-      window.history.scrollRestoration = "manual";
-    }
-  }, []);
-
-  useEffect(() => {
-    if (hash) {
-      const elementId = hash.replace(/^#/, "");
-      const el = document.getElementById(elementId);
-      if (el) {
-        el.scrollIntoView({ behavior: "smooth" });
-      }
-      return;
-    }
-
-    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-  }, [pathname, hash]);
-
-  return null;
-}
-
-function serializeSearch(search: unknown): string {
-  if (typeof search === "string") return search;
-  if (search && typeof search === "object") {
-    const params = new URLSearchParams();
-    for (const [k, v] of Object.entries(search as Record<string, unknown>)) {
-      if (v != null) params.set(k, String(v));
-    }
-    return params.toString();
-  }
-  return "";
-}
-
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-  const { pathname, search } = useLocation();
+  const { pathname, searchStr } = useLocation();
   const isAdminRoute = pathname.startsWith("/admin") || pathname.startsWith("/docente");
-  const [isStudentSub, setIsStudentSub] = useState(false);
-
-  useEffect(() => {
-    setIsStudentSub(isStudentSubdomain(undefined, serializeSearch(search)));
-  }, [pathname, search]);
+  const { isStudentSub } = useStudentSubdomain(searchStr);
 
   const isStudentPortal = pathname.startsWith("/portal-estudiantil") || isStudentSub;
 
@@ -205,21 +161,20 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <SiteSettingsProvider>
         <AuthProvider>
-          <ScrollToTop />
           <Toaster position="top-right" richColors />
-          {isAdminRoute ? (
-            <Outlet />
-          ) : isStudentPortal ? (
-            <StudentPortalLayout>
-              {/* Dedicated Academic Intranet Layout */}
+          <ClientOnly>
+            {isAdminRoute ? (
               <Outlet />
-            </StudentPortalLayout>
-          ) : (
-            <SiteLayout>
-              {/* Public Foundation Website Layout */}
-              <Outlet />
-            </SiteLayout>
-          )}
+            ) : isStudentPortal ? (
+              <StudentPortalLayout>
+                <Outlet />
+              </StudentPortalLayout>
+            ) : (
+              <SiteLayout>
+                <Outlet />
+              </SiteLayout>
+            )}
+          </ClientOnly>
         </AuthProvider>
       </SiteSettingsProvider>
     </QueryClientProvider>

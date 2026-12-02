@@ -342,7 +342,7 @@ function Contacto() {
       <Section>
         <div className="border-brand-green-deep flex flex-col gap-6 border-t-2 pt-10 md:flex-row md:items-center md:justify-between">
           <div>
-            <p className="text-brand-brown text-sm font-semibold">Sede principal</p>
+            <p className="text-brand-green text-sm font-semibold">Sede principal</p>
             <h2 className="text-brand-green-deep mt-1 text-3xl">Cali, Valle del Cauca</h2>
             <p className="text-muted-foreground mt-2 text-base">{org.direccionPrincipal}</p>
           </div>

@@ -25,11 +25,7 @@ describe("Validación y Cálculos del Sistema Académico FUNASF", () => {
 
   describe("validarMallaPorcentajes", () => {
     it("debe validar correctamente mallas que suman exactamente 100%", () => {
-      const componentes = [
-        { porcentaje: 30 },
-        { porcentaje: 30 },
-        { porcentaje: 40 },
-      ];
+      const componentes = [{ porcentaje: 30 }, { porcentaje: 30 }, { porcentaje: 40 }];
       const resultado = validarMallaPorcentajes(componentes);
       expect(resultado.esValida).toBe(true);
       expect(resultado.suma).toBe(100);
@@ -37,10 +33,7 @@ describe("Validación y Cálculos del Sistema Académico FUNASF", () => {
     });
 
     it("debe indicar cuánto porcentaje falta si suma menos de 100%", () => {
-      const componentes = [
-        { porcentaje: 25 },
-        { porcentaje: 35 },
-      ];
+      const componentes = [{ porcentaje: 25 }, { porcentaje: 35 }];
       const resultado = validarMallaPorcentajes(componentes);
       expect(resultado.esValida).toBe(false);
       expect(resultado.suma).toBe(60);
@@ -48,10 +41,7 @@ describe("Validación y Cálculos del Sistema Académico FUNASF", () => {
     });
 
     it("debe indicar exceso si los porcentajes superan 100%", () => {
-      const componentes = [
-        { porcentaje: 60 },
-        { porcentaje: 50 },
-      ];
+      const componentes = [{ porcentaje: 60 }, { porcentaje: 50 }];
       const resultado = validarMallaPorcentajes(componentes);
       expect(resultado.esValida).toBe(false);
       expect(resultado.suma).toBe(110);

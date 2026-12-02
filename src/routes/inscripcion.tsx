@@ -116,7 +116,7 @@ function InscripcionPage() {
               <ol className="divide-border mt-5 divide-y">
                 {pasos.map((paso, idx) => (
                   <li key={paso.titulo} className="flex items-start gap-4 py-4">
-                    <span className="font-display text-brand-brown shrink-0 text-xl tabular-nums">
+                    <span className="font-display text-brand-green-deep shrink-0 text-xl tabular-nums">
                       {idx + 1}.
                     </span>
                     <div>

@@ -199,10 +199,10 @@ export function ProgramaForm({ initialData, isEdit }: ProgramaFormProps) {
             </Link>
           </Button>
           <div>
-            <h2 className="text-xl font-bold text-foreground">
+            <h2 className="text-xl font-semibold text-foreground">
               {isEdit ? `Editar: ${currentNombre || "Programa"}` : "Nuevo Programa Académico"}
             </h2>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               Define los contenidos informativos oficiales y condiciones de postulación.
             </p>
           </div>
@@ -237,7 +237,7 @@ export function ProgramaForm({ initialData, isEdit }: ProgramaFormProps) {
         <div className="space-y-6 lg:col-span-2">
           {/* Tarjeta Datos Básicos */}
           <div className="rounded-xl border border-border bg-card p-6 space-y-4">
-            <h3 className="font-semibold text-base text-foreground">Datos Básicos</h3>
+            <h3 className="font-sans font-semibold text-base text-foreground">Datos básicos</h3>
 
             <div className="space-y-2">
               <Label htmlFor="nombre">Nombre oficial del programa *</Label>
@@ -245,11 +245,11 @@ export function ProgramaForm({ initialData, isEdit }: ProgramaFormProps) {
                 id="nombre"
                 {...register("nombre")}
                 onChange={handleNombreChange}
-                placeholder="Ej. Auxiliar de Enfermería"
+                placeholder="Ej. Auxiliar de enfermería"
                 className="h-10 text-base"
               />
               {errors.nombre && (
-                <p className="text-xs text-destructive flex items-center gap-1">
+                <p className="text-sm text-destructive flex items-center gap-1">
                   <AlertCircle className="size-3" /> {errors.nombre.message}
                 </p>
               )}
@@ -265,19 +265,19 @@ export function ProgramaForm({ initialData, isEdit }: ProgramaFormProps) {
                   className="font-mono text-sm"
                 />
                 {errors.slug && (
-                  <p className="text-xs text-destructive flex items-center gap-1">
+                  <p className="text-sm text-destructive flex items-center gap-1">
                     <AlertCircle className="size-3" /> {errors.slug.message}
                   </p>
                 )}
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="categoriaId">Área de Formación</Label>
+                <Label htmlFor="categoriaId">Área de formación</Label>
                 <select
                   id="categoriaId"
                   {...register("categoriaId")}
                   onChange={(e) => handleCategoriaChange(e.target.value)}
-                  className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm "
+                  className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
                 >
                   {CATEGORIAS_PREDEFINIDAS.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -297,7 +297,7 @@ export function ProgramaForm({ initialData, isEdit }: ProgramaFormProps) {
                 placeholder="Resumen del enfoque y formación que ofrece el programa..."
               />
               {errors.descripcion && (
-                <p className="text-xs text-destructive flex items-center gap-1">
+                <p className="text-sm text-destructive flex items-center gap-1">
                   <AlertCircle className="size-3" /> {errors.descripcion.message}
                 </p>
               )}
@@ -312,7 +312,7 @@ export function ProgramaForm({ initialData, isEdit }: ProgramaFormProps) {
                 placeholder="Competencias que adquirirá el estudiante..."
               />
               {errors.objetivo && (
-                <p className="text-xs text-destructive flex items-center gap-1">
+                <p className="text-sm text-destructive flex items-center gap-1">
                   <AlertCircle className="size-3" /> {errors.objetivo.message}
                 </p>
               )}
@@ -323,8 +323,10 @@ export function ProgramaForm({ initialData, isEdit }: ProgramaFormProps) {
           <div className="rounded-xl border border-border bg-card p-6 space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="font-semibold text-base text-foreground">Perfil Ocupacional</h3>
-                <p className="text-xs text-muted-foreground">
+                <h3 className="font-sans font-semibold text-base text-foreground">
+                  Perfil ocupacional
+                </h3>
+                <p className="text-sm text-muted-foreground">
                   Campos laborales donde podrá desempeñarse el egresado.
                 </p>
               </div>
@@ -367,8 +369,10 @@ export function ProgramaForm({ initialData, isEdit }: ProgramaFormProps) {
           <div className="rounded-xl border border-border bg-card p-6 space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="font-semibold text-base text-foreground">Requisitos de Ingreso</h3>
-                <p className="text-xs text-muted-foreground">
+                <h3 className="font-sans font-semibold text-base text-foreground">
+                  Requisitos de ingreso
+                </h3>
+                <p className="text-sm text-muted-foreground">
                   Documentos o condiciones solicitadas para la inscripción.
                 </p>
               </div>
@@ -385,7 +389,7 @@ export function ProgramaForm({ initialData, isEdit }: ProgramaFormProps) {
             <div className="space-y-2.5">
               {requisitosFields.map((field, index) => (
                 <div key={field.id} className="flex items-center gap-2">
-                  <span className="size-2 rounded-full bg-brand-brown shrink-0 ml-1" />
+                  <span className="size-2 rounded-full bg-brand-green shrink-0 ml-1" />
                   <Input
                     {...register(`requisitos.${index}.value` as const)}
                     placeholder="Ej. Documento de identidad vigente"
@@ -412,14 +416,16 @@ export function ProgramaForm({ initialData, isEdit }: ProgramaFormProps) {
         <div className="space-y-6">
           {/* Publicación & Estado */}
           <div className="rounded-xl border border-border bg-card p-6 space-y-5">
-            <h3 className="font-semibold text-base text-foreground">Estado y Publicación</h3>
+            <h3 className="font-sans font-semibold text-base text-foreground">
+              Estado y publicación
+            </h3>
 
             <div className="flex items-center justify-between">
               <div>
                 <Label htmlFor="activo" className="font-medium">
-                  Programa Activo
+                  Programa activo
                 </Label>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-sm text-muted-foreground">
                   Visible en el catálogo y página de inicio
                 </p>
               </div>
@@ -435,7 +441,7 @@ export function ProgramaForm({ initialData, isEdit }: ProgramaFormProps) {
             <div className="space-y-2 pt-2 border-t border-border">
               <Label htmlFor="orden">Orden en el catálogo</Label>
               <Input id="orden" type="number" min={1} {...register("orden")} className="h-10" />
-              <p className="text-xs text-muted-foreground">
+              <p className="text-sm text-muted-foreground">
                 Determina la posición en la lista (1 = primero).
               </p>
             </div>
@@ -443,8 +449,10 @@ export function ProgramaForm({ initialData, isEdit }: ProgramaFormProps) {
 
           {/* Modalidades */}
           <div className="rounded-xl border border-border bg-card p-6 space-y-4">
-            <h3 className="font-semibold text-base text-foreground">Modalidades Disponibles</h3>
-            <p className="text-xs text-muted-foreground">
+            <h3 className="font-sans font-semibold text-base text-foreground">
+              Modalidades disponibles
+            </h3>
+            <p className="text-sm text-muted-foreground">
               Selecciona las modalidades aplicables para este programa.
             </p>
 
@@ -469,7 +477,7 @@ export function ProgramaForm({ initialData, isEdit }: ProgramaFormProps) {
               })}
             </div>
             {errors.modalidades && (
-              <p className="text-xs text-destructive flex items-center gap-1">
+              <p className="text-sm text-destructive flex items-center gap-1">
                 <AlertCircle className="size-3" /> {errors.modalidades.message}
               </p>
             )}
@@ -477,7 +485,9 @@ export function ProgramaForm({ initialData, isEdit }: ProgramaFormProps) {
 
           {/* Duración y Certificación */}
           <div className="rounded-xl border border-border bg-card p-6 space-y-4">
-            <h3 className="font-semibold text-base text-foreground">Condiciones Académicas</h3>
+            <h3 className="font-sans font-semibold text-base text-foreground">
+              Condiciones académicas
+            </h3>
 
             <div className="space-y-2">
               <Label htmlFor="duracion">Duración estimada</Label>

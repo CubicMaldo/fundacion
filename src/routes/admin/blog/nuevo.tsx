@@ -12,7 +12,7 @@ export const Route = createFileRoute("/admin/blog/nuevo")({
 function NuevoArticuloPage() {
   return (
     <AdminLayout
-      title="Nuevo Artículo de Blog"
+      title="Nuevo artículo"
       subtitle="Redacta y publica noticias o contenidos para la comunidad."
     >
       <div className="py-2">

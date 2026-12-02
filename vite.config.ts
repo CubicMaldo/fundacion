@@ -7,12 +7,17 @@
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
 const isVercel = Boolean(process.env["VERCEL"]);
+const phpApiUrl = process.env["PHP_API_URL"];
 
 export default defineConfig({
+  ...(phpApiUrl
+    ? { vite: { server: { proxy: { "/api": { target: phpApiUrl, changeOrigin: false } } } } }
+    : {}),
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
     server: { entry: "server" },
+    spa: { enabled: true },
   },
   nitro: isVercel
     ? {

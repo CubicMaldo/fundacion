@@ -10,6 +10,7 @@ export function MobileStickyBar() {
   if (
     pathname === "/inscripcion" ||
     pathname === "/contacto" ||
+    pathname.startsWith("/donar") ||
     pathname.startsWith("/portal-estudiantil") ||
     pathname.startsWith("/docente") ||
     pathname.startsWith("/admin")

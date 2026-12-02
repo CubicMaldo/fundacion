@@ -36,7 +36,7 @@ export function BlogContactoDirecto({ contacto, postTitulo }: BlogContactoDirect
     <section className="border-brand-green-deep bg-surface my-12 border-t-2 p-6 sm:p-8">
       <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
         <div className="max-w-xl space-y-2">
-          <p className="text-brand-brown text-sm font-semibold">Orientación directa</p>
+          <p className="text-brand-green text-sm font-semibold">Orientación directa</p>
           <h3 className="font-display text-brand-green-deep text-2xl">{tituloBloque}</h3>
           <p className="text-muted-foreground text-sm leading-relaxed">{descBloque}</p>
         </div>

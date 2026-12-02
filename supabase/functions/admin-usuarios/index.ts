@@ -50,10 +50,10 @@ Deno.serve(async (req: Request) => {
     } = await supabaseAdmin.auth.getUser(token);
 
     if (authErr || !callerUser) {
-      return new Response(
-        JSON.stringify({ error: "Sesión inválida o expirada." }),
-        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-      );
+      return new Response(JSON.stringify({ error: "Sesión inválida o expirada." }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
     const { data: callerProfile, error: profileErr } = await supabaseAdmin
@@ -64,7 +64,9 @@ Deno.serve(async (req: Request) => {
 
     if (profileErr || !callerProfile || callerProfile.rol !== "admin" || !callerProfile.activo) {
       return new Response(
-        JSON.stringify({ error: "Acceso denegado: se requieren permisos de Administrador activo." }),
+        JSON.stringify({
+          error: "Acceso denegado: se requieren permisos de Administrador activo.",
+        }),
         { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
     }
@@ -75,7 +77,9 @@ Deno.serve(async (req: Request) => {
     if (accion === "crear") {
       const nombreCompleto = String(body.nombre_completo ?? "").trim();
       const rol = String(body.rol ?? "estudiante").trim();
-      const documento = String(body.documento ?? "").replace(/\s+/g, "").trim();
+      const documento = String(body.documento ?? "")
+        .replace(/\s+/g, "")
+        .trim();
       const telefono = String(body.telefono ?? "").trim();
       const usuarioInput = String(body.usuario ?? "").trim();
       const passwordInput = String(body.password ?? "").trim();
@@ -84,22 +88,24 @@ Deno.serve(async (req: Request) => {
       const reutilizarExistente = Boolean(body.reutilizar_existente);
 
       if (!nombreCompleto) {
-        return new Response(
-          JSON.stringify({ error: "El nombre completo es obligatorio." }),
-          { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-        );
+        return new Response(JSON.stringify({ error: "El nombre completo es obligatorio." }), {
+          status: 400,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
       }
 
       if (!["admin", "editor", "docente", "estudiante"].includes(rol)) {
-        return new Response(
-          JSON.stringify({ error: "Rol inválido." }),
-          { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-        );
+        return new Response(JSON.stringify({ error: "Rol inválido." }), {
+          status: 400,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
       }
 
       if ((rol === "estudiante" || rol === "docente") && !documento) {
         return new Response(
-          JSON.stringify({ error: "El número de documento es obligatorio para docentes y estudiantes." }),
+          JSON.stringify({
+            error: "El número de documento es obligatorio para docentes y estudiantes.",
+          }),
           { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
         );
       }
@@ -145,7 +151,9 @@ Deno.serve(async (req: Request) => {
           }
 
           return new Response(
-            JSON.stringify({ error: `Ya existe un usuario registrado con el documento ${documento}.` }),
+            JSON.stringify({
+              error: `Ya existe un usuario registrado con el documento ${documento}.`,
+            }),
             { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
           );
         }
@@ -220,13 +228,11 @@ Deno.serve(async (req: Request) => {
 
       let matriculado = false;
       if (cursoId && rol === "estudiante") {
-        const { error: matErr } = await supabaseAdmin
-          .from("matriculas")
-          .insert({
-            estudiante_id: createdAuth.user.id,
-            curso_id: cursoId,
-            estado: "cursando",
-          });
+        const { error: matErr } = await supabaseAdmin.from("matriculas").insert({
+          estudiante_id: createdAuth.user.id,
+          curso_id: cursoId,
+          estado: "cursando",
+        });
         matriculado = !matErr;
       }
 
@@ -255,13 +261,17 @@ Deno.serve(async (req: Request) => {
     if (accion === "actualizar") {
       const userId = String(body.id ?? "").trim();
       if (!userId) {
-        return new Response(
-          JSON.stringify({ error: "Falta el ID del usuario." }),
-          { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-        );
+        return new Response(JSON.stringify({ error: "Falta el ID del usuario." }), {
+          status: 400,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
       }
 
-      if (body.documento !== undefined && body.documento !== null && String(body.documento).trim() !== "") {
+      if (
+        body.documento !== undefined &&
+        body.documento !== null &&
+        String(body.documento).trim() !== ""
+      ) {
         const cleanDoc = String(body.documento).replace(/\s+/g, "").trim();
         const { data: dupDoc } = await supabaseAdmin
           .from("perfiles")
@@ -314,20 +324,26 @@ Deno.serve(async (req: Request) => {
       }
 
       if (Object.keys(authUpdates).length > 0) {
-        const { error: authUpdateErr } = await supabaseAdmin.auth.admin.updateUserById(userId, authUpdates);
+        const { error: authUpdateErr } = await supabaseAdmin.auth.admin.updateUserById(
+          userId,
+          authUpdates,
+        );
         if (authUpdateErr) {
-          return new Response(
-            JSON.stringify({ error: authUpdateErr.message }),
-            { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-          );
+          return new Response(JSON.stringify({ error: authUpdateErr.message }), {
+            status: 400,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
         }
       }
 
       const perfilUpdates: Record<string, unknown> = {};
-      if (body.nombre_completo !== undefined) perfilUpdates.nombre_completo = String(body.nombre_completo).trim();
+      if (body.nombre_completo !== undefined)
+        perfilUpdates.nombre_completo = String(body.nombre_completo).trim();
       if (body.rol !== undefined) perfilUpdates.rol = body.rol;
-      if (body.documento !== undefined) perfilUpdates.documento = String(body.documento).replace(/\s+/g, "").trim() || null;
-      if (body.telefono !== undefined) perfilUpdates.telefono = String(body.telefono).trim() || null;
+      if (body.documento !== undefined)
+        perfilUpdates.documento = String(body.documento).replace(/\s+/g, "").trim() || null;
+      if (body.telefono !== undefined)
+        perfilUpdates.telefono = String(body.telefono).trim() || null;
       if (typeof body.activo === "boolean") perfilUpdates.activo = body.activo;
 
       if (Object.keys(perfilUpdates).length > 0) {
@@ -337,28 +353,28 @@ Deno.serve(async (req: Request) => {
           .eq("id", userId);
 
         if (dbErr) {
-          return new Response(
-            JSON.stringify({ error: dbErr.message }),
-            { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-          );
+          return new Response(JSON.stringify({ error: dbErr.message }), {
+            status: 400,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
         }
       }
 
-      return new Response(
-        JSON.stringify({ ok: true }),
-        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-      );
+      return new Response(JSON.stringify({ ok: true }), {
+        status: 200,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
-    return new Response(
-      JSON.stringify({ error: `Acción desconocida: ${accion}` }),
-      { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-    );
+    return new Response(JSON.stringify({ error: `Acción desconocida: ${accion}` }), {
+      status: 400,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Error interno del servidor";
-    return new Response(
-      JSON.stringify({ error: msg }),
-      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-    );
+    return new Response(JSON.stringify({ error: msg }), {
+      status: 500,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
   }
 });

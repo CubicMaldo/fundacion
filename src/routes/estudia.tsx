@@ -142,8 +142,8 @@ function Estudia() {
             </ul>
           </div>
 
-          <div className="border-brand-brown border-t-2 pt-6">
-            <h3 className="text-brand-brown text-2xl">Formación y certificación</h3>
+          <div className="border-brand-green border-t-2 pt-6">
+            <h3 className="text-brand-green text-2xl">Formación y certificación</h3>
             <p className="text-foreground mt-4 text-base leading-relaxed">
               {formacionAcademica.comoFunciona[0]}
             </p>

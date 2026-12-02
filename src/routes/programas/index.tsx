@@ -97,7 +97,7 @@ function ProgramasIndexComponent() {
             <ol className="divide-border mt-4 divide-y">
               {formacionAcademica.comoFunciona.map((item, idx) => (
                 <li key={item} className="flex items-start gap-4 py-4 text-base leading-relaxed">
-                  <span className="text-brand-brown font-display shrink-0 text-xl tabular-nums">
+                  <span className="text-brand-green-deep font-display shrink-0 text-xl tabular-nums">
                     {idx + 1}.
                   </span>
                   <span className="text-foreground">{item}</span>
@@ -111,7 +111,7 @@ function ProgramasIndexComponent() {
       <Section>
         <div className="border-brand-green-deep grid gap-8 border-t-2 pt-10 lg:grid-cols-2 lg:items-center lg:gap-16">
           <div>
-            <p className="text-brand-brown text-sm font-semibold">{becas.porcentaje}</p>
+            <p className="text-brand-green text-sm font-semibold">{becas.porcentaje}</p>
             <h2 className="text-brand-green-deep mt-2 text-3xl md:text-4xl">{becas.titulo}</h2>
             <p className="text-muted-foreground mt-3 text-base leading-relaxed">
               {becas.intro} {becas.aclaracion}

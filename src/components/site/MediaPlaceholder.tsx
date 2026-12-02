@@ -17,7 +17,7 @@ export function MediaPlaceholder({
       className={cn(
         "flex h-full min-h-60 w-full flex-col items-center justify-center gap-3 rounded-xl border border-dashed p-6 text-center",
         tone === "light"
-          ? "border-border-strong bg-surface text-brand-brown"
+          ? "border-border-strong bg-surface text-brand-green"
           : "border-primary-foreground/30 bg-primary-foreground/5 text-foliage-mist",
         className,
       )}

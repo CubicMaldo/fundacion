@@ -133,7 +133,7 @@ export function ImageUploader({
         <button
           type="button"
           onClick={() => setShowManualUrl(!showManualUrl)}
-          className="text-xs text-brand-green hover:text-brand-green-deep hover:underline flex items-center gap-1"
+          className="text-sm text-brand-green hover:text-brand-green-deep hover:underline flex items-center gap-1"
         >
           <Link2 className="size-3" />
           {showManualUrl ? "Subir archivo" : "Pegar URL externa"}
@@ -146,9 +146,9 @@ export function ImageUploader({
             value={value}
             onChange={(e) => onChange(e.target.value)}
             placeholder="https://ejemplo.com/imagen.jpg o https://images.unsplash.com/..."
-            className="font-mono text-xs"
+            className="font-mono text-sm"
           />
-          <p className="text-xs text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             Ingresa una URL directa a una imagen pública en internet.
           </p>
         </div>
@@ -170,7 +170,7 @@ export function ImageUploader({
               variant="destructive"
               size="sm"
               onClick={handleRemove}
-              className="h-8 gap-1.5 shadow-md"
+              className="gap-1.5"
             >
               <X className="size-3.5" /> Quitar imagen
             </Button>
@@ -179,7 +179,7 @@ export function ImageUploader({
               variant="secondary"
               size="sm"
               onClick={() => fileInputRef.current?.click()}
-              className="h-8 gap-1.5 shadow-md"
+              className="gap-1.5"
             >
               <UploadCloud className="size-3.5" /> Cambiar
             </Button>
@@ -207,7 +207,7 @@ export function ImageUploader({
             disabled={uploading}
           />
           <div className="flex flex-col items-center justify-center gap-2">
-            <div className="size-10 rounded-full bg-brand-green/10 text-brand-green flex items-center justify-center">
+            <div className="text-brand-green-deep flex size-10 items-center justify-center">
               {uploading ? (
                 <Loader2 className="size-5 animate-spin" />
               ) : (
@@ -220,13 +220,13 @@ export function ImageUploader({
                   ? "Subiendo imagen a Supabase..."
                   : "Haz clic para subir o arrastra una imagen aquí"}
               </p>
-              <p className="text-xs text-muted-foreground mt-0.5">{helperText}</p>
+              <p className="text-sm text-muted-foreground mt-0.5">{helperText}</p>
             </div>
           </div>
         </div>
       )}
 
-      {errorMsg && <p className="text-xs text-destructive mt-1 font-medium">{errorMsg}</p>}
+      {errorMsg && <p className="text-sm text-destructive mt-1 font-medium">{errorMsg}</p>}
     </div>
   );
 }

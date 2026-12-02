@@ -142,7 +142,7 @@ function DetallePrograma() {
               <ol className="divide-border mt-5 divide-y">
                 {programa.requisitos.map((req, index) => (
                   <li key={req} className="flex items-start gap-4 py-3.5 text-base">
-                    <span className="font-display text-brand-brown shrink-0 text-lg tabular-nums">
+                    <span className="font-display text-brand-green shrink-0 text-lg tabular-nums">
                       {index + 1}.
                     </span>
                     <span className="text-foreground">{req}</span>
@@ -151,7 +151,7 @@ function DetallePrograma() {
               </ol>
             </section>
 
-            <section className="border-brand-brown bg-surface border-t-2 p-6 md:p-8">
+            <section className="border-brand-green bg-surface border-t-2 p-6 md:p-8">
               <h2 className="text-brand-green-deep text-xl md:text-2xl">
                 Certificación y titulación oficial
               </h2>
@@ -169,7 +169,7 @@ function DetallePrograma() {
 
           <aside className="lg:sticky lg:top-28">
             <div className="border-brand-green-deep bg-surface border-t-2 p-6">
-              <p className="text-brand-brown text-sm font-semibold">Oportunidad de estudio</p>
+              <p className="text-brand-green text-sm font-semibold">Oportunidad de estudio</p>
               <p className="font-display text-brand-green-deep mt-1 text-3xl">Beca de hasta 90 %</p>
               <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
                 Sujeta a disponibilidad, requisitos y condiciones de la convocatoria vigente.
@@ -217,7 +217,7 @@ function DetallePrograma() {
           <section className="border-brand-green-deep mt-20 border-t-2 pt-10">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <p className="text-brand-brown text-sm font-semibold">{programa.categoria}</p>
+                <p className="text-brand-green text-sm font-semibold">{programa.categoria}</p>
                 <h2 className="text-brand-green-deep mt-1 text-2xl md:text-3xl">
                   Otros programas en esta área
                 </h2>

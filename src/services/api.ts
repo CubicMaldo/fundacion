@@ -733,7 +733,9 @@ export async function crearInscripcion(
   }
 
   // Notificación de respaldo asíncrona a Hostinger
-  notificarEndpointHostinger("inscripcion", input as unknown as Record<string, unknown>).catch(() => {});
+  notificarEndpointHostinger("inscripcion", input as unknown as Record<string, unknown>).catch(
+    () => {},
+  );
 
   if (!isSupabaseAvailable()) {
     const backupEnviado = await notificarEndpointHostinger(
@@ -819,7 +821,9 @@ export async function enviarMensajeContacto(
   }
 
   // Notificación de respaldo asíncrona a Hostinger
-  notificarEndpointHostinger("contacto", input as unknown as Record<string, unknown>).catch(() => {});
+  notificarEndpointHostinger("contacto", input as unknown as Record<string, unknown>).catch(
+    () => {},
+  );
 
   if (!isSupabaseAvailable()) {
     const backupEnviado = await notificarEndpointHostinger(
@@ -1191,7 +1195,9 @@ export function getCategorizedPrograms(programas: ProgramaAcademico[]): Categori
 
   // Retornar solo categorías que tengan al menos 1 programa
   const result = Array.from(map.values()).filter((cat) => cat.programas.length > 0);
-  return result.length > 0 ? (result as CategoriaProgramas[]) : (funasfData.categoriasProgramas as CategoriaProgramas[]);
+  return result.length > 0
+    ? (result as CategoriaProgramas[])
+    : (funasfData.categoriasProgramas as CategoriaProgramas[]);
 }
 
 export async function getOrganizationData(): Promise<Organization> {
