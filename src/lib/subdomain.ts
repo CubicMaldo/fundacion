@@ -1,7 +1,7 @@
 /**
  * Subdomain detection and routing helpers for FUNASF Student Portal
  * Supports:
- * - Production: estudiantes.edufunasf.org, portal.edufunasf.org
+ * - Production: estudiantes.funasf.org, portal.funasf.org
  * - Local development: estudiantes.localhost:8080, portal.localhost:8080
  * - Query param override: ?subdomain=estudiantes (great for previewing directly)
  */

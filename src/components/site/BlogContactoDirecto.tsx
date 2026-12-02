@@ -1,109 +1,84 @@
 import { Link } from "@tanstack/react-router";
-import {
-  MessageCircle,
-  Phone,
-  Mail,
-  GraduationCap,
-  ExternalLink,
-  ShieldCheck,
-} from "lucide-react";
+import { ExternalLink, Mail, MessageCircle, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { org, telefonoPrincipal } from "@/data/funasf";
+import { useSiteSettings } from "@/lib/site-settings-context";
+import { formatColPhoneDisplay, toTelHref, toWhatsAppHref } from "@/lib/format";
 import type { InfoContactoPost } from "@/services/api";
 
 export interface BlogContactoDirectoProps {
   contacto?: InfoContactoPost | null | undefined;
   postTitulo: string;
-  categoria?: string | undefined;
 }
 
-function cleanPhoneForWa(phone: string): string {
-  const digits = phone.replace(/\D/g, "");
-  if (!digits) return "573135779384";
-  return digits.startsWith("57") ? digits : `57${digits}`;
-}
+export function BlogContactoDirecto({ contacto, postTitulo }: BlogContactoDirectoProps) {
+  const { settings } = useSiteSettings();
 
-export function BlogContactoDirecto({ contacto, postTitulo, categoria }: BlogContactoDirectoProps) {
-  // Si expresamente está desactivado en la configuración del post
   if (contacto && contacto.activo === false) {
     return null;
   }
 
-  // Valores dinámicos con respaldo institucional
-  const tituloBloque = contacto?.titulo || "Orientación y Admisiones FUNASF";
+  const tituloBloque = contacto?.titulo || "Orientación y admisiones FUNASF";
   const descBloque =
     contacto?.descripcion ||
-    "¿Te interesa este programa o deseas postularte a beneficios de beca? Nuestro equipo te acompaña en cada paso.";
-  const waNumero = contacto?.whatsapp ? cleanPhoneForWa(contacto.whatsapp) : "573135779384";
-  const waMensaje = encodeURIComponent(
+    "¿Te interesa este programa o deseas postularte a una beca? Nuestro equipo te acompaña en cada paso.";
+
+  const waTelefono = contacto?.whatsapp || settings.contacto.telefonoPrincipal;
+  const waMensaje =
     contacto?.mensajeWhatsapp ||
-      `Hola FUNASF, estuve leyendo el artículo "${postTitulo}" y me gustaría recibir más información.`,
-  );
-  const waHref = `https://wa.me/${waNumero}?text=${waMensaje}`;
-  const telBloque = contacto?.telefono || telefonoPrincipal;
-  const telHref = `tel:+${telBloque.replace(/\D/g, "")}`;
-  const correoBloque = contacto?.correo || org.correo;
+    `Hola FUNASF, estuve leyendo el artículo "${postTitulo}" y me gustaría recibir más información.`;
+  const waHref = toWhatsAppHref(waTelefono, waMensaje);
+
+  const telBloque = contacto?.telefono || settings.contacto.telefonoPrincipal;
+  const correoBloque = contacto?.correo || settings.org.correo;
   const enlaceExterno = contacto?.enlacePostulacion;
 
   return (
-    <section className="my-10 rounded-2xl border border-brand-green/20 bg-gradient-to-br from-emerald-500/5 via-brand-green/5 to-amber-500/5 p-6 sm:p-8 shadow-xs">
+    <section className="border-brand-green-deep bg-surface my-12 border-t-2 p-6 sm:p-8">
       <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-        <div className="max-w-2xl space-y-3">
-          <div className="inline-flex items-center gap-2 rounded-full bg-brand-green/10 px-3 py-1 text-xs font-semibold text-brand-green">
-            <MessageCircle className="size-3.5" />
-            <span>Canal Directo de Orientación</span>
-          </div>
-          <h3 className="font-display text-2xl font-bold text-foreground">
-            {tituloBloque}
-          </h3>
-          <p className="text-sm text-muted-foreground leading-relaxed">
-            {descBloque}
-          </p>
+        <div className="max-w-xl space-y-2">
+          <p className="text-brand-green text-sm font-semibold">Orientación directa</p>
+          <h3 className="font-display text-brand-green-deep text-2xl">{tituloBloque}</h3>
+          <p className="text-muted-foreground text-sm leading-relaxed">{descBloque}</p>
         </div>
 
-        <div className="flex flex-col sm:flex-row lg:flex-col gap-2.5 shrink-0">
-          <Button
-            asChild
-            className="bg-brand-green hover:bg-brand-green-deep text-white font-semibold shadow-xs"
-          >
+        <div className="flex shrink-0 flex-col gap-2.5 sm:flex-row lg:flex-col">
+          <Button asChild variant="gold">
             <a href={waHref} target="_blank" rel="noreferrer">
-              <MessageCircle className="size-4 mr-2" />
-              WhatsApp Directo
+              <MessageCircle aria-hidden="true" strokeWidth={1.5} className="size-4" />
+              Escribir por WhatsApp
             </a>
           </Button>
 
           {enlaceExterno ? (
-            <Button asChild variant="outline" className="border-border">
+            <Button asChild variant="outline">
               <a href={enlaceExterno} target="_blank" rel="noreferrer">
-                <ExternalLink className="size-4 mr-2" />
-                Formulario Oficial
+                <ExternalLink aria-hidden="true" strokeWidth={1.5} className="size-4" />
+                Formulario externo
               </a>
             </Button>
           ) : (
-            <Button asChild variant="outline" className="border-brand-green/30 text-brand-green-deep hover:bg-brand-green/10">
-              <Link to="/inscripcion">
-                <GraduationCap className="size-4 mr-2" />
-                Postularme a Beca
-              </Link>
+            <Button asChild variant="outline">
+              <Link to="/inscripcion">Postularme a beca</Link>
             </Button>
           )}
         </div>
       </div>
 
-      {/* Canales secundarios */}
-      <div className="mt-6 pt-5 border-t border-border/60 flex flex-wrap items-center gap-y-2 gap-x-6 text-xs text-muted-foreground">
-        <a href={telHref} className="inline-flex items-center gap-1.5 hover:text-foreground">
-          <Phone className="size-3.5 text-brand-green" />
-          <span>{telBloque}</span>
+      <div className="border-border text-muted-foreground mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 border-t pt-5 text-sm">
+        <a
+          href={toTelHref(telBloque)}
+          className="hover:text-brand-green-deep inline-flex items-center gap-2 tabular-nums transition-colors"
+        >
+          <Phone aria-hidden="true" strokeWidth={1.5} className="size-4" />
+          <span>{formatColPhoneDisplay(telBloque)}</span>
         </a>
-        <a href={`mailto:${correoBloque}`} className="inline-flex items-center gap-1.5 hover:text-foreground">
-          <Mail className="size-3.5 text-brand-green" />
+        <a
+          href={`mailto:${correoBloque}`}
+          className="hover:text-brand-green-deep inline-flex items-center gap-2 transition-colors"
+        >
+          <Mail aria-hidden="true" strokeWidth={1.5} className="size-4" />
           <span>{correoBloque}</span>
         </a>
-        <span className="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400">
-          <ShieldCheck className="size-3.5" />
-          <span>Atención Institucional FUNASF</span>
-        </span>
       </div>
     </section>
   );

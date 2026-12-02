@@ -2,14 +2,6 @@
 @source "../src";
 @import "tw-animate-css";
 
-@custom-variant dark (&:is(.dark *));
-
-/*
- * FUNASF — Sistema de diseño institucional.
- * Paleta de marca: verde, marrón y blanco (fondo cálido).
- * Todos los colores en oklch y expuestos como tokens semánticos.
- */
-
 @theme inline {
   --radius-sm: 0.25rem;
   --radius-md: 0.375rem;
@@ -46,9 +38,6 @@
   --color-brand-green: var(--brand-green);
   --color-brand-green-deep: var(--brand-green-deep);
   --color-brand-green-soft: var(--brand-green-soft);
-  --color-brand-brown: var(--brand-brown);
-  --color-brand-brown-soft: var(--brand-brown-soft);
-  --color-brand-cream: var(--brand-brown-soft);
   --color-brand-sand: var(--brand-sand);
   --color-brand-gold: var(--brand-gold);
   --color-brand-gold-light: var(--brand-gold-light);
@@ -56,6 +45,30 @@
   --color-brand-gold-on-dark: var(--brand-gold-on-dark);
   --color-surface: var(--surface);
   --color-surface-strong: var(--surface-strong);
+  --color-border-strong: var(--border-strong);
+  --color-foliage-mist: var(--foliage-mist);
+
+  /* Estados: cada tono tiene fondo suave, borde, color base y tinta profunda */
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-success-border: var(--success-border);
+  --color-success-deep: var(--success-deep);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-border: var(--warning-border);
+  --color-warning-deep: var(--warning-deep);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-border: var(--danger-border);
+  --color-danger-deep: var(--danger-deep);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-info-border: var(--info-border);
+  --color-info-deep: var(--info-deep);
+
+  /* Marca de WhatsApp: solo para su acción */
+  --color-whatsapp: var(--whatsapp);
+  --color-whatsapp-deep: var(--whatsapp-deep);
 
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
@@ -75,67 +88,87 @@
 :root {
   --radius: 0.5rem;
 
-  --background: oklch(0.988 0.006 95);
-  --foreground: oklch(0.225 0.028 148);
+  --background: #faf8f3;
+  --foreground: #252c29;
 
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.245 0.028 148);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.245 0.028 148);
+  --card: #ffffff;
+  --card-foreground: #252c29;
+  --popover: #ffffff;
+  --popover-foreground: #252c29;
 
-  --primary: #285d3d;
-  --primary-foreground: oklch(0.985 0.01 95);
+  --primary: #064e3b;
+  --primary-foreground: #faf8f3;
 
-  --secondary: oklch(0.95 0.022 88);
-  --secondary-foreground: #285d3d;
+  --secondary: #e8e5dc;
+  --secondary-foreground: #064e3b;
 
-  --muted: oklch(0.958 0.012 92);
-  --muted-foreground: oklch(0.43 0.025 125);
+  --muted: #e8e5dc;
+  --muted-foreground: #56665b;
 
-  --accent: #d69d30;
-  --accent-foreground: #152b1d;
+  --accent: #e8e5dc;
+  --accent-foreground: #064e3b;
 
   --destructive: oklch(0.55 0.2 27);
-  --destructive-foreground: oklch(0.985 0.01 95);
+  --destructive-foreground: #faf8f3;
 
-  --border: oklch(0.885 0.02 91);
-  --input: oklch(0.885 0.02 91);
-  --ring: #285d3d;
+  --border: #dbd7cb;
+  --input: #718477;
+  --ring: #064e3b;
 
-  /* Marca */
-  --brand-green: #285d3d;
-  --brand-green-deep: #193f28;
-  --brand-green-soft: #eaf2ec;
-  --brand-brown: #854d0e;
-  --brand-brown-soft: #fbf5ea;
-  --brand-sand: oklch(0.962 0.022 86);
-  --brand-gold: #d69d30;
-  --brand-gold-light: #e3b14d;
+  --brand-green: #087f5b;
+  --brand-green-deep: #064e3b;
+  --brand-green-soft: #e4f0ea;
+  --brand-sand: #e8e5dc;
+  --brand-gold: #d9a02e;
+  --brand-gold-light: #e3b350;
   --brand-gold-deep: #854d0e;
-  --brand-gold-on-dark: #fad074;
-  --surface: oklch(0.976 0.011 92);
-  --surface-strong: oklch(0.95 0.021 88);
+  --brand-gold-on-dark: #f2c46a;
+  --surface: #e8e5dc;
+  --surface-strong: #e8e5dc;
+  --border-strong: #718477;
+  --foliage-mist: #e8e5dc;
 
-  --gradient-hero: linear-gradient(135deg, #173b24 0%, #285d3d 62%, #3f4b1e 100%);
-  --gradient-soft: linear-gradient(160deg, oklch(0.982 0.012 95) 0%, #eaf2ec 100%);
+  --success: #087f5b;
+  --success-soft: #e4f0ea;
+  --success-border: #9fc8b6;
+  --success-deep: #064e3b;
+  --warning: oklch(0.62 0.13 75);
+  --warning-soft: oklch(0.965 0.04 85);
+  --warning-border: oklch(0.85 0.09 85);
+  --warning-deep: #854d0e;
+  --danger: oklch(0.55 0.2 27);
+  --danger-soft: oklch(0.965 0.025 25);
+  --danger-border: oklch(0.85 0.07 25);
+  --danger-deep: oklch(0.4 0.14 27);
+  --info: oklch(0.5 0.1 245);
+  --info-soft: oklch(0.965 0.02 240);
+  --info-border: oklch(0.85 0.05 240);
+  --info-deep: oklch(0.38 0.09 245);
+
+  --whatsapp: #25d366;
+  --whatsapp-deep: #128c7e;
+
   --shadow-soft: 0 1px 3px 0 oklch(0.2 0.03 148 / 0.05), 0 1px 2px -1px oklch(0.2 0.03 148 / 0.04);
   --shadow-lift:
     0 4px 12px -2px oklch(0.2 0.03 148 / 0.08), 0 2px 4px -2px oklch(0.2 0.03 148 / 0.04);
+  --shadow-float:
+    0 14px 28px -6px oklch(0.08 0.025 155 / 0.44), 0 6px 12px -3px oklch(0.1 0.025 155 / 0.34),
+    0 2px 4px 0 oklch(0.08 0.025 155 / 0.24), inset 0 1px 0 oklch(0.98 0.01 85 / 0.14);
 
-  --chart-1: #285d3d;
-  --chart-2: #d69d30;
-  --chart-3: #d69d30;
-  --chart-4: #193f28;
-  --chart-5: oklch(0.6 0.05 120);
+  --chart-1: #064e3b;
+  --chart-2: #087f5b;
+  --chart-3: #d9a02e;
+  --chart-4: #718477;
+  --chart-5: #252c29;
 
-  --sidebar: oklch(0.975 0.013 92);
-  --sidebar-foreground: oklch(0.245 0.028 148);
-  --sidebar-primary: #285d3d;
-  --sidebar-primary-foreground: oklch(0.985 0.01 95);
-  --sidebar-accent: #eaf2ec;
-  --sidebar-accent-foreground: #193f28;
-  --sidebar-border: oklch(0.9 0.018 92);
-  --sidebar-ring: #285d3d;
+  --sidebar: #e8e5dc;
+  --sidebar-foreground: #252c29;
+  --sidebar-primary: #064e3b;
+  --sidebar-primary-foreground: #faf8f3;
+  --sidebar-accent: #e4f0ea;
+  --sidebar-accent-foreground: #064e3b;
+  --sidebar-border: #dbd7cb;
+  --sidebar-ring: #064e3b;
 }
 
 @layer base {
@@ -163,9 +196,16 @@
   h4,
   h5 {
     font-family: var(--font-display);
-    font-weight: 600;
-    letter-spacing: -0.015em;
+    font-weight: 500;
+    letter-spacing: -0.01em;
     text-wrap: balance;
+  }
+
+  select.appearance-none {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    background-image: none;
   }
 
   img:not([src$=".svg"]) {
@@ -179,7 +219,6 @@
   }
 
   .surface-hero :focus-visible,
-  footer :focus-visible,
   .bg-brand-green-deep :focus-visible,
   .bg-brand-green :focus-visible {
     outline-color: var(--brand-gold-on-dark);
@@ -204,18 +243,6 @@
   }
 }
 
-/* Etiqueta de sección */
-@utility eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--color-brand-brown);
-}
-
 /* Espaciado vertical de secciones (Ritmo) */
 @utility section-spacing {
   padding-block: 4rem;
@@ -225,54 +252,111 @@
   }
 }
 
-/* Superficie de tarjeta institucional */
+/* Superficie de tarjeta institucional (usar solo para unidades discretas reales) */
 @utility card-institucional {
   background-color: var(--color-card);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
   padding: 1.5rem;
-  box-shadow: var(--shadow-soft);
-  transition:
-    border-color 0.25s ease-out,
-    box-shadow 0.25s ease-out,
-    transform 0.25s ease-out;
+  transition: border-color 0.15s ease-out;
 
-  &:hover {
-    border-color: color-mix(in oklab, var(--color-brand-green) 45%, var(--color-border));
-    box-shadow: var(--shadow-lift);
-    transform: translateY(-2px);
+  &:is(a):hover {
+    border-color: color-mix(in oklab, var(--color-brand-green) 55%, var(--color-border));
   }
 }
 
 @utility surface-hero {
-  background-image: var(--gradient-hero);
+  background-color: var(--brand-green-deep);
 }
 
 @utility surface-soft {
-  background-image: var(--gradient-soft);
+  background-color: var(--surface);
 }
 
 @utility text-balance-pretty {
   text-wrap: pretty;
 }
 
-/* Animación suave de entrada */
-@utility fade-up {
-  animation: funasf-fade-up 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+.hero-frontera {
+  animation: frontera-trazo 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.35s both;
+
+  & path {
+    fill: none;
+    stroke: var(--brand-green);
+    stroke-width: 3;
+    stroke-linecap: round;
+    opacity: 0;
+    animation: frontera-desata 1s cubic-bezier(0.55, 0, 0.45, 1) 1.45s both;
+  }
 }
 
-@keyframes funasf-fade-up {
+.hero-umbral::before,
+.hero-umbrales::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  height: 1px;
+  background-color: var(--brand-green-deep);
+  transform-origin: left;
+  animation: umbral 1.1s cubic-bezier(0.16, 1, 0.3, 1) 1.7s both;
+}
+
+.hero-umbral::before {
+  top: 0;
+}
+
+.hero-umbral + .hero-umbral::before {
+  animation-delay: 1.82s;
+}
+
+.hero-umbrales::after {
+  bottom: 0;
+  animation-delay: 1.94s;
+}
+
+@keyframes frontera-trazo {
   from {
-    opacity: 0;
-    transform: translateY(6px);
+    clip-path: inset(-50% 100% -50% 0);
   }
   to {
+    clip-path: inset(-50% 0 -50% 0);
+  }
+}
+
+@keyframes frontera-desata {
+  from {
+    stroke-dasharray: 340 0;
     opacity: 1;
-    transform: translateY(0);
+  }
+  30% {
+    stroke-dasharray: 9 7;
+  }
+  65% {
+    stroke-dasharray: 0.01 14;
+    opacity: 1;
+  }
+  to {
+    stroke-dasharray: 0.01 24;
+    opacity: 0;
+  }
+}
+
+@keyframes umbral {
+  from {
+    transform: scaleX(0);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .hero-frontera {
+    display: none;
+  }
+
+  .hero-umbral::before,
+  .hero-umbrales::after {
+    animation: none;
+  }
+
   html {
     scroll-behavior: auto;
   }

@@ -14,6 +14,9 @@ jobs:
       HOSTINGER_FTP_SERVER: ${{ secrets.HOSTINGER_FTP_SERVER }}
       VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
       VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+      WOMPI_PUBLIC_KEY: ${{ secrets.WOMPI_PUBLIC_KEY }}
+      WOMPI_INTEGRITY_SECRET: ${{ secrets.WOMPI_INTEGRITY_SECRET }}
+      WOMPI_EVENTS_SECRET: ${{ secrets.WOMPI_EVENTS_SECRET }}
 
     steps:
       - name: 📥 Clonar repositorio
@@ -48,7 +51,7 @@ jobs:
           protocol: ftps
           port: 21
           local-dir: ./dist/
-          server-dir: ./public_html/
+          server-dir: ./
           dangerous-clean-slate: false
 
       - name: ℹ️ Aviso de configuración FTPS

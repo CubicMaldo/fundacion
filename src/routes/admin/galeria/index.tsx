@@ -1,4 +1,5 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useMemo } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   Check,
@@ -55,14 +56,52 @@ export interface GaleriaAdminItem extends ItemGaleria {
 
 const CATEGORIAS_GALERIA = ["Eventos", "Talleres", "Comunidad", "Salud", "Sedes", "General"];
 
+const GALERIA_QUERY_KEY = ["admin", "galeria"];
+
+async function fetchFallbackGaleria(): Promise<GaleriaAdminItem[]> {
+  const fallback = await getGaleriaActiva();
+  return fallback.map((g) => ({ ...g, activo: true }));
+}
+
+async function fetchGaleriaAdmin(isConfigured: boolean): Promise<GaleriaAdminItem[]> {
+  if (!isConfigured) return fetchFallbackGaleria();
+
+  try {
+    const { data, error } = await supabase
+      .from("galeria")
+      .select("*")
+      .order("orden", { ascending: true });
+
+    if (error || !data || data.length === 0) return fetchFallbackGaleria();
+
+    return data.map((row) => ({
+      id: row.id,
+      titulo: row.titulo,
+      descripcion: row.descripcion,
+      categoria: row.categoria,
+      imagenUrl: row.imagen_url,
+      altText: row.alt_text,
+      orden: row.orden,
+      activo: row.activo,
+    }));
+  } catch (err) {
+    console.warn("Error cargando galería:", err);
+    return [];
+  }
+}
+
 function AdminGaleriaPage() {
   const { isConfigured, isAdmin } = useAuth();
-  const [items, setItems] = useState<GaleriaAdminItem[]>([]);
+  const queryClient = useQueryClient();
+  const { data: items = [], isPending: loading } = useQuery({
+    queryKey: GALERIA_QUERY_KEY,
+    queryFn: () => fetchGaleriaAdmin(isConfigured),
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  });
   const [busqueda, setBusqueda] = useState("");
   const [filtroCategoria, setFiltroCategoria] = useState("todas");
-  const [loading, setLoading] = useState(true);
 
-  // Modal para crear / editar
   const [modalOpen, setModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<GaleriaAdminItem | null>(null);
   const [titulo, setTitulo] = useState("");
@@ -74,50 +113,10 @@ function AdminGaleriaPage() {
   const [activo, setActivo] = useState(true);
   const [guardando, setGuardando] = useState(false);
 
-  // Modal de eliminar
   const [itemToDelete, setItemToDelete] = useState<GaleriaAdminItem | null>(null);
 
-  useEffect(() => {
-    async function loadGaleria() {
-      if (!isConfigured) {
-        const fallback = await getGaleriaActiva();
-        setItems(fallback.map((g) => ({ ...g, activo: true })));
-        setLoading(false);
-        return;
-      }
-
-      try {
-        const { data, error } = await supabase
-          .from("galeria")
-          .select("*")
-          .order("orden", { ascending: true });
-
-        if (error || !data || data.length === 0) {
-          const fallback = await getGaleriaActiva();
-          setItems(fallback.map((g) => ({ ...g, activo: true })));
-        } else {
-          setItems(
-            data.map((row) => ({
-              id: row.id,
-              titulo: row.titulo,
-              descripcion: row.descripcion,
-              categoria: row.categoria,
-              imagenUrl: row.imagen_url,
-              altText: row.alt_text,
-              orden: row.orden,
-              activo: row.activo,
-            })),
-          );
-        }
-      } catch (err) {
-        console.warn("Error cargando galería:", err);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    loadGaleria();
-  }, [isConfigured]);
+  const setItems = (fn: (prev: GaleriaAdminItem[]) => GaleriaAdminItem[]) =>
+    queryClient.setQueryData<GaleriaAdminItem[]>(GALERIA_QUERY_KEY, (prev = []) => fn(prev));
 
   const filtrados = useMemo(() => {
     const q = busqueda.trim().toLowerCase();
@@ -177,6 +176,7 @@ function AdminGaleriaPage() {
         } else {
           await supabase.from("galeria").insert(payload);
         }
+        void queryClient.invalidateQueries({ queryKey: GALERIA_QUERY_KEY });
       } catch (err) {
         console.error("Error guardando elemento en galería:", err);
       }
@@ -224,6 +224,7 @@ function AdminGaleriaPage() {
     if (isConfigured && !item.id.startsWith("gal-") && !item.id.startsWith("local-")) {
       try {
         await supabase.from("galeria").update({ activo: nuevoEstado }).eq("id", item.id);
+        void queryClient.invalidateQueries({ queryKey: GALERIA_QUERY_KEY });
       } catch (err) {
         console.error("Error actualizando estado de foto:", err);
       }
@@ -241,6 +242,7 @@ function AdminGaleriaPage() {
     ) {
       try {
         await supabase.from("galeria").delete().eq("id", itemToDelete.id);
+        void queryClient.invalidateQueries({ queryKey: GALERIA_QUERY_KEY });
       } catch (err) {
         console.error("Error eliminando foto:", err);
       }
@@ -250,7 +252,7 @@ function AdminGaleriaPage() {
 
   return (
     <AdminLayout
-      title="Gestión de Galería Fotográfica"
+      title="Galería"
       subtitle="Publica y organiza registros fotográficos de talleres, eventos y actividades comunitarias."
     >
       {/* Barra de Filtros, Buscador y Botón Crear */}
@@ -270,7 +272,7 @@ function AdminGaleriaPage() {
           <select
             value={filtroCategoria}
             onChange={(e) => setFiltroCategoria(e.target.value)}
-            className="h-10 rounded-md border border-input bg-background px-3 text-sm shadow-xs"
+            className="h-10 rounded-md border border-input bg-background px-3 text-sm"
           >
             <option value="todas">Todas las categorías</option>
             {CATEGORIAS_GALERIA.map((c) => (
@@ -286,7 +288,7 @@ function AdminGaleriaPage() {
           className="bg-brand-green hover:bg-brand-green-deep text-primary-foreground shrink-0"
         >
           <Plus className="size-4 mr-2" />
-          Añadir Fotografía
+          Añadir fotografía
         </Button>
       </div>
 
@@ -304,20 +306,20 @@ function AdminGaleriaPage() {
           {filtrados.map((item) => (
             <div
               key={item.id}
-              className="overflow-hidden rounded-xl border border-border bg-card shadow-xs flex flex-col"
+              className="overflow-hidden rounded-xl border border-border bg-card flex flex-col"
             >
               <div className="relative aspect-4/3 overflow-hidden bg-muted">
                 <img
                   src={item.imagenUrl}
                   alt={item.altText || item.titulo}
-                  className="size-full object-cover transition-transform duration-300 hover:scale-105"
+                  className="size-full object-cover transition-transform duration-300"
                   onError={(e) => {
                     (e.target as HTMLImageElement).src =
                       "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=600&q=80";
                   }}
                 />
                 <div className="absolute top-2 left-2">
-                  <Badge className="bg-background/90 text-foreground backdrop-blur-xs font-normal text-[11px]">
+                  <Badge className="bg-background/90 text-foreground font-normal text-sm">
                     {item.categoria}
                   </Badge>
                 </div>
@@ -329,11 +331,11 @@ function AdminGaleriaPage() {
                     title={item.activo !== false ? "Pausar visibilidad" : "Activar visibilidad"}
                   >
                     {item.activo !== false ? (
-                      <span className="flex size-6 items-center justify-center rounded-full bg-emerald-500 text-white shadow-xs">
+                      <span className="flex size-6 items-center justify-center rounded-full bg-success text-primary-foreground">
                         <Check className="size-3.5" />
                       </span>
                     ) : (
-                      <span className="flex size-6 items-center justify-center rounded-full bg-muted-foreground/80 text-white shadow-xs">
+                      <span className="flex size-6 items-center justify-center rounded-full bg-muted-foreground/80 text-primary-foreground">
                         <XCircle className="size-3.5" />
                       </span>
                     )}
@@ -343,18 +345,18 @@ function AdminGaleriaPage() {
 
               <div className="p-4 flex-1 flex flex-col justify-between">
                 <div>
-                  <h3 className="font-semibold text-sm text-foreground line-clamp-1">
+                  <h3 className="font-sans font-semibold text-sm text-foreground line-clamp-1">
                     {item.titulo}
                   </h3>
                   {item.descripcion && (
-                    <p className="mt-1 text-xs text-muted-foreground line-clamp-2">
+                    <p className="mt-1 text-sm text-muted-foreground line-clamp-2">
                       {item.descripcion}
                     </p>
                   )}
                 </div>
 
                 <div className="mt-4 pt-3 border-t border-border flex items-center justify-between">
-                  <span className="text-[11px] font-mono text-muted-foreground">
+                  <span className="text-sm font-mono text-muted-foreground">
                     Orden: #{item.orden}
                   </span>
 
@@ -392,10 +394,10 @@ function AdminGaleriaPage() {
         <DialogContent className="sm:max-w-md">
           <form onSubmit={handleGuardar}>
             <DialogHeader>
-              <DialogTitle className="text-lg font-bold">
+              <DialogTitle>
                 {editingItem ? "Editar Fotografía" : "Añadir Fotografía a Galería"}
               </DialogTitle>
-              <DialogDescription className="text-xs">
+              <DialogDescription className="text-sm">
                 Ingresa la URL o enlace directo de la imagen para exhibirla en la galería pública.
               </DialogDescription>
             </DialogHeader>
@@ -418,7 +420,7 @@ function AdminGaleriaPage() {
                   id="foto-cat"
                   value={categoria}
                   onChange={(e) => setCategoria(e.target.value)}
-                  className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm shadow-xs"
+                  className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
                 >
                   {CATEGORIAS_GALERIA.map((c) => (
                     <option key={c} value={c}>
@@ -450,7 +452,7 @@ function AdminGaleriaPage() {
 
               <div className="grid grid-cols-2 gap-4 items-center pt-2">
                 <div className="space-y-1">
-                  <Label htmlFor="foto-orden">Posición / Orden</Label>
+                  <Label htmlFor="foto-orden">Posición / orden</Label>
                   <Input
                     id="foto-orden"
                     type="number"
@@ -461,7 +463,7 @@ function AdminGaleriaPage() {
                 </div>
 
                 <div className="flex items-center justify-between pt-4">
-                  <Label htmlFor="foto-activo" className="text-xs">
+                  <Label htmlFor="foto-activo" className="text-sm">
                     Visible en web
                   </Label>
                   <Switch id="foto-activo" checked={activo} onCheckedChange={setActivo} />

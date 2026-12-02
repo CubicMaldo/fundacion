@@ -1,4 +1,5 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useMemo } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   Calendar,
@@ -54,64 +55,64 @@ export interface ArticuloAdminItem extends ArticuloBlog {
   estado?: "borrador" | "publicado";
 }
 
+const BLOG_QUERY_KEY = ["admin", "blog"];
+
+async function fetchFallbackArticulos(): Promise<ArticuloAdminItem[]> {
+  const fallback = await getArticulosPublicados();
+  return fallback.map((a) => ({ ...a, estado: "publicado" }));
+}
+
+async function fetchArticulosAdmin(isConfigured: boolean): Promise<ArticuloAdminItem[]> {
+  if (!isConfigured) return fetchFallbackArticulos();
+
+  try {
+    const { data, error } = await supabase
+      .from("articulos")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error || !data || data.length === 0) return fetchFallbackArticulos();
+
+    return data.map((row) => {
+      const { contenidoLimpio, contacto } = parseContactoDeContenido(row.contenido);
+      return {
+        id: row.id,
+        slug: row.slug,
+        titulo: row.titulo,
+        resumen: row.resumen,
+        contenido: contenidoLimpio,
+        autorNombre: row.autor_nombre,
+        categoria: row.categoria,
+        imagenPortada: row.imagen_portada,
+        estado: (row.estado as "borrador" | "publicado") || "borrador",
+        fechaPublicacion: row.fecha_publicacion || row.created_at,
+        contactoDirecto:
+          ("contacto_directo" in row ? (row.contacto_directo as InfoContactoPost) : null) ||
+          contacto ||
+          null,
+      };
+    });
+  } catch (err) {
+    console.warn("Error cargando artículos:", err);
+    return [];
+  }
+}
+
 function AdminBlogIndexPage() {
   const { isConfigured, isAdmin } = useAuth();
-  const [articulos, setArticulos] = useState<ArticuloAdminItem[]>([]);
+  const queryClient = useQueryClient();
+  const { data: articulos = [], isPending: loading } = useQuery({
+    queryKey: BLOG_QUERY_KEY,
+    queryFn: () => fetchArticulosAdmin(isConfigured),
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  });
   const [busqueda, setBusqueda] = useState("");
   const [filtroEstado, setFiltroEstado] = useState<string>("todos");
-  const [loading, setLoading] = useState(true);
   const [itemToDelete, setItemToDelete] = useState<ArticuloAdminItem | null>(null);
 
-  useEffect(() => {
-    async function loadArticulos() {
-      if (!isConfigured) {
-        const fallback = await getArticulosPublicados();
-        setArticulos(fallback.map((a) => ({ ...a, estado: "publicado" })));
-        setLoading(false);
-        return;
-      }
-
-      try {
-        const { data, error } = await supabase
-          .from("articulos")
-          .select("*")
-          .order("created_at", { ascending: false });
-
-        if (error || !data || data.length === 0) {
-          const fallback = await getArticulosPublicados();
-          setArticulos(fallback.map((a) => ({ ...a, estado: "publicado" })));
-        } else {
-          setArticulos(
-            data.map((row) => {
-              const { contenidoLimpio, contacto } = parseContactoDeContenido(row.contenido);
-              return {
-                id: row.id,
-                slug: row.slug,
-                titulo: row.titulo,
-                resumen: row.resumen,
-                contenido: contenidoLimpio,
-                autorNombre: row.autor_nombre,
-                categoria: row.categoria,
-                imagenPortada: row.imagen_portada,
-                estado: (row.estado as "borrador" | "publicado") || "borrador",
-                fechaPublicacion: row.fecha_publicacion || row.created_at,
-                contactoDirecto:
-                  ("contacto_directo" in row ? (row.contacto_directo as InfoContactoPost) : null) ||
-                  contacto ||
-                  null,
-              };
-            }),
-          );
-        }
-      } catch (err) {
-        console.warn("Error cargando artículos:", err);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    loadArticulos();
-  }, [isConfigured]);
+  const updateArticulos = (fn: (prev: ArticuloAdminItem[]) => ArticuloAdminItem[]) =>
+    queryClient.setQueryData<ArticuloAdminItem[]>(BLOG_QUERY_KEY, (prev = []) => fn(prev));
 
   const filtrados = useMemo(() => {
     const q = busqueda.trim().toLowerCase();
@@ -129,11 +130,14 @@ function AdminBlogIndexPage() {
 
   const toggleEstado = async (item: ArticuloAdminItem) => {
     const nuevoEstado = item.estado === "publicado" ? "borrador" : "publicado";
-    setArticulos((prev) => prev.map((a) => (a.id === item.id ? { ...a, estado: nuevoEstado } : a)));
+    updateArticulos((prev) =>
+      prev.map((a) => (a.id === item.id ? { ...a, estado: nuevoEstado } : a)),
+    );
 
     if (isConfigured && !item.id.startsWith("art-")) {
       try {
         await supabase.from("articulos").update({ estado: nuevoEstado }).eq("id", item.id);
+        void queryClient.invalidateQueries({ queryKey: BLOG_QUERY_KEY });
       } catch (err) {
         console.error("Error actualizando estado del artículo:", err);
       }
@@ -142,11 +146,12 @@ function AdminBlogIndexPage() {
 
   const confirmarEliminar = async () => {
     if (!itemToDelete) return;
-    setArticulos((prev) => prev.filter((a) => a.id !== itemToDelete.id));
+    updateArticulos((prev) => prev.filter((a) => a.id !== itemToDelete.id));
 
     if (isConfigured && !itemToDelete.id.startsWith("art-")) {
       try {
         await supabase.from("articulos").delete().eq("id", itemToDelete.id);
+        void queryClient.invalidateQueries({ queryKey: BLOG_QUERY_KEY });
       } catch (err) {
         console.error("Error eliminando artículo:", err);
       }
@@ -165,7 +170,7 @@ function AdminBlogIndexPage() {
 
   return (
     <AdminLayout
-      title="Gestión de Blog y Noticias"
+      title="Blog y noticias"
       subtitle="Publica noticias de la comunidad, convocatorias, testimonios y reflexiones institucionales."
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -181,13 +186,13 @@ function AdminBlogIndexPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-1 border border-border rounded-lg p-1 bg-background">
+          <div className="flex items-center gap-1 border border-border rounded-md p-1 bg-background">
             <Button
               type="button"
               size="sm"
               variant={filtroEstado === "todos" ? "secondary" : "ghost"}
               onClick={() => setFiltroEstado("todos")}
-              className="text-xs h-7"
+              className="text-sm"
             >
               Todos
             </Button>
@@ -196,7 +201,7 @@ function AdminBlogIndexPage() {
               size="sm"
               variant={filtroEstado === "publicado" ? "secondary" : "ghost"}
               onClick={() => setFiltroEstado("publicado")}
-              className="text-xs h-7"
+              className="text-sm"
             >
               Publicados
             </Button>
@@ -205,7 +210,7 @@ function AdminBlogIndexPage() {
               size="sm"
               variant={filtroEstado === "borrador" ? "secondary" : "ghost"}
               onClick={() => setFiltroEstado("borrador")}
-              className="text-xs h-7"
+              className="text-sm"
             >
               Borradores
             </Button>
@@ -217,13 +222,13 @@ function AdminBlogIndexPage() {
           >
             <Link to="/admin/blog/nuevo">
               <Plus className="size-4 mr-2" />
-              Nuevo Artículo
+              Nuevo artículo
             </Link>
           </Button>
         </div>
       </div>
 
-      <div className="mt-6 rounded-xl border border-border bg-card overflow-hidden shadow-xs">
+      <div className="mt-6 rounded-xl border border-border bg-card overflow-hidden">
         <Table>
           <TableHeader>
             <TableRow>
@@ -253,17 +258,17 @@ function AdminBlogIndexPage() {
                 <TableRow key={item.id}>
                   <TableCell>
                     <div className="font-medium text-foreground">{item.titulo}</div>
-                    <div className="text-xs text-muted-foreground font-mono truncate max-w-sm">
+                    <div className="text-sm text-muted-foreground font-mono truncate max-w-sm">
                       /blog/{item.slug}
                     </div>
                   </TableCell>
                   <TableCell>
-                    <Badge variant="outline" className="text-xs font-normal">
+                    <Badge variant="outline" className="text-sm font-normal">
                       {item.categoria}
                     </Badge>
                   </TableCell>
                   <TableCell className="text-sm text-foreground">{item.autorNombre}</TableCell>
-                  <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
+                  <TableCell className="text-sm text-muted-foreground whitespace-nowrap">
                     {formatDate(item.fechaPublicacion)}
                   </TableCell>
                   <TableCell className="text-center">
@@ -274,11 +279,11 @@ function AdminBlogIndexPage() {
                       title="Haz clic para cambiar entre publicado y borrador"
                     >
                       {item.estado === "publicado" ? (
-                        <span className="inline-flex items-center gap-1 text-emerald-600 bg-emerald-500/10 px-2 py-0.5 rounded-full text-xs font-medium">
+                        <span className="inline-flex items-center gap-1 text-success bg-success/10 px-2 py-0.5 rounded-full text-sm font-medium">
                           <CheckCircle className="size-3" /> Publicado
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-amber-600 bg-amber-500/10 px-2 py-0.5 rounded-full text-xs font-medium">
+                        <span className="inline-flex items-center gap-1 text-warning-deep bg-warning/10 px-2 py-0.5 rounded-full text-sm font-medium">
                           <Clock className="size-3" /> Borrador
                         </span>
                       )}
@@ -345,7 +350,7 @@ function AdminBlogIndexPage() {
               onClick={confirmarEliminar}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              Eliminar Artículo
+              Eliminar artículo
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

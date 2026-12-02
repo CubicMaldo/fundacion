@@ -1,591 +1,430 @@
-import { useEffect, useState, useRef, useCallback } from "react";
+import { useCallback, useRef, useState, type PointerEvent } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { ArrowRight, ChevronDown, GraduationCap, Mail, Menu, Phone } from "lucide-react";
+import { ArrowRight, ChevronDown, Menu, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { navegacion } from "./nav";
+import { accesos, navegacion } from "./nav";
 import { useSiteSettings } from "@/lib/site-settings-context";
 import { Logo } from "@/components/site/Logo";
-import { whatsappLink } from "@/data/funasf";
+import { toTelHref, toWhatsAppHref } from "@/lib/format";
 import { cn } from "@/lib/utils";
-
-function Wordmark({ invert = false }: { invert?: boolean }) {
-  return <Logo variant="horizontal" size="md" invert={invert} showSubtitle={true} />;
-}
+import { useDismissableLayer } from "@/hooks/useBrowserSubscriptions";
 
 function isRouteActive(
   itemTo: string,
-  children?: { to: string }[],
-  currentPath: string = "",
+  children: { to: string }[] | undefined,
+  currentPath: string,
 ): boolean {
   if (currentPath === itemTo) return true;
   if (itemTo !== "/" && currentPath.startsWith(itemTo)) return true;
-  if (
+  return Boolean(
     children?.some(
       (child) => child.to === currentPath || (child.to !== "/" && currentPath.startsWith(child.to)),
-    )
-  ) {
-    return true;
-  }
-  return false;
+    ),
+  );
 }
 
 export function Header() {
   const { settings } = useSiteSettings();
-  const org = settings.org;
-  const telefonoPrincipal = settings.contacto.telefonoPrincipal;
-  const phoneDigits = (telefonoPrincipal || "").replace(/\D/g, "");
-  const phoneHref = `tel:+${phoneDigits.startsWith("57") ? phoneDigits : `57${phoneDigits}`}`;
+  const { org, contacto } = settings;
+  const phoneHref = toTelHref(contacto.telefonoPrincipal);
+  const waHref = toWhatsAppHref(contacto.telefonoPrincipal);
 
-  const [abierto, setAbierto] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const [mounted, setMounted] = useState(false);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const hash = useRouterState({ select: (s) => s.location.hash });
-  const [activeHash, setActiveHash] = useState(hash);
 
-  // Control de dropdowns en la barra superior con auto-cierre a los 4 segundos
-  const [openDropdown, setOpenDropdown] = useState<string | null>(null);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const hoverTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const navRef = useRef<HTMLElement | null>(null);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [openMenu, setOpenMenu] = useState<string | null>(null);
+  const navRef = useRef<HTMLDivElement | null>(null);
+  const hoverTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const lastPointer = useRef("");
 
-  const clearCloseTimer = useCallback(() => {
-    if (timerRef.current) {
-      clearTimeout(timerRef.current);
-      timerRef.current = null;
-    }
+  const closeMenus = useCallback(() => {
+    clearTimeout(hoverTimer.current);
+    setOpenMenu(null);
   }, []);
+  useDismissableLayer(navRef, Boolean(openMenu), closeMenus);
 
-  const closeDropdown = useCallback(() => {
-    clearCloseTimer();
-    if (hoverTimerRef.current) {
-      clearTimeout(hoverTimerRef.current);
-      hoverTimerRef.current = null;
+  const routeKey = `${pathname}${hash}`;
+  const [prevRouteKey, setPrevRouteKey] = useState(routeKey);
+  if (prevRouteKey !== routeKey) {
+    setPrevRouteKey(routeKey);
+    setMobileOpen(false);
+    setOpenMenu(null);
+  }
+
+  const hoverMenu = (label: string | null) => {
+    clearTimeout(hoverTimer.current);
+    if (label && openMenu) {
+      setOpenMenu(label);
+      return;
     }
-    setOpenDropdown(null);
-  }, [clearCloseTimer]);
+    hoverTimer.current = setTimeout(() => setOpenMenu(label), label ? 90 : 200);
+  };
 
-  const openDropdownWithTimer = useCallback(
-    (label: string, durationMs = 4000) => {
-      clearCloseTimer();
-      if (hoverTimerRef.current) {
-        clearTimeout(hoverTimerRef.current);
-        hoverTimerRef.current = null;
-      }
-      setOpenDropdown(label);
-      timerRef.current = setTimeout(() => {
-        setOpenDropdown(null);
-        timerRef.current = null;
-      }, durationMs);
+  const triggerProps = (label: string) => ({
+    type: "button" as const,
+    "aria-expanded": openMenu === label,
+    "aria-haspopup": "true" as const,
+    onPointerDown: (event: PointerEvent<HTMLButtonElement>) => {
+      lastPointer.current = event.pointerType;
     },
-    [clearCloseTimer],
-  );
+    onClick: () => {
+      clearTimeout(hoverTimer.current);
+      const fromMouse = lastPointer.current === "mouse";
+      lastPointer.current = "";
+      setOpenMenu((cur) => (fromMouse || cur !== label ? label : null));
+    },
+  });
 
-  const handleTabClick = (e: React.MouseEvent, label: string) => {
-    e.preventDefault();
-    if (openDropdown === label && timerRef.current) {
-      closeDropdown();
-    } else {
-      openDropdownWithTimer(label, 4000);
-    }
-  };
+  const isChildActive = (child: { to: string; hash?: string }) =>
+    child.to === pathname && (child.hash ? hash === child.hash : !hash);
 
-  const handleMouseEnter = (label: string) => {
-    if (hoverTimerRef.current) {
-      clearTimeout(hoverTimerRef.current);
-      hoverTimerRef.current = null;
-    }
-    if (openDropdown !== label && !timerRef.current) {
-      setOpenDropdown(label);
-    }
-  };
-
-  const handleMouseLeave = (label: string) => {
-    if (timerRef.current) {
-      return;
-    }
-    hoverTimerRef.current = setTimeout(() => {
-      setOpenDropdown((current) => (current === label ? null : current));
-      hoverTimerRef.current = null;
-    }, 200);
-  };
-
-  // Cierre al hacer click fuera o presionar Escape
-  useEffect(() => {
-    if (!openDropdown) return;
-
-    const handleClickOutside = (event: MouseEvent | TouchEvent) => {
-      if (navRef.current && !navRef.current.contains(event.target as Node)) {
-        closeDropdown();
-      }
-    };
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        closeDropdown();
-      }
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    document.addEventListener("touchstart", handleClickOutside);
-    document.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("touchstart", handleClickOutside);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [openDropdown, closeDropdown]);
-
-  // Limpieza de temporizadores al desmontar el componente
-  useEffect(() => {
-    return () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
-      if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
-    };
-  }, []);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  useEffect(() => {
-    if (hash) setActiveHash(hash);
-  }, [hash]);
-
-  // Observer para actualizar el activeHash según el scroll (ScrollSpy)
-  useEffect(() => {
-    const hashesToObserve = navegacion
-      .flatMap((item) => item.children || [])
-      .filter((child) => child.to === pathname && child.hash)
-      .map((child) => child.hash!);
-
-    if (hashesToObserve.length === 0) {
-      setActiveHash(hash);
-      return;
-    }
-
-    let observer: IntersectionObserver;
-    const timeoutId = setTimeout(() => {
-      observer = new IntersectionObserver(
-        (entries) => {
-          let visibleId = "";
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              visibleId = entry.target.id;
-            }
-          });
-          if (visibleId) setActiveHash(visibleId);
-        },
-        { rootMargin: "-80px 0px -60% 0px" },
-      );
-
-      hashesToObserve.forEach((id) => {
-        const el = document.getElementById(id);
-        if (el) observer.observe(el);
-      });
-    }, 100);
-
-    return () => {
-      clearTimeout(timeoutId);
-      if (observer) observer.disconnect();
-    };
-  }, [pathname, hash]);
-
-  useEffect(() => {
-    setAbierto(false);
-    closeDropdown();
-  }, [pathname, closeDropdown]);
+  const activeSection = navegacion.find((item) =>
+    isRouteActive(item.to, item.children, pathname),
+  )?.label;
 
   return (
-    <header
-      className={cn(
-        "sticky top-0 z-50 w-full border-b bg-background transition-shadow duration-200",
-        scrolled ? "border-border shadow-xs" : "border-border/60",
-      )}
-    >
-      {/* 1. Barra superior institucional limpia (contacto + acceso estudiantes) */}
-      <div className="bg-brand-green-deep text-primary-foreground/90 hidden border-b border-white/10 py-1.5 text-xs lg:block">
-        <div className="container-page flex h-6 items-center justify-between gap-6">
-          <div className="flex items-center gap-2">
-            <span className="bg-brand-gold inline-block size-1.5 rounded-full" />
-            <p className="text-primary-foreground/95 text-xs font-medium tracking-wide">
-              {org.eslogan}
-            </p>
-          </div>
-          <div className="text-primary-foreground/80 flex items-center gap-4 text-xs">
-            <a
-              className="hover:text-brand-gold inline-flex items-center gap-1.5 transition-colors"
-              href={phoneHref}
-            >
-              <Phone aria-hidden className="text-brand-gold/90 size-3" />
-              <span className="tabular-nums font-medium">{org.telefonos[0]}</span>
-            </a>
-            <span className="text-primary-foreground/30" aria-hidden="true">
-              ·
-            </span>
-            <a
-              className="hover:text-brand-gold inline-flex items-center gap-1.5 transition-colors"
-              href={`mailto:${org.correo}`}
-            >
-              <Mail aria-hidden className="text-brand-gold/90 size-3" />
-              <span>{org.correo}</span>
-            </a>
-            <span className="text-primary-foreground/30" aria-hidden="true">
-              |
-            </span>
-            {/* Accesos a portales educativos */}
-            <div className="flex items-center gap-1.5">
-              <Link
-                to="/portal-estudiantil"
-                className={cn(
-                  "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-medium transition-colors",
-                  pathname === "/portal-estudiantil"
-                    ? "bg-white/20 text-white"
-                    : "text-white/85 hover:bg-white/10 hover:text-white",
-                )}
-              >
-                <GraduationCap aria-hidden className="size-3 text-brand-gold-on-dark" />
-                <span>Portal Estudiantil</span>
-              </Link>
-              <span className="text-primary-foreground/30" aria-hidden="true">
-                ·
-              </span>
-              <Link
-                to="/docente"
-                className={cn(
-                  "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-medium transition-colors",
-                  pathname.startsWith("/docente")
-                    ? "bg-white/20 text-white"
-                    : "text-white/85 hover:bg-white/10 hover:text-white",
-                )}
-              >
-                <span>Portal Docente</span>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* 2. Barra de navegación principal */}
-      <div className="container-page flex h-20 items-center justify-between gap-6">
-        {/* Marca oficial */}
-        <Link to="/" onClick={closeDropdown} aria-label="FUNASF — Inicio" className="shrink-0">
-          <Wordmark />
+    <header className="border-border bg-background sticky top-0 z-50 w-full border-b">
+      <div className="container-page flex h-18 items-center justify-between gap-6">
+        <Link to="/" onClick={closeMenus} aria-label="FUNASF, ir al inicio" className="shrink-0">
+          <Logo variant="horizontal" size="md" showSubtitle subtitleClassName="hidden sm:block" />
         </Link>
 
-        {/* Enlaces de navegación con hover cards refinados */}
-        <nav
-          ref={navRef}
-          aria-label="Navegación principal"
-          className="hidden lg:flex lg:items-center lg:gap-1 xl:gap-1.5"
-        >
-          {navegacion.map((item) => {
-            const active = isRouteActive(item.to, item.children, pathname);
-            const isOpen = openDropdown === item.label;
-
-            return item.children ? (
-              <div
-                key={item.label}
-                className="relative inline-block"
-                onMouseEnter={() => handleMouseEnter(item.label)}
-                onMouseLeave={() => handleMouseLeave(item.label)}
-              >
-                <button
-                  type="button"
-                  onClick={(e) => handleTabClick(e, item.label)}
-                  aria-expanded={isOpen}
-                  aria-haspopup="true"
-                  className={cn(
-                    "inline-flex h-9 items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-[color,background-color] duration-200 outline-none focus-visible:ring-2 focus-visible:ring-ring/50 cursor-pointer",
-                    active || isOpen
-                      ? "bg-brand-green/12 text-brand-green-deep"
-                      : "text-foreground/80 hover:bg-brand-green-soft/60 hover:text-foreground",
-                  )}
-                >
-                  <span>{item.label}</span>
-                  <ChevronDown
-                    aria-hidden="true"
-                    className={cn(
-                      "size-3.5 transition-transform duration-200",
-                      isOpen ? "rotate-180" : "rotate-0",
-                      active || isOpen
-                        ? "text-brand-green-deep opacity-90"
-                        : "text-muted-foreground opacity-60",
-                    )}
-                  />
-                </button>
-                <div
-                  className={cn(
-                    "absolute left-0 top-full pt-1 transition-[opacity,visibility,transform] duration-200 z-50",
-                    isOpen
-                      ? "opacity-100 visible translate-y-0 pointer-events-auto"
-                      : "opacity-0 invisible -translate-y-1 pointer-events-none",
-                  )}
-                >
-                  <div className="border-border bg-popover w-72 rounded-xl border p-1.5 shadow-lg">
-                    <div className="border-border/60 mb-1 border-b px-2.5 py-1.5">
-                      <Link
-                        to={item.to}
-                        onClick={closeDropdown}
-                        className="text-primary hover:text-brand-green-deep group/link flex items-center justify-between text-xs font-semibold transition-colors"
-                      >
-                        <span>Explorar todo en {item.label}</span>
-                        <ArrowRight className="size-3 transition-transform group-hover/link:translate-x-0.5" />
-                      </Link>
-                    </div>
-                    <div className="space-y-0.5">
-                      {item.children.map((child) => {
-                        const currentHash = activeHash || "";
-                        const targetHash = child.hash || "";
-                        const isChildActive =
-                          mounted &&
-                          child.to === pathname &&
-                          (child.hash ? currentHash === targetHash : !currentHash);
-
-                        return (
-                          <Link
-                            key={child.label}
-                            to={child.to}
-                            onClick={closeDropdown}
-                            activeOptions={{ exact: true, includeHash: false }}
-                            {...(child.hash ? { hash: child.hash } : {})}
-                            className={cn(
-                              "flex flex-col items-start px-2.5 py-2 cursor-pointer rounded-md transition-colors",
-                              isChildActive
-                                ? "bg-brand-green-soft text-brand-green-deep"
-                                : "hover:bg-brand-green-soft/50",
-                            )}
-                          >
-                            <span
-                              className={cn(
-                                "text-sm font-medium",
-                                isChildActive ? "text-brand-green-deep" : "text-foreground",
-                              )}
-                            >
-                              {child.label}
-                            </span>
-                            {child.description && (
-                              <span
-                                className={cn(
-                                  "mt-0.5 text-xs leading-snug",
-                                  isChildActive
-                                    ? "text-brand-green-deep/80"
-                                    : "text-muted-foreground",
-                                )}
-                              >
-                                {child.description}
-                              </span>
-                            )}
-                          </Link>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <Link
-                key={item.label}
-                to={item.to}
-                onClick={closeDropdown}
-                className={cn(
-                  "inline-flex h-9 items-center rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-[color,background-color] duration-200 outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
-                  active
-                    ? "bg-brand-green/12 text-brand-green-deep"
-                    : "text-foreground/80 hover:bg-brand-green-soft/60 hover:text-foreground",
-                )}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
-
-        {/* 3. Acción comercial primaria única */}
-        <div className="flex items-center gap-3">
-          <Button
-            asChild
-            size="sm"
-            className="bg-brand-green hover:bg-brand-green-deep text-white hidden sm:inline-flex h-10 rounded-xl px-5 text-xs font-semibold shadow-sm transition-[background-color,box-shadow,transform] hover:shadow-md"
+        <div ref={navRef} className="flex items-center gap-4 self-stretch lg:gap-6">
+          <nav
+            aria-label="Navegación principal"
+            className="hidden lg:flex lg:items-stretch lg:gap-1 lg:self-stretch"
           >
-            <Link to="/inscripcion" onClick={closeDropdown}>
-              Postularme a Beca
-            </Link>
-          </Button>
+            {navegacion.map((item) => {
+              const active = item.label === activeSection;
+              const isOpen = openMenu === item.label;
+              const indicator = active ? (
+                <span
+                  aria-hidden="true"
+                  className="bg-brand-green-deep absolute inset-x-3 -bottom-px h-0.5 rounded-full"
+                />
+              ) : null;
 
-          {/* Botón Hamburguesa para Móvil */}
-          <Sheet open={abierto} onOpenChange={setAbierto}>
-            <SheetTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="text-foreground hover:bg-secondary size-11 rounded-lg lg:hidden"
-                aria-label="Abrir menú"
-              >
-                <Menu className="size-5" aria-hidden="true" />
-              </Button>
-            </SheetTrigger>
-            <SheetContent
-              side="right"
-              className="flex w-[min(22rem,88vw)] flex-col justify-between overflow-y-auto p-0"
-            >
-              <div>
-                {/* Cabecera compacta móvil */}
-                <div className="border-b px-5 py-4 flex items-center justify-between">
-                  <Wordmark />
-                </div>
+              if (!item.children) {
+                return (
+                  <div key={item.label} className="relative flex items-center">
+                    <Link
+                      to={item.to}
+                      onClick={closeMenus}
+                      aria-current={active ? "page" : undefined}
+                      className={cn(
+                        "hover:bg-surface hover:text-brand-green-deep inline-flex h-10 items-center rounded-md px-3 text-sm font-medium whitespace-nowrap transition-colors",
+                        active ? "text-brand-green-deep" : "text-foreground/85",
+                      )}
+                    >
+                      {item.label}
+                    </Link>
+                    {indicator}
+                  </div>
+                );
+              }
 
-                {/* Llamado a la acción destacado para aspirantes en móvil */}
-                <div className="p-4 border-b border-border/70 bg-emerald-50/60">
-                  <Link
-                    to="/inscripcion"
-                    onClick={() => setAbierto(false)}
-                    className="flex items-center justify-between rounded-xl bg-brand-green p-3 text-white shadow-xs hover:bg-brand-green-deep transition-[background-color,transform] duration-150"
+              return (
+                <div
+                  key={item.label}
+                  className="relative flex items-center"
+                  onMouseEnter={() => hoverMenu(item.label)}
+                  onMouseLeave={() => hoverMenu(null)}
+                >
+                  <div
+                    className={cn(
+                      "group flex h-10 items-center rounded-md transition-colors",
+                      isOpen ? "bg-surface" : "hover:bg-surface",
+                    )}
                   >
-                    <div className="flex items-center gap-2.5">
-                      <GraduationCap className="size-4 text-brand-gold-on-dark shrink-0" />
-                      <div className="text-left">
-                        <p className="text-xs font-bold leading-tight">
-                          Postulación a Becas del 90 %
-                        </p>
-                        <p className="text-xs text-white/85 mt-0.5">
-                          Diligencia tu cupo en línea sin costo
-                        </p>
-                      </div>
-                    </div>
-                    <ArrowRight className="size-4 shrink-0" />
-                  </Link>
-                </div>
+                    <Link
+                      to={item.to}
+                      onClick={closeMenus}
+                      aria-current={active ? "true" : undefined}
+                      className={cn(
+                        "group-hover:text-brand-green-deep inline-flex h-full items-center rounded-l-md pr-1 pl-3 text-sm font-medium whitespace-nowrap transition-colors",
+                        active || isOpen ? "text-brand-green-deep" : "text-foreground/85",
+                      )}
+                    >
+                      {item.label}
+                    </Link>
+                    <button
+                      {...triggerProps(item.label)}
+                      aria-label={`Ver secciones de ${item.label}`}
+                      className="text-muted-foreground group-hover:text-brand-green-deep inline-flex h-full cursor-pointer items-center rounded-r-md pr-2.5 pl-1 transition-colors"
+                    >
+                      <ChevronDown
+                        aria-hidden="true"
+                        strokeWidth={1.5}
+                        className={cn(
+                          "size-4 transition-transform duration-200 ease-out",
+                          isOpen && "rotate-180",
+                        )}
+                      />
+                    </button>
+                  </div>
+                  {indicator}
 
-                {/* Navegación móvil estructurada y clara */}
-                <nav aria-label="Navegación móvil" className="px-4 py-2">
-                  <Accordion type="multiple" className="w-full">
-                    {navegacion.map((item) => {
-                      const active = isRouteActive(item.to, item.children, pathname);
-                      return item.children ? (
-                        <AccordionItem
-                          key={item.label}
-                          value={item.label}
-                          className="border-border/50 border-b"
+                  {isOpen ? (
+                    <div className="absolute top-full left-0 z-50 pt-2">
+                      <div className="border-border bg-popover motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-1 w-76 rounded-xl border p-2 shadow-[var(--shadow-lift)] duration-150">
+                        <Link
+                          to={item.to}
+                          onClick={closeMenus}
+                          aria-current={pathname === item.to && !hash ? "page" : undefined}
+                          className="group/all text-brand-green-deep hover:bg-surface flex items-center justify-between rounded-md px-3 py-2.5 text-sm font-semibold transition-colors"
                         >
-                          <AccordionTrigger
-                            className={cn(
-                              "px-2 py-3.5 text-sm font-semibold hover:no-underline rounded-lg",
-                              active ? "text-brand-green-deep" : "text-foreground",
-                            )}
-                          >
-                            <span>{item.label}</span>
-                          </AccordionTrigger>
-                          <AccordionContent className="space-y-1 pt-1 pb-3 pl-2">
-                            <Link
-                              to={item.to}
-                              onClick={() => setAbierto(false)}
-                              className="text-primary bg-primary/5 hover:bg-primary/10 block rounded-lg px-3 py-2 text-xs font-semibold transition-colors"
-                            >
-                              Ver todo en {item.label}
-                            </Link>
-                            {item.children.map((child) => {
-                              const isChildActive =
-                                mounted &&
-                                child.to === pathname &&
-                                (child.hash ? (activeHash || "") === child.hash : !activeHash);
-                              return (
+                          <span>Ver todo en {item.label}</span>
+                          <ArrowRight
+                            aria-hidden="true"
+                            strokeWidth={1.5}
+                            className="size-4 transition-transform duration-200 ease-out group-hover/all:translate-x-0.5"
+                          />
+                        </Link>
+                        <div aria-hidden="true" className="bg-border mx-3 my-1.5 h-px" />
+                        <ul className="space-y-0.5">
+                          {item.children.map((child) => {
+                            const childActive = isChildActive(child);
+                            return (
+                              <li key={child.label}>
                                 <Link
-                                  key={child.label}
                                   to={child.to}
                                   {...(child.hash ? { hash: child.hash } : {})}
-                                  onClick={() => setAbierto(false)}
+                                  onClick={closeMenus}
+                                  aria-current={childActive ? "page" : undefined}
                                   className={cn(
-                                    "block rounded-lg px-3 py-2 text-xs font-medium transition-colors",
-                                    isChildActive
-                                      ? "bg-brand-green/12 text-brand-green-deep"
-                                      : "text-foreground/80 hover:bg-brand-green-soft/40 hover:text-foreground",
+                                    "group/child block rounded-md px-3 py-2 transition-colors",
+                                    childActive ? "bg-surface" : "hover:bg-surface",
                                   )}
                                 >
-                                  {child.label}
+                                  <span
+                                    className={cn(
+                                      "block text-sm font-medium transition-colors",
+                                      childActive
+                                        ? "text-brand-green-deep"
+                                        : "text-foreground group-hover/child:text-brand-green-deep",
+                                    )}
+                                  >
+                                    {child.label}
+                                  </span>
+                                  {child.description ? (
+                                    <span className="text-muted-foreground mt-0.5 block text-xs leading-snug">
+                                      {child.description}
+                                    </span>
+                                  ) : null}
                                 </Link>
-                              );
-                            })}
-                          </AccordionContent>
-                        </AccordionItem>
-                      ) : (
-                        <div key={item.label} className="border-border/50 border-b">
-                          <Link
-                            to={item.to}
-                            onClick={() => setAbierto(false)}
-                            className={cn(
-                              "block rounded-lg px-2 py-3.5 text-sm font-semibold transition-colors",
-                              active
-                                ? "bg-brand-green/10 text-brand-green-deep"
-                                : "text-foreground hover:text-brand-green",
-                            )}
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      </div>
+                    </div>
+                  ) : null}
+                </div>
+              );
+            })}
+          </nav>
+
+          <div className="flex items-center gap-3">
+            <div
+              className="relative hidden lg:block"
+              onMouseEnter={() => hoverMenu("Ingresar")}
+              onMouseLeave={() => hoverMenu(null)}
+            >
+              <button
+                {...triggerProps("Ingresar")}
+                className={cn(
+                  "text-foreground inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-md px-3 text-sm font-medium transition-colors",
+                  openMenu === "Ingresar" ? "bg-surface" : "hover:bg-surface",
+                )}
+              >
+                <span>Ingresar</span>
+                <ChevronDown
+                  aria-hidden="true"
+                  strokeWidth={1.5}
+                  className={cn(
+                    "text-muted-foreground size-4 transition-transform duration-200 ease-out",
+                    openMenu === "Ingresar" && "rotate-180",
+                  )}
+                />
+              </button>
+
+              {openMenu === "Ingresar" ? (
+                <div className="absolute top-full right-0 z-50 pt-2">
+                  <ul className="border-border bg-popover motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-1 w-52 rounded-xl border p-1.5 shadow-[var(--shadow-lift)] duration-150">
+                    {accesos.map((a) => (
+                      <li key={a.to}>
+                        <Link
+                          to={a.to}
+                          onClick={closeMenus}
+                          className="text-foreground hover:bg-surface hover:text-brand-green-deep block rounded-md px-3 py-2 text-sm font-medium transition-colors"
+                        >
+                          {a.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+            </div>
+
+            <Button asChild variant="gold" className="h-10 px-5 text-sm">
+              <Link to="/donar">Donar</Link>
+            </Button>
+
+            <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+              <SheetTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="text-foreground hover:bg-surface size-11 rounded-md lg:hidden"
+                  aria-label="Abrir menú de navegación"
+                >
+                  <Menu strokeWidth={1.5} className="size-5" aria-hidden="true" />
+                </Button>
+              </SheetTrigger>
+              <SheetContent
+                side="right"
+                className="bg-background flex w-[min(22rem,88vw)] flex-col justify-between overflow-y-auto p-0"
+              >
+                <div>
+                  <div className="border-border flex items-center justify-between border-b px-5 py-4">
+                    <SheetTitle className="sr-only">Menú de navegación FUNASF</SheetTitle>
+                    <Logo variant="horizontal" size="sm" showSubtitle />
+                  </div>
+
+                  <div className="border-border bg-surface grid grid-cols-2 gap-2 border-b p-4">
+                    <Button asChild size="sm" className="h-10 w-full">
+                      <Link to="/inscripcion" onClick={() => setMobileOpen(false)}>
+                        Pedir beca
+                      </Link>
+                    </Button>
+                    <Button asChild variant="gold" size="sm" className="h-10 w-full">
+                      <Link to="/donar" onClick={() => setMobileOpen(false)}>
+                        Donar
+                      </Link>
+                    </Button>
+                  </div>
+
+                  <nav aria-label="Navegación móvil" className="px-4 py-2">
+                    <Accordion
+                      type="multiple"
+                      defaultValue={activeSection ? [activeSection] : []}
+                      className="w-full"
+                    >
+                      {navegacion.map((item) => {
+                        const active = item.label === activeSection;
+                        return item.children ? (
+                          <AccordionItem
+                            key={item.label}
+                            value={item.label}
+                            className="border-border border-b"
                           >
-                            {item.label}
-                          </Link>
-                        </div>
-                      );
-                    })}
-                  </Accordion>
-                </nav>
-              </div>
-
-              {/* Pie del menú móvil con soporte y enlace a portal */}
-              <div className="border-t border-border/80 bg-muted/30 p-4 space-y-3">
-                <div className="grid grid-cols-2 gap-2">
-                  <Link
-                    to="/portal-estudiantil"
-                    onClick={() => setAbierto(false)}
-                    className="flex items-center justify-between rounded-lg border border-border/80 bg-card px-3 py-2.5 text-xs font-medium text-foreground hover:bg-muted transition-colors"
-                  >
-                    <div className="flex items-center gap-1.5 truncate">
-                      <GraduationCap className="size-3.5 text-brand-green shrink-0" />
-                      <span className="truncate">Estudiantes</span>
-                    </div>
-                  </Link>
-
-                  <Link
-                    to="/docente"
-                    onClick={() => setAbierto(false)}
-                    className="flex items-center justify-between rounded-lg border border-border/80 bg-card px-3 py-2.5 text-xs font-medium text-foreground hover:bg-muted transition-colors"
-                  >
-                    <div className="flex items-center gap-1.5 truncate">
-                      <GraduationCap className="size-3.5 text-brand-gold-deep shrink-0" />
-                      <span className="truncate">Docentes</span>
-                    </div>
-                  </Link>
+                            <AccordionTrigger
+                              className={cn(
+                                "px-2 py-3.5 text-sm font-semibold hover:no-underline",
+                                active ? "text-brand-green-deep" : "text-foreground",
+                              )}
+                            >
+                              {item.label}
+                            </AccordionTrigger>
+                            <AccordionContent className="space-y-1 pt-0 pb-3 pl-2">
+                              <Link
+                                to={item.to}
+                                onClick={() => setMobileOpen(false)}
+                                aria-current={pathname === item.to && !hash ? "page" : undefined}
+                                className="text-brand-green-deep hover:bg-surface flex items-center justify-between rounded-md px-3 py-2.5 text-sm font-semibold"
+                              >
+                                <span>Ver todo en {item.label}</span>
+                                <ArrowRight
+                                  aria-hidden="true"
+                                  strokeWidth={1.5}
+                                  className="size-4"
+                                />
+                              </Link>
+                              {item.children.map((child) => {
+                                const childActive = isChildActive(child);
+                                return (
+                                  <Link
+                                    key={child.label}
+                                    to={child.to}
+                                    {...(child.hash ? { hash: child.hash } : {})}
+                                    onClick={() => setMobileOpen(false)}
+                                    aria-current={childActive ? "page" : undefined}
+                                    className={cn(
+                                      "block rounded-md px-3 py-2.5 text-sm transition-colors",
+                                      childActive
+                                        ? "bg-surface text-brand-green-deep font-medium"
+                                        : "text-foreground/85 hover:bg-surface",
+                                    )}
+                                  >
+                                    {child.label}
+                                  </Link>
+                                );
+                              })}
+                            </AccordionContent>
+                          </AccordionItem>
+                        ) : (
+                          <div key={item.label} className="border-border border-b">
+                            <Link
+                              to={item.to}
+                              onClick={() => setMobileOpen(false)}
+                              className="text-foreground block px-2 py-3.5 text-sm font-semibold"
+                            >
+                              {item.label}
+                            </Link>
+                          </div>
+                        );
+                      })}
+                    </Accordion>
+                  </nav>
                 </div>
 
-                <div className="pt-1 flex items-center justify-between text-xs text-muted-foreground">
-                  <a href={phoneHref} className="hover:text-foreground flex items-center gap-1">
-                    <Phone className="size-3" /> {org.telefonos[0]}
-                  </a>
-                  <a
-                    href={whatsappLink}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-brand-green font-semibold hover:underline"
-                  >
-                    WhatsApp Admisiones
-                  </a>
+                <div className="border-border bg-surface space-y-4 border-t p-4">
+                  <div className="space-y-2">
+                    <p className="text-muted-foreground px-1 text-xs font-semibold">Ingresar</p>
+                    <div className="flex flex-col gap-1.5">
+                      {accesos.map((a) => (
+                        <Link
+                          key={a.to}
+                          to={a.to}
+                          onClick={() => setMobileOpen(false)}
+                          className="border-border bg-card text-foreground hover:bg-background block rounded-md border px-3 py-2 text-xs font-medium transition-colors"
+                        >
+                          {a.label}
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="text-muted-foreground flex items-center justify-between text-xs">
+                    <a
+                      href={phoneHref}
+                      className="hover:text-brand-green-deep inline-flex items-center gap-1.5 tabular-nums"
+                    >
+                      <Phone aria-hidden="true" strokeWidth={1.5} className="size-3.5" />
+                      {org.telefonos[0]}
+                    </a>
+                    <a
+                      href={waHref}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-brand-green-deep font-semibold hover:underline"
+                    >
+                      WhatsApp
+                    </a>
+                  </div>
                 </div>
-              </div>
-            </SheetContent>
-          </Sheet>
+              </SheetContent>
+            </Sheet>
+          </div>
         </div>
       </div>
     </header>

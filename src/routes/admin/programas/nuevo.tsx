@@ -12,7 +12,7 @@ export const Route = createFileRoute("/admin/programas/nuevo")({
 function NuevoProgramaPage() {
   return (
     <AdminLayout
-      title="Crear Nuevo Programa"
+      title="Nuevo programa"
       subtitle="Añade un nuevo programa formativo oficial al catálogo de FUNASF."
     >
       <div className="py-2">

@@ -1,18 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import {
-  ArrowLeft,
-  Briefcase,
-  GraduationCap,
-  HeartHandshake,
-  Mail,
-  MapPin,
-  Send,
-  Users,
-} from "lucide-react";
+import { Mail, MapPin } from "lucide-react";
 import { PageHero } from "@/components/site/PageHero";
 import { Section, SectionHeading } from "@/components/site/Section";
 import { Button } from "@/components/ui/button";
-import { org } from "@/data/funasf";
+import { useSiteSettings } from "@/lib/site-settings-context";
 import { createSeoMeta, getBreadcrumbSchema } from "@/lib/seo";
 
 export const Route = createFileRoute("/trabaja-con-nosotros")({
@@ -34,146 +25,118 @@ export const Route = createFileRoute("/trabaja-con-nosotros")({
 
 const PERFILES = [
   {
-    titulo: "Docentes e Instructores Técnicos",
-    area: "Área Académica",
+    titulo: "Docentes e instructores técnicos",
+    area: "Área académica",
     descripcion:
       "Profesionales y técnicos con experiencia pedagógica en salud (enfermería, farmacia), administración, seguridad ocupacional o primera infancia.",
-    icono: GraduationCap,
   },
   {
-    titulo: "Coordinadores Comunitarios",
-    area: "Acción Territorial",
+    titulo: "Coordinadores comunitarios",
+    area: "Acción territorial",
     descripcion:
       "Líderes sociales con conocimiento de los territorios en Cali, Soledad, Santo Tomás, Ponedera o Sabanalarga para articulación comunitaria.",
-    icono: MapPin,
   },
   {
-    titulo: "Orientadores Psicosociales",
-    area: "Bienestar Estudiantil",
+    titulo: "Orientadores psicosociales",
+    area: "Bienestar estudiantil",
     descripcion:
       "Psicólogos, trabajadores sociales o pedagogos dedicados al acompañamiento y permanencia de jóvenes y adultos en programas de becas.",
-    icono: Users,
   },
   {
-    titulo: "Voluntariado Profesional",
-    area: "Solidaridad Internacional",
+    titulo: "Voluntariado profesional",
+    area: "Solidaridad internacional",
     descripcion:
       "Profesionales de diversas áreas (diseño, sistemas, comunicaciones, idiomas) dispuestos a donar horas de mentoría y capacitación.",
-    icono: HeartHandshake,
   },
-];
+] as const;
+
+const PASOS_SELECCION = [
+  "Envío de hoja de vida en formato PDF indicando el área o municipio de interés.",
+  "Revisión de perfil por la coordinación de talento y banco de hojas de vida.",
+  "Contacto para entrevista o vinculación en convocatorias específicas y proyectos activos.",
+] as const;
 
 function TrabajaConNosotrosPage() {
+  const { settings } = useSiteSettings();
+  const { org } = settings;
+
   return (
     <>
       <PageHero
-        eyebrow="Talento y Comunidad"
+        breadcrumbs={[{ label: "Inicio", to: "/" }, { label: "Trabaja con nosotros" }]}
         title="Construye futuro con FUNASF"
         description="Buscamos personas comprometidas con la educación, la solidaridad y la transformación social en Colombia y la región."
       />
 
       <Section>
-        <div className="grid gap-12 lg:grid-cols-[1fr_360px] xl:grid-cols-[1fr_400px]">
+        <div className="grid items-start gap-12 lg:grid-cols-[1fr_22rem] lg:gap-16">
           <div>
             <SectionHeading
               title="Perfiles y convocatorias permanentes"
-              description="La Fundación mantiene abierto su banco de talento para suplir necesidades en proyectos formativos y de desarrollo comunitario."
+              description="La Fundación mantiene abierto su banco de talento para proyectos formativos y de desarrollo comunitario."
             />
 
-            <div className="mt-10 grid gap-6 sm:grid-cols-2">
-              {PERFILES.map((perfil) => {
-                const Icon = perfil.icono;
-                return (
-                  <article key={perfil.titulo} className="card-institucional">
-                    <span className="flex size-11 items-center justify-center rounded-lg bg-brand-green-soft text-brand-green-deep">
-                      <Icon className="size-5" />
-                    </span>
-                    <span className="mt-4 inline-block text-[11px] font-bold uppercase tracking-wider text-brand-brown">
-                      {perfil.area}
-                    </span>
-                    <h3 className="text-foreground mt-1 text-lg font-bold">{perfil.titulo}</h3>
-                    <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
-                      {perfil.descripcion}
-                    </p>
-                  </article>
-                );
-              })}
-            </div>
+            <ul className="mt-10 grid gap-x-10 sm:grid-cols-2">
+              {PERFILES.map((perfil) => (
+                <li key={perfil.titulo} className="border-brand-green-deep border-t py-6">
+                  <span className="text-brand-green text-xs font-semibold">{perfil.area}</span>
+                  <h3 className="text-brand-green-deep mt-1.5 text-2xl">{perfil.titulo}</h3>
+                  <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
+                    {perfil.descripcion}
+                  </p>
+                </li>
+              ))}
+            </ul>
 
-            <div className="mt-12 rounded-xl border border-border bg-surface p-6 md:p-8">
-              <h3 className="font-display text-xl font-bold text-foreground">
+            <div className="border-brand-green-deep mt-12 border-t-2 pt-8">
+              <h3 className="text-brand-green-deep text-2xl md:text-3xl">
                 ¿Cómo funciona el proceso de selección?
               </h3>
-              <ol className="mt-4 space-y-3 text-sm text-muted-foreground">
-                <li className="flex items-start gap-3">
-                  <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-brand-green text-xs font-bold text-white">
-                    1
-                  </span>
-                  <span>
-                    Envío de hoja de vida en formato PDF indicando el área o municipio de interés.
-                  </span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-brand-green text-xs font-bold text-white">
-                    2
-                  </span>
-                  <span>
-                    Revisión de perfil por la coordinación de talento y banco de hojas de vida.
-                  </span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-brand-green text-xs font-bold text-white">
-                    3
-                  </span>
-                  <span>
-                    Contacto para entrevista o vinculación en convocatorias específicas y proyectos
-                    activos.
-                  </span>
-                </li>
+              <ol className="divide-border mt-5 divide-y">
+                {PASOS_SELECCION.map((paso, idx) => (
+                  <li key={paso} className="flex items-start gap-4 py-4 text-base">
+                    <span className="font-display text-brand-green-deep shrink-0 text-xl tabular-nums">
+                      {idx + 1}.
+                    </span>
+                    <span className="text-foreground">{paso}</span>
+                  </li>
+                ))}
               </ol>
             </div>
           </div>
 
-          <aside>
-            <div className="sticky top-28 rounded-xl border border-border bg-card p-6 shadow-xs space-y-5">
-              <div className="flex items-center gap-3 text-brand-green font-bold text-sm uppercase tracking-wider">
-                <Briefcase className="size-5" />
-                <span>Envía tu Hoja de Vida</span>
-              </div>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                Si deseas postularte a nuestro banco de talento o participar en iniciativas de
-                voluntariado, remite tu hoja de vida indicando tu ciudad de residencia y
-                especialidad.
+          <aside className="lg:sticky lg:top-28">
+            <div className="border-brand-green-deep bg-surface space-y-5 border-t-2 p-6 md:p-8">
+              <h2 className="text-brand-green-deep text-2xl">Envía tu hoja de vida</h2>
+              <p className="text-muted-foreground text-sm leading-relaxed">
+                Si deseas postularte a nuestro banco de talento o sumarte como voluntario, remite tu
+                hoja de vida indicando tu ciudad de residencia y especialidad.
               </p>
 
-              <div className="space-y-3 border-t border-border pt-4 text-xs">
-                <div className="flex items-center gap-2.5 text-foreground font-medium">
-                  <Mail className="size-4 text-brand-green shrink-0" />
-                  <a
-                    href={`mailto:${org.correo}?subject=Postulacion%20Talento%20FUNASF`}
-                    className="hover:underline"
-                  >
-                    {org.correo}
-                  </a>
-                </div>
-                <div className="flex items-center gap-2.5 text-foreground font-medium">
-                  <MapPin className="size-4 text-brand-green shrink-0" />
-                  <span>Sede Cali & Región Caribe</span>
-                </div>
+              <div className="border-border space-y-3 border-t pt-4 text-sm">
+                <a
+                  href={`mailto:${org.correo}?subject=Postulacion%20Talento%20FUNASF`}
+                  className="text-foreground hover:text-brand-green-deep flex items-center gap-2.5 font-medium underline-offset-4 hover:underline"
+                >
+                  <Mail aria-hidden="true" strokeWidth={1.5} className="size-4 shrink-0" />
+                  <span>{org.correo}</span>
+                </a>
+                <p className="text-muted-foreground flex items-center gap-2.5">
+                  <MapPin aria-hidden="true" strokeWidth={1.5} className="size-4 shrink-0" />
+                  <span>Sede Cali y Región Caribe</span>
+                </p>
               </div>
 
-              <Button
-                asChild
-                className="w-full bg-brand-green hover:bg-brand-green-deep text-white font-semibold"
-              >
-                <a href={`mailto:${org.correo}?subject=Postulacion%20Talento%20FUNASF`}>
-                  <Send className="size-4 mr-2" /> Enviar por correo
-                </a>
-              </Button>
-
-              <Button asChild variant="outline" className="w-full">
-                <Link to="/contacto">Líneas de atención</Link>
-              </Button>
+              <div className="space-y-2.5 pt-2">
+                <Button asChild size="lg" variant="gold" className="w-full">
+                  <a href={`mailto:${org.correo}?subject=Postulacion%20Talento%20FUNASF`}>
+                    Enviar hoja de vida
+                  </a>
+                </Button>
+                <Button asChild variant="outline" size="lg" className="w-full">
+                  <Link to="/contacto">Ver líneas de atención</Link>
+                </Button>
+              </div>
             </div>
           </aside>
         </div>

@@ -6,7 +6,6 @@ export type NavItem = {
 };
 
 export const navegacion: NavItem[] = [
-  { label: "Inicio", to: "/" },
   {
     label: "Quiénes somos",
     to: "/quienes-somos",
@@ -38,40 +37,7 @@ export const navegacion: NavItem[] = [
     ],
   },
   {
-    label: "Estudia",
-    to: "/estudia",
-    children: [
-      {
-        label: "Programas académicos",
-        to: "/programas",
-        description: "Catálogo completo de áreas y programas",
-      },
-      {
-        label: "Convocatoria de becas",
-        to: "/estudia",
-        hash: "becas",
-        description: "Apoyo educativo para poblaciones prioritarias",
-      },
-      {
-        label: "Requisitos y matrícula",
-        to: "/estudia",
-        hash: "matriculas",
-        description: "Proceso de admisión paso a paso",
-      },
-      {
-        label: "Formulario de inscripción",
-        to: "/inscripcion",
-        description: "Postúlate en línea a nuestras becas",
-      },
-      {
-        label: "Portal estudiantil",
-        to: "/portal-estudiantil",
-        description: "Servicios y recursos para estudiantes",
-      },
-    ],
-  },
-  {
-    label: "Iniciativas",
+    label: "Proyectos",
     to: "/portal-informativo",
     children: [
       {
@@ -101,7 +67,35 @@ export const navegacion: NavItem[] = [
     ],
   },
   {
-    label: "Comunidad",
+    label: "Programas y becas",
+    to: "/estudia",
+    children: [
+      {
+        label: "Programas académicos",
+        to: "/programas",
+        description: "Catálogo completo de áreas y programas",
+      },
+      {
+        label: "Convocatoria de becas",
+        to: "/estudia",
+        hash: "becas",
+        description: "Apoyo educativo para poblaciones prioritarias",
+      },
+      {
+        label: "Requisitos y matrícula",
+        to: "/estudia",
+        hash: "matriculas",
+        description: "Proceso de admisión paso a paso",
+      },
+      {
+        label: "Formulario de inscripción",
+        to: "/inscripcion",
+        description: "Postúlate en línea a nuestras becas",
+      },
+    ],
+  },
+  {
+    label: "Blog",
     to: "/blog",
     children: [
       {
@@ -121,5 +115,11 @@ export const navegacion: NavItem[] = [
       },
     ],
   },
-  { label: "Contacto", to: "/contacto" },
 ];
+
+/** Accesos privados: van juntos en "Ingresar", no en la navegación pública. */
+export const accesos = [
+  { label: "Portal estudiantil", to: "/portal-estudiantil" },
+  { label: "Portal docente", to: "/docente" },
+  { label: "Administración", to: "/admin/login" },
+] as const;

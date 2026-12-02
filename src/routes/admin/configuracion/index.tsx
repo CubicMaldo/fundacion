@@ -1,4 +1,5 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   Check,
@@ -24,11 +25,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth-context";
 import { useSiteSettings } from "@/lib/site-settings-context";
-import {
-  saveLocalSiteSettingsOverride,
-  getLocalSiteSettingsOverride,
-  sanitizeDomain,
-} from "@/services/api";
+import { saveLocalSiteSettingsOverride, getLocalSiteSettingsOverride } from "@/services/api";
 import { toast } from "sonner";
 import { org, becas, sedes } from "@/data/funasf";
 
@@ -39,118 +36,164 @@ export const Route = createFileRoute("/admin/configuracion/")({
   component: AdminConfiguracionPage,
 });
 
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return typeof v === "object" && v !== null && !Array.isArray(v);
+}
+
+function readString(r: Record<string, unknown>, key: string): string | undefined {
+  const v = r[key];
+  return typeof v === "string" ? v : undefined;
+}
+
+function readStringArray(r: Record<string, unknown>, key: string): string[] | undefined {
+  const v = r[key];
+  return Array.isArray(v) && v.every((x): x is string => typeof x === "string") ? v : undefined;
+}
+
+interface ConfigForm {
+  telefonos: string[];
+  correo: string;
+  instagram: string;
+  instagramUrl: string;
+  direccionPrincipal: string;
+  ciudadPrincipal: string;
+  formularioInscripcion: string;
+  horario: string;
+  nombre: string;
+  sigla: string;
+  nit: string;
+  eslogan: string;
+  esloganSecundario: string;
+  porcentajeBeca: string;
+  tituloBecas: string;
+  introBecas: string;
+  aclaracionBecas: string;
+  beneficios: string[];
+}
+
+const DEFAULT_CONFIG: ConfigForm = {
+  telefonos: org.telefonos,
+  correo: org.correo,
+  instagram: org.instagram,
+  instagramUrl: org.instagramUrl,
+  direccionPrincipal: org.direccionPrincipal,
+  ciudadPrincipal: org.ciudadPrincipal,
+  formularioInscripcion: org.formularioInscripcion,
+  horario: "Lunes a Viernes 8:00 AM - 5:00 PM",
+  nombre: org.nombre,
+  sigla: org.sigla,
+  nit: org.nit,
+  eslogan: org.eslogan,
+  esloganSecundario: org.esloganSecundario,
+  porcentajeBeca: becas.porcentaje,
+  tituloBecas: becas.titulo,
+  introBecas: becas.intro,
+  aclaracionBecas: becas.aclaracion,
+  beneficios: becas.beneficios,
+};
+
+const CONFIG_QUERY_KEY = ["admin", "configuracion"];
+
+async function fetchConfiguracion(isConfigured: boolean): Promise<ConfigForm> {
+  const local = getLocalSiteSettingsOverride();
+  const remote = new Map<string, Record<string, unknown>>();
+
+  if (isConfigured) {
+    try {
+      const { data, error } = await supabase.from("configuracion").select("*");
+      if (!error && data) {
+        data.forEach((row) => {
+          if (isRecord(row.valor)) remote.set(row.clave, row.valor);
+        });
+      }
+    } catch (err) {
+      console.warn("Error cargando configuración:", err);
+    }
+  }
+
+  const c = local?.contacto;
+  const inst = local?.institucional;
+  const b = local?.becas;
+  const rc = remote.get("contacto") ?? {};
+  const ri = remote.get("institucional") ?? {};
+  const rb = remote.get("becas") ?? {};
+
+  return {
+    telefonos: c?.telefonos || readStringArray(rc, "telefonos") || DEFAULT_CONFIG.telefonos,
+    correo: c?.correo || readString(rc, "correo") || DEFAULT_CONFIG.correo,
+    instagram: c?.instagram || readString(rc, "instagram") || DEFAULT_CONFIG.instagram,
+    instagramUrl: c?.instagramUrl || readString(rc, "instagramUrl") || DEFAULT_CONFIG.instagramUrl,
+    direccionPrincipal:
+      c?.direccionPrincipal ||
+      readString(rc, "direccionPrincipal") ||
+      DEFAULT_CONFIG.direccionPrincipal,
+    ciudadPrincipal:
+      c?.ciudadPrincipal || readString(rc, "ciudadPrincipal") || DEFAULT_CONFIG.ciudadPrincipal,
+    formularioInscripcion:
+      c?.formularioInscripcion ||
+      readString(rc, "formularioInscripcion") ||
+      DEFAULT_CONFIG.formularioInscripcion,
+    horario: c?.horario || readString(rc, "horario") || DEFAULT_CONFIG.horario,
+    nombre: inst?.nombre || readString(ri, "nombre") || DEFAULT_CONFIG.nombre,
+    sigla: inst?.sigla || readString(ri, "sigla") || DEFAULT_CONFIG.sigla,
+    nit: inst?.nit || readString(ri, "nit") || DEFAULT_CONFIG.nit,
+    eslogan: inst?.eslogan || readString(ri, "eslogan") || DEFAULT_CONFIG.eslogan,
+    esloganSecundario:
+      inst?.esloganSecundario ||
+      readString(ri, "esloganSecundario") ||
+      DEFAULT_CONFIG.esloganSecundario,
+    porcentajeBeca: b?.porcentaje || readString(rb, "porcentaje") || DEFAULT_CONFIG.porcentajeBeca,
+    tituloBecas: b?.titulo || readString(rb, "titulo") || DEFAULT_CONFIG.tituloBecas,
+    introBecas: b?.intro || readString(rb, "intro") || DEFAULT_CONFIG.introBecas,
+    aclaracionBecas:
+      b?.aclaracion || readString(rb, "aclaracion") || DEFAULT_CONFIG.aclaracionBecas,
+    beneficios: b?.beneficios || readStringArray(rb, "beneficios") || DEFAULT_CONFIG.beneficios,
+  };
+}
+
 function AdminConfiguracionPage() {
+  const { isConfigured } = useAuth();
+  const { data, isFetchedAfterMount } = useQuery({
+    queryKey: CONFIG_QUERY_KEY,
+    queryFn: () => fetchConfiguracion(isConfigured),
+  });
+
+  return (
+    <ConfiguracionForm
+      key={isFetchedAfterMount ? "fetched" : "initial"}
+      initial={data ?? DEFAULT_CONFIG}
+    />
+  );
+}
+
+function ConfiguracionForm({ initial }: { initial: ConfigForm }) {
   const { isConfigured, isAdmin } = useAuth();
   const { refreshSettings } = useSiteSettings();
+  const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState("contacto");
   const [saving, setSaving] = useState(false);
   const [savedSuccess, setSavedSuccess] = useState(false);
 
-  // Estados de Contacto
-  const [telefonos, setTelefonos] = useState<string[]>(org.telefonos);
-  const [correo, setCorreo] = useState(org.correo);
-  const [instagram, setInstagram] = useState(org.instagram);
-  const [instagramUrl, setInstagramUrl] = useState(org.instagramUrl);
-  const [direccionPrincipal, setDireccionPrincipal] = useState(org.direccionPrincipal);
-  const [ciudadPrincipal, setCiudadPrincipal] = useState(org.ciudadPrincipal);
-  const [formularioInscripcion, setFormularioInscripcion] = useState(org.formularioInscripcion);
-  const [horario, setHorario] = useState("Lunes a Viernes 8:00 AM - 5:00 PM");
+  const [telefonos, setTelefonos] = useState(initial.telefonos);
+  const [correo, setCorreo] = useState(initial.correo);
+  const [instagram, setInstagram] = useState(initial.instagram);
+  const [instagramUrl, setInstagramUrl] = useState(initial.instagramUrl);
+  const [direccionPrincipal, setDireccionPrincipal] = useState(initial.direccionPrincipal);
+  const [ciudadPrincipal, setCiudadPrincipal] = useState(initial.ciudadPrincipal);
+  const [formularioInscripcion, setFormularioInscripcion] = useState(initial.formularioInscripcion);
+  const [horario, setHorario] = useState(initial.horario);
 
-  // Estados Institucionales
-  const [nombre, setNombre] = useState(org.nombre);
-  const [sigla, setSigla] = useState(org.sigla);
-  const [nit, setNit] = useState(org.nit);
-  const [eslogan, setEslogan] = useState(org.eslogan);
-  const [esloganSecundario, setEsloganSecundario] = useState(org.esloganSecundario);
+  const [nombre, setNombre] = useState(initial.nombre);
+  const [sigla, setSigla] = useState(initial.sigla);
+  const [nit, setNit] = useState(initial.nit);
+  const [eslogan, setEslogan] = useState(initial.eslogan);
+  const [esloganSecundario, setEsloganSecundario] = useState(initial.esloganSecundario);
 
-  // Estados de Becas
-  const [porcentajeBeca, setPorcentajeBeca] = useState(becas.porcentaje);
-  const [tituloBecas, setTituloBecas] = useState(becas.titulo);
-  const [introBecas, setIntroBecas] = useState(becas.intro);
-  const [aclaracionBecas, setAclaracionBecas] = useState(becas.aclaracion);
-  const [beneficios, setBeneficios] = useState<string[]>(becas.beneficios);
-
-  useEffect(() => {
-    async function loadConfig() {
-      const localOverride = getLocalSiteSettingsOverride();
-      if (localOverride) {
-        if (localOverride.contacto) {
-          const c = localOverride.contacto;
-          if (c.telefonos) setTelefonos(c.telefonos);
-          if (c.correo) setCorreo(sanitizeDomain(c.correo));
-          if (c.instagram) setInstagram(c.instagram);
-          if (c.instagramUrl) setInstagramUrl(c.instagramUrl);
-          if (c.direccionPrincipal) setDireccionPrincipal(c.direccionPrincipal);
-          if (c.ciudadPrincipal) setCiudadPrincipal(c.ciudadPrincipal);
-          if (c.formularioInscripcion) setFormularioInscripcion(c.formularioInscripcion);
-          if (c.horario) setHorario(c.horario);
-        }
-        if (localOverride.institucional) {
-          const inst = localOverride.institucional;
-          if (inst.nombre) setNombre(inst.nombre);
-          if (inst.sigla) setSigla(inst.sigla);
-          if (inst.nit) setNit(inst.nit);
-          if (inst.eslogan) setEslogan(inst.eslogan);
-          if (inst.esloganSecundario) setEsloganSecundario(inst.esloganSecundario);
-        }
-        if (localOverride.becas) {
-          const b = localOverride.becas;
-          if (b.porcentaje) setPorcentajeBeca(b.porcentaje);
-          if (b.titulo) setTituloBecas(b.titulo);
-          if (b.intro) setIntroBecas(b.intro);
-          if (b.aclaracion) setAclaracionBecas(b.aclaracion);
-          if (b.beneficios) setBeneficios(b.beneficios);
-        }
-      }
-
-      if (!isConfigured) return;
-
-      try {
-        const { data, error } = await supabase.from("configuracion").select("*");
-        if (!error && data) {
-          data.forEach((row) => {
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            const v = row.valor as any;
-            if (row.clave === "contacto" && v) {
-              if (v.telefonos && !localOverride?.contacto?.telefonos) setTelefonos(v.telefonos);
-              if (v.correo && !localOverride?.contacto?.correo) setCorreo(sanitizeDomain(v.correo));
-              if (v.instagram && !localOverride?.contacto?.instagram) setInstagram(v.instagram);
-              if (v.instagramUrl && !localOverride?.contacto?.instagramUrl)
-                setInstagramUrl(v.instagramUrl);
-              if (v.direccionPrincipal && !localOverride?.contacto?.direccionPrincipal)
-                setDireccionPrincipal(v.direccionPrincipal);
-              if (v.ciudadPrincipal && !localOverride?.contacto?.ciudadPrincipal)
-                setCiudadPrincipal(v.ciudadPrincipal);
-              if (v.formularioInscripcion && !localOverride?.contacto?.formularioInscripcion)
-                setFormularioInscripcion(v.formularioInscripcion);
-              if (v.horario && !localOverride?.contacto?.horario) setHorario(v.horario);
-            }
-            if (row.clave === "institucional" && v) {
-              if (v.nombre && !localOverride?.institucional?.nombre) setNombre(v.nombre);
-              if (v.sigla && !localOverride?.institucional?.sigla) setSigla(v.sigla);
-              if (v.nit && !localOverride?.institucional?.nit) setNit(v.nit);
-              if (v.eslogan && !localOverride?.institucional?.eslogan) setEslogan(v.eslogan);
-              if (v.esloganSecundario && !localOverride?.institucional?.esloganSecundario)
-                setEsloganSecundario(v.esloganSecundario);
-            }
-            if (row.clave === "becas" && v) {
-              if (v.porcentaje && !localOverride?.becas?.porcentaje)
-                setPorcentajeBeca(v.porcentaje);
-              if (v.titulo && !localOverride?.becas?.titulo) setTituloBecas(v.titulo);
-              if (v.intro && !localOverride?.becas?.intro) setIntroBecas(v.intro);
-              if (v.aclaracion && !localOverride?.becas?.aclaracion)
-                setAclaracionBecas(v.aclaracion);
-              if (v.beneficios && !localOverride?.becas?.beneficios) setBeneficios(v.beneficios);
-            }
-          });
-        }
-      } catch (err) {
-        console.warn("Error cargando configuración:", err);
-      }
-    }
-
-    loadConfig();
-  }, [isConfigured]);
+  const [porcentajeBeca, setPorcentajeBeca] = useState(initial.porcentajeBeca);
+  const [tituloBecas, setTituloBecas] = useState(initial.tituloBecas);
+  const [introBecas, setIntroBecas] = useState(initial.introBecas);
+  const [aclaracionBecas, setAclaracionBecas] = useState(initial.aclaracionBecas);
+  const [beneficios, setBeneficios] = useState(initial.beneficios);
 
   const handleAddTelefono = () => {
     setTelefonos((prev) => [...prev, ""]);
@@ -185,7 +228,7 @@ function AdminConfiguracionPage() {
 
     const configContacto = {
       telefonos: telefonos.filter((t) => t.trim().length > 0),
-      correo: sanitizeDomain(correo),
+      correo,
       instagram,
       instagramUrl,
       direccionPrincipal,
@@ -210,7 +253,6 @@ function AdminConfiguracionPage() {
       beneficios: beneficios.filter((b) => b.trim().length > 0),
     };
 
-    // Guardar inmediatamente en capa local resiliente para que nunca desaparezca
     saveLocalSiteSettingsOverride({
       contacto: configContacto,
       institucional: configInstitucional,
@@ -238,6 +280,7 @@ function AdminConfiguracionPage() {
       toast.success("¡Configuración guardada localmente!");
     }
 
+    void queryClient.invalidateQueries({ queryKey: CONFIG_QUERY_KEY });
     setSaving(false);
     setSavedSuccess(true);
     setTimeout(() => setSavedSuccess(false), 2500);
@@ -245,13 +288,13 @@ function AdminConfiguracionPage() {
 
   return (
     <AdminLayout
-      title="Datos Institucionales y Configuración"
+      title="Configuración institucional"
       subtitle="Actualiza los canales de contacto oficiales, enlaces de redes, sedes y datos institucionales."
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-4">
         <div>
-          <h2 className="text-xl font-bold text-foreground">Configuración Centralizada</h2>
-          <p className="text-xs text-muted-foreground">
+          <h2 className="text-xl font-semibold text-foreground">Configuración centralizada</h2>
+          <p className="text-sm text-muted-foreground">
             Los cambios se reflejarán en la cabecera, pie de página, sección de contacto y
             recorridos de inscripción.
           </p>
@@ -279,24 +322,24 @@ function AdminConfiguracionPage() {
       </div>
 
       {!isAdmin && (
-        <div className="mt-4 rounded-lg bg-amber-500/10 border border-amber-500/20 p-3 text-xs text-amber-800 dark:text-amber-300">
-          Nota: Estás conectado con rol de Editor. Solo los Administradores tienen permisos para
-          modificar la configuración institucional.
+        <div role="note" className="text-warning-deep mt-4 text-sm">
+          Estás conectado con rol de editor. Solo los administradores pueden modificar la
+          configuración institucional.
         </div>
       )}
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="mt-6">
         <TabsList className="grid w-full grid-cols-3 max-w-md">
-          <TabsTrigger value="contacto">Contacto & Canales</TabsTrigger>
+          <TabsTrigger value="contacto">Contacto & canales</TabsTrigger>
           <TabsTrigger value="institucional">Institucional</TabsTrigger>
-          <TabsTrigger value="becas">Becas & Apoyos</TabsTrigger>
+          <TabsTrigger value="becas">Becas & apoyos</TabsTrigger>
         </TabsList>
 
         {/* TAB 1: CONTACTO */}
         <TabsContent value="contacto" className="mt-6 space-y-6">
-          <div className="rounded-xl border border-border bg-card p-6 shadow-xs space-y-6">
-            <h3 className="font-semibold text-base text-foreground">
-              Líneas de Atención y Canales Digitales
+          <div className="rounded-xl border border-border bg-card p-6 space-y-6">
+            <h3 className="font-sans font-semibold text-base text-foreground">
+              Líneas de atención y canales digitales
             </h3>
 
             {/* Teléfonos */}
@@ -400,16 +443,16 @@ function AdminConfiguracionPage() {
                 value={formularioInscripcion}
                 onChange={(e) => setFormularioInscripcion(e.target.value)}
                 disabled={!isAdmin}
-                className="font-mono text-xs"
+                className="font-mono text-sm"
               />
-              <p className="text-xs text-muted-foreground">
+              <p className="text-sm text-muted-foreground">
                 Botón externo de respaldo en la navegación y pie de página.
               </p>
             </div>
 
             <div className="grid gap-6 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="direccion">Dirección Sede Principal (Cali)</Label>
+                <Label htmlFor="direccion">Dirección sede principal (Cali)</Label>
                 <div className="relative">
                   <MapPin className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                   <Input
@@ -423,7 +466,7 @@ function AdminConfiguracionPage() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="ciudad">Ciudad Principal</Label>
+                <Label htmlFor="ciudad">Ciudad principal</Label>
                 <Input
                   id="ciudad"
                   value={ciudadPrincipal}
@@ -437,8 +480,10 @@ function AdminConfiguracionPage() {
 
         {/* TAB 2: INSTITUCIONAL */}
         <TabsContent value="institucional" className="mt-6 space-y-6">
-          <div className="rounded-xl border border-border bg-card p-6 shadow-xs space-y-4">
-            <h3 className="font-semibold text-base text-foreground">Identidad Legal y Eslóganes</h3>
+          <div className="rounded-xl border border-border bg-card p-6 space-y-4">
+            <h3 className="font-sans font-semibold text-base text-foreground">
+              Identidad legal y eslóganes
+            </h3>
 
             <div className="grid gap-4 sm:grid-cols-3">
               <div className="space-y-2 sm:col-span-2">
@@ -462,7 +507,7 @@ function AdminConfiguracionPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="nitInst">NIT / Identificación Tributaria</Label>
+              <Label htmlFor="nitInst">NIT / Identificación tributaria</Label>
               <Input
                 id="nitInst"
                 value={nit}
@@ -472,7 +517,7 @@ function AdminConfiguracionPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="esloganInst">Eslógan Principal</Label>
+              <Label htmlFor="esloganInst">Eslógan principal</Label>
               <Input
                 id="esloganInst"
                 value={eslogan}
@@ -482,7 +527,7 @@ function AdminConfiguracionPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="esloganSec">Eslógan Secundario</Label>
+              <Label htmlFor="esloganSec">Eslógan secundario</Label>
               <Input
                 id="esloganSec"
                 value={esloganSecundario}
@@ -495,14 +540,14 @@ function AdminConfiguracionPage() {
 
         {/* TAB 3: BECAS */}
         <TabsContent value="becas" className="mt-6 space-y-6">
-          <div className="rounded-xl border border-border bg-card p-6 shadow-xs space-y-4">
-            <h3 className="font-semibold text-base text-foreground">
-              Parámetros del Programa de Becas
+          <div className="rounded-xl border border-border bg-card p-6 space-y-4">
+            <h3 className="font-sans font-semibold text-base text-foreground">
+              Parámetros del programa de becas
             </h3>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="pctBeca">Porcentaje de Cobertura</Label>
+                <Label htmlFor="pctBeca">Porcentaje de cobertura</Label>
                 <Input
                   id="pctBeca"
                   value={porcentajeBeca}
@@ -513,7 +558,7 @@ function AdminConfiguracionPage() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="tituloBeca">Título de la Convocatoria</Label>
+                <Label htmlFor="tituloBeca">Título de la convocatoria</Label>
                 <Input
                   id="tituloBeca"
                   value={tituloBecas}
@@ -524,7 +569,7 @@ function AdminConfiguracionPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="introBeca">Texto Introductorio</Label>
+              <Label htmlFor="introBeca">Texto introductorio</Label>
               <Textarea
                 id="introBeca"
                 value={introBecas}
@@ -535,7 +580,7 @@ function AdminConfiguracionPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="aclaracionBeca">Aclaración Normativa</Label>
+              <Label htmlFor="aclaracionBeca">Aclaración normativa</Label>
               <Input
                 id="aclaracionBeca"
                 value={aclaracionBecas}
@@ -546,7 +591,7 @@ function AdminConfiguracionPage() {
 
             <div className="space-y-3 pt-3 border-t border-border">
               <div className="flex items-center justify-between">
-                <Label className="font-medium">Beneficios Clave del Programa</Label>
+                <Label className="font-medium">Beneficios clave del programa</Label>
                 <Button
                   type="button"
                   variant="outline"

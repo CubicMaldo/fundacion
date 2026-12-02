@@ -1,4 +1,6 @@
 import { supabase, isSupabaseConfigured } from "@/integrations/supabase/client";
+import { getErrorMessage } from "@/lib/errors";
+import type { Tables, TablesUpdate } from "@/integrations/supabase/types";
 
 const ERROR_SISTEMA_NO_DISPONIBLE =
   "El sistema académico no se encuentra disponible temporalmente. Por favor intenta más tarde o comunícate con la coordinación académica.";
@@ -145,11 +147,7 @@ export function calcularNotaDefinitiva(
   for (const comp of componentes) {
     const raw = calificaciones[comp.id];
     const nota =
-      typeof raw === "object" && raw !== null
-        ? raw.nota
-        : typeof raw === "number"
-          ? raw
-          : null;
+      typeof raw === "object" && raw !== null ? raw.nota : typeof raw === "number" ? raw : null;
 
     if (nota !== null && !isNaN(nota) && validarRangoNota(nota)) {
       acumulado += (nota * comp.porcentaje) / 100;
@@ -170,9 +168,27 @@ export function calcularNotaDefinitiva(
 // ============================================================================
 
 const DEMO_MALLA: ComponenteEvaluacion[] = [
-  { id: "comp-1", cursoId: "curso-demo-1", nombre: "Primer Parcial Teórico", porcentaje: 30, orden: 1 },
-  { id: "comp-2", cursoId: "curso-demo-1", nombre: "Talleres y Guías de Laboratorio", porcentaje: 30, orden: 2 },
-  { id: "comp-3", cursoId: "curso-demo-1", nombre: "Evaluación Práctica Final", porcentaje: 40, orden: 3 },
+  {
+    id: "comp-1",
+    cursoId: "curso-demo-1",
+    nombre: "Primer Parcial Teórico",
+    porcentaje: 30,
+    orden: 1,
+  },
+  {
+    id: "comp-2",
+    cursoId: "curso-demo-1",
+    nombre: "Talleres y Guías de Laboratorio",
+    porcentaje: 30,
+    orden: 2,
+  },
+  {
+    id: "comp-3",
+    cursoId: "curso-demo-1",
+    nombre: "Evaluación Práctica Final",
+    porcentaje: 40,
+    orden: 3,
+  },
 ];
 
 const DEMO_MATRICULAS: MatriculaEstudiante[] = [
@@ -198,14 +214,53 @@ const DEMO_MATRICULAS: MatriculaEstudiante[] = [
     fechaMatricula: "2026-02-15",
     malla: DEMO_MALLA,
     calificaciones: [
-      { id: "cal-1", componenteId: "comp-1", matriculaId: "mat-demo-1", nota: 4.5, retroalimentacion: "Excelente dominio." },
-      { id: "cal-2", componenteId: "comp-2", matriculaId: "mat-demo-1", nota: 4.0, retroalimentacion: "Muy buenas evidencias." },
-      { id: "cal-3", componenteId: "comp-3", matriculaId: "mat-demo-1", nota: 4.0, retroalimentacion: "Buena técnica." },
+      {
+        id: "cal-1",
+        componenteId: "comp-1",
+        matriculaId: "mat-demo-1",
+        nota: 4.5,
+        retroalimentacion: "Excelente dominio.",
+      },
+      {
+        id: "cal-2",
+        componenteId: "comp-2",
+        matriculaId: "mat-demo-1",
+        nota: 4.0,
+        retroalimentacion: "Muy buenas evidencias.",
+      },
+      {
+        id: "cal-3",
+        componenteId: "comp-3",
+        matriculaId: "mat-demo-1",
+        nota: 4.0,
+        retroalimentacion: "Buena técnica.",
+      },
     ],
     desglose: [
-      { componenteId: "comp-1", nombre: "Primer Parcial Teórico", porcentaje: 30, nota: 4.5, aportePonderado: 1.35, retroalimentacion: "Excelente dominio." },
-      { componenteId: "comp-2", nombre: "Talleres y Guías de Laboratorio", porcentaje: 30, nota: 4.0, aportePonderado: 1.2, retroalimentacion: "Muy buenas evidencias." },
-      { componenteId: "comp-3", nombre: "Evaluación Práctica Final", porcentaje: 40, nota: 4.0, aportePonderado: 1.6, retroalimentacion: "Buena técnica." },
+      {
+        componenteId: "comp-1",
+        nombre: "Primer Parcial Teórico",
+        porcentaje: 30,
+        nota: 4.5,
+        aportePonderado: 1.35,
+        retroalimentacion: "Excelente dominio.",
+      },
+      {
+        componenteId: "comp-2",
+        nombre: "Talleres y Guías de Laboratorio",
+        porcentaje: 30,
+        nota: 4.0,
+        aportePonderado: 1.2,
+        retroalimentacion: "Muy buenas evidencias.",
+      },
+      {
+        componenteId: "comp-3",
+        nombre: "Evaluación Práctica Final",
+        porcentaje: 40,
+        nota: 4.0,
+        aportePonderado: 1.6,
+        retroalimentacion: "Buena técnica.",
+      },
     ],
     entregas: [
       {
@@ -285,8 +340,8 @@ export async function getMisMatriculasYNotas(
       return { ok: true, data: [] };
     }
 
-    const matriculaIds = matriculasData.map((m: any) => m.id);
-    const cursoIds = Array.from(new Set(matriculasData.map((m: any) => m.curso_id)));
+    const matriculaIds = matriculasData.map((m) => m.id);
+    const cursoIds = Array.from(new Set(matriculasData.map((m) => m.curso_id)));
 
     // Consultar componentes_evaluacion de esos cursos, calificaciones, entregas y observaciones
     const [componentesRes, calificacionesRes, entregasRes, obsRes] = await Promise.all([
@@ -295,10 +350,7 @@ export async function getMisMatriculasYNotas(
         .select("*")
         .in("curso_id", cursoIds)
         .order("orden", { ascending: true }),
-      supabase
-        .from("calificaciones")
-        .select("*")
-        .in("matricula_id", matriculaIds),
+      supabase.from("calificaciones").select("*").in("matricula_id", matriculaIds),
       supabase
         .from("entregas_trabajos")
         .select("*")
@@ -311,12 +363,12 @@ export async function getMisMatriculasYNotas(
         .order("created_at", { ascending: false }),
     ]);
 
-    const componentes = (componentesRes.data || []) as any[];
-    const calificaciones = (calificacionesRes.data || []) as any[];
-    const entregas = (entregasRes.data || []) as any[];
-    const observaciones = (obsRes.data || []) as any[];
+    const componentes = componentesRes.data || [];
+    const calificaciones = calificacionesRes.data || [];
+    const entregas = entregasRes.data || [];
+    const observaciones = obsRes.data || [];
 
-    const resultado: MatriculaEstudiante[] = matriculasData.map((m: any) => {
+    const resultado: MatriculaEstudiante[] = matriculasData.map((m) => {
       const c = m.cursos || {};
       const cursoObj: Curso = {
         id: c.id || m.curso_id,
@@ -358,7 +410,8 @@ export async function getMisMatriculasYNotas(
       const desglose: NotaDesglosada[] = cursoMalla.map((comp) => {
         const cal = misCalificaciones.find((cl) => cl.componenteId === comp.id);
         const nota = cal ? cal.nota : null;
-        const aportePonderado = nota !== null ? Number(((nota * comp.porcentaje) / 100).toFixed(2)) : 0;
+        const aportePonderado =
+          nota !== null ? Number(((nota * comp.porcentaje) / 100).toFixed(2)) : 0;
         return {
           componenteId: comp.id,
           nombre: comp.nombre,
@@ -377,7 +430,7 @@ export async function getMisMatriculasYNotas(
           titulo: e.titulo,
           descripcion: e.descripcion,
           archivoUrl: e.archivo_url,
-          estado: e.estado,
+          estado: e.estado as EntregaTrabajo["estado"],
           nota: e.nota != null ? Number(e.nota) : null,
           retroalimentacion: e.retroalimentacion,
           fechaEntrega: e.fecha_entrega,
@@ -388,7 +441,7 @@ export async function getMisMatriculasYNotas(
         .map((o) => ({
           id: o.id,
           matriculaId: o.matricula_id,
-          tipo: o.tipo,
+          tipo: o.tipo as ObservacionAcademica["tipo"],
           titulo: o.titulo,
           detalle: o.detalle,
           createdAt: o.created_at,
@@ -399,7 +452,7 @@ export async function getMisMatriculasYNotas(
         estudianteId: m.estudiante_id,
         cursoId: m.curso_id,
         curso: cursoObj,
-        estado: m.estado,
+        estado: m.estado as MatriculaEstudiante["estado"],
         notaDefinitiva: m.nota_definitiva != null ? Number(m.nota_definitiva) : null,
         fechaMatricula: m.fecha_matricula,
         malla: cursoMalla,
@@ -434,7 +487,11 @@ export async function subirEntregaTrabajo(params: {
     }
 
     const rawExt = params.archivo.name.split(".").pop() || "pdf";
-    const fileExt = rawExt.toLowerCase().replace(/[^a-z0-9]/g, "").substring(0, 5) || "pdf";
+    const fileExt =
+      rawExt
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, "")
+        .substring(0, 5) || "pdf";
     const cleanName = params.archivo.name
       .substring(0, params.archivo.name.lastIndexOf("."))
       .toLowerCase()
@@ -464,8 +521,8 @@ export async function subirEntregaTrabajo(params: {
     }
 
     return { ok: true };
-  } catch (err: any) {
-    return { ok: false, error: err?.message || ERROR_SISTEMA_NO_DISPONIBLE };
+  } catch (err) {
+    return { ok: false, error: getErrorMessage(err, ERROR_SISTEMA_NO_DISPONIBLE) };
   }
 }
 
@@ -552,7 +609,7 @@ export async function getCursosDocente(
       return { ok: false, error: error.message };
     }
 
-    const cursos: Curso[] = (data || []).map((c: any) => ({
+    const cursos: Curso[] = (data || []).map((c) => ({
       id: c.id,
       programaId: c.programa_id,
       programaNombre: c.programas?.nombre || "Programa Técnico",
@@ -568,8 +625,8 @@ export async function getCursosDocente(
     }));
 
     return { ok: true, data: cursos };
-  } catch (err: any) {
-    return { ok: false, error: err?.message || ERROR_SISTEMA_NO_DISPONIBLE };
+  } catch (err) {
+    return { ok: false, error: getErrorMessage(err, ERROR_SISTEMA_NO_DISPONIBLE) };
   }
 }
 
@@ -594,9 +651,27 @@ export async function getCursoDetalleDocente(
             estado: "cursando",
             notaDefinitiva: 4.15,
             calificaciones: {
-              "comp-1": { id: "cal-1", componenteId: "comp-1", matriculaId: "mat-demo-1", nota: 4.5, retroalimentacion: "Excelente dominio." },
-              "comp-2": { id: "cal-2", componenteId: "comp-2", matriculaId: "mat-demo-1", nota: 4.0, retroalimentacion: "Muy buenas evidencias." },
-              "comp-3": { id: "cal-3", componenteId: "comp-3", matriculaId: "mat-demo-1", nota: 4.0, retroalimentacion: "Buena técnica." },
+              "comp-1": {
+                id: "cal-1",
+                componenteId: "comp-1",
+                matriculaId: "mat-demo-1",
+                nota: 4.5,
+                retroalimentacion: "Excelente dominio.",
+              },
+              "comp-2": {
+                id: "cal-2",
+                componenteId: "comp-2",
+                matriculaId: "mat-demo-1",
+                nota: 4.0,
+                retroalimentacion: "Muy buenas evidencias.",
+              },
+              "comp-3": {
+                id: "cal-3",
+                componenteId: "comp-3",
+                matriculaId: "mat-demo-1",
+                nota: 4.0,
+                retroalimentacion: "Buena técnica.",
+              },
             },
             observaciones: DEMO_MATRICULAS[0]!.observaciones,
             entregas: DEMO_MATRICULAS[0]!.entregas,
@@ -621,7 +696,7 @@ export async function getCursoDetalleDocente(
     const curso: Curso = {
       id: cursoData.id,
       programaId: cursoData.programa_id,
-      programaNombre: (cursoData as any).programas?.nombre || "Programa Técnico",
+      programaNombre: cursoData.programas?.nombre || "Programa Técnico",
       docenteId: cursoData.docente_id,
       nombre: cursoData.nombre,
       codigo: cursoData.codigo,
@@ -644,7 +719,7 @@ export async function getCursoDetalleDocente(
       return { ok: false, error: compErr.message };
     }
 
-    const componentes: ComponenteEvaluacion[] = (compData || []).map((c: any) => ({
+    const componentes: ComponenteEvaluacion[] = (compData || []).map((c) => ({
       id: c.id,
       cursoId: c.curso_id,
       nombre: c.nombre,
@@ -681,25 +756,33 @@ export async function getCursoDetalleDocente(
       return { ok: false, error: matErr.message };
     }
 
-    const matriculaIds = (matData || []).map((m: any) => m.id);
+    const matriculaIds = (matData || []).map((m) => m.id);
 
     // 4. Calificaciones, entregas y observaciones de estos estudiantes
-    let todasCal: any[] = [];
-    let todasObs: any[] = [];
-    let todasEntregas: any[] = [];
+    let todasCal: Tables<"calificaciones">[] = [];
+    let todasObs: Tables<"observaciones_academicas">[] = [];
+    let todasEntregas: Tables<"entregas_trabajos">[] = [];
 
     if (matriculaIds.length > 0) {
       const [calRes, obsRes, entRes] = await Promise.all([
         supabase.from("calificaciones").select("*").in("matricula_id", matriculaIds),
-        supabase.from("observaciones_academicas").select("*").in("matricula_id", matriculaIds).order("created_at", { ascending: false }),
-        supabase.from("entregas_trabajos").select("*").in("matricula_id", matriculaIds).order("fecha_entrega", { ascending: false }),
+        supabase
+          .from("observaciones_academicas")
+          .select("*")
+          .in("matricula_id", matriculaIds)
+          .order("created_at", { ascending: false }),
+        supabase
+          .from("entregas_trabajos")
+          .select("*")
+          .in("matricula_id", matriculaIds)
+          .order("fecha_entrega", { ascending: false }),
       ]);
       todasCal = calRes.data || [];
       todasObs = obsRes.data || [];
       todasEntregas = entRes.data || [];
     }
 
-    const estudiantes: EstudianteMatriculado[] = (matData || []).map((m: any) => {
+    const estudiantes: EstudianteMatriculado[] = (matData || []).map((m) => {
       const perf = m.perfiles || {};
       const calMap: Record<string, Calificacion> = {};
       todasCal
@@ -722,28 +805,32 @@ export async function getCursoDetalleDocente(
         email: perf.email || "",
         documento: perf.documento,
         telefono: perf.telefono,
-        estado: m.estado,
+        estado: m.estado as MatriculaEstudiante["estado"],
         notaDefinitiva: m.nota_definitiva != null ? Number(m.nota_definitiva) : null,
         calificaciones: calMap,
-        observaciones: todasObs.filter((o) => o.matricula_id === m.id).map((o) => ({
-          id: o.id,
-          matriculaId: o.matricula_id,
-          tipo: o.tipo,
-          titulo: o.titulo,
-          detalle: o.detalle,
-          createdAt: o.created_at,
-        })),
-        entregas: todasEntregas.filter((e) => e.matricula_id === m.id).map((e) => ({
-          id: e.id,
-          matriculaId: e.matricula_id,
-          titulo: e.titulo,
-          descripcion: e.descripcion,
-          archivoUrl: e.archivo_url,
-          estado: e.estado,
-          nota: e.nota != null ? Number(e.nota) : null,
-          retroalimentacion: e.retroalimentacion,
-          fechaEntrega: e.fecha_entrega,
-        })),
+        observaciones: todasObs
+          .filter((o) => o.matricula_id === m.id)
+          .map((o) => ({
+            id: o.id,
+            matriculaId: o.matricula_id,
+            tipo: o.tipo as ObservacionAcademica["tipo"],
+            titulo: o.titulo,
+            detalle: o.detalle,
+            createdAt: o.created_at,
+          })),
+        entregas: todasEntregas
+          .filter((e) => e.matricula_id === m.id)
+          .map((e) => ({
+            id: e.id,
+            matriculaId: e.matricula_id,
+            titulo: e.titulo,
+            descripcion: e.descripcion,
+            archivoUrl: e.archivo_url,
+            estado: e.estado as EntregaTrabajo["estado"],
+            nota: e.nota != null ? Number(e.nota) : null,
+            retroalimentacion: e.retroalimentacion,
+            fechaEntrega: e.fecha_entrega,
+          })),
       };
     });
 
@@ -756,8 +843,8 @@ export async function getCursoDetalleDocente(
         estudiantes,
       },
     };
-  } catch (err: any) {
-    return { ok: false, error: err?.message || ERROR_SISTEMA_NO_DISPONIBLE };
+  } catch (err) {
+    return { ok: false, error: getErrorMessage(err, ERROR_SISTEMA_NO_DISPONIBLE) };
   }
 }
 
@@ -771,7 +858,16 @@ export async function crearComponenteEvaluacion(params: {
   orden?: number | undefined;
 }): Promise<{ ok: boolean; data?: ComponenteEvaluacion; error?: string }> {
   if (!isSupabaseConfigured()) {
-    return { ok: true, data: { id: `comp-${Date.now()}`, cursoId: params.cursoId, nombre: params.nombre, porcentaje: params.porcentaje, orden: params.orden ?? 1 } };
+    return {
+      ok: true,
+      data: {
+        id: `comp-${Date.now()}`,
+        cursoId: params.cursoId,
+        nombre: params.nombre,
+        porcentaje: params.porcentaje,
+        orden: params.orden ?? 1,
+      },
+    };
   }
 
   try {
@@ -799,8 +895,8 @@ export async function crearComponenteEvaluacion(params: {
         orden: data.orden,
       },
     };
-  } catch (err: any) {
-    return { ok: false, error: err?.message || ERROR_SISTEMA_NO_DISPONIBLE };
+  } catch (err) {
+    return { ok: false, error: getErrorMessage(err, ERROR_SISTEMA_NO_DISPONIBLE) };
   }
 }
 
@@ -814,10 +910,11 @@ export async function actualizarComponenteEvaluacion(params: {
   if (!isSupabaseConfigured()) return { ok: true };
 
   try {
-    const updateObj: any = {};
+    const updateObj: TablesUpdate<"componentes_evaluacion"> = {};
     if (params.nombre !== undefined) updateObj.nombre = params.nombre.trim();
     if (params.porcentaje !== undefined) updateObj.porcentaje = params.porcentaje;
-    if (params.descripcion !== undefined) updateObj.descripcion = params.descripcion?.trim() || null;
+    if (params.descripcion !== undefined)
+      updateObj.descripcion = params.descripcion?.trim() || null;
     if (params.orden !== undefined) updateObj.orden = params.orden;
 
     const { error } = await supabase
@@ -827,20 +924,22 @@ export async function actualizarComponenteEvaluacion(params: {
 
     if (error) return { ok: false, error: error.message };
     return { ok: true };
-  } catch (err: any) {
-    return { ok: false, error: err?.message || ERROR_SISTEMA_NO_DISPONIBLE };
+  } catch (err) {
+    return { ok: false, error: getErrorMessage(err, ERROR_SISTEMA_NO_DISPONIBLE) };
   }
 }
 
-export async function eliminarComponenteEvaluacion(id: string): Promise<{ ok: boolean; error?: string }> {
+export async function eliminarComponenteEvaluacion(
+  id: string,
+): Promise<{ ok: boolean; error?: string }> {
   if (!isSupabaseConfigured()) return { ok: true };
 
   try {
     const { error } = await supabase.from("componentes_evaluacion").delete().eq("id", id);
     if (error) return { ok: false, error: error.message };
     return { ok: true };
-  } catch (err: any) {
-    return { ok: false, error: err?.message || ERROR_SISTEMA_NO_DISPONIBLE };
+  } catch (err) {
+    return { ok: false, error: getErrorMessage(err, ERROR_SISTEMA_NO_DISPONIBLE) };
   }
 }
 
@@ -871,8 +970,8 @@ export async function guardarCalificacion(params: {
 
     if (error) return { ok: false, error: error.message };
     return { ok: true };
-  } catch (err: any) {
-    return { ok: false, error: err?.message || ERROR_SISTEMA_NO_DISPONIBLE };
+  } catch (err) {
+    return { ok: false, error: getErrorMessage(err, ERROR_SISTEMA_NO_DISPONIBLE) };
   }
 }
 
@@ -902,8 +1001,8 @@ export async function eliminarEntregaTrabajo(params: {
     }
 
     return { ok: true };
-  } catch (err: any) {
-    return { ok: false, error: err?.message || ERROR_SISTEMA_NO_DISPONIBLE };
+  } catch (err) {
+    return { ok: false, error: getErrorMessage(err, ERROR_SISTEMA_NO_DISPONIBLE) };
   }
 }
 
@@ -947,8 +1046,8 @@ export async function calificarEntrega(params: {
     }
 
     return { ok: true };
-  } catch (err: any) {
-    return { ok: false, error: err?.message || ERROR_SISTEMA_NO_DISPONIBLE };
+  } catch (err) {
+    return { ok: false, error: getErrorMessage(err, ERROR_SISTEMA_NO_DISPONIBLE) };
   }
 }
 
@@ -970,8 +1069,8 @@ export async function crearObservacionAcademica(params: {
 
     if (error) return { ok: false, error: error.message };
     return { ok: true };
-  } catch (err: any) {
-    return { ok: false, error: err?.message || ERROR_SISTEMA_NO_DISPONIBLE };
+  } catch (err) {
+    return { ok: false, error: getErrorMessage(err, ERROR_SISTEMA_NO_DISPONIBLE) };
   }
 }
 
@@ -995,8 +1094,8 @@ export async function actualizarObservacionAcademica(params: {
 
     if (error) return { ok: false, error: error.message };
     return { ok: true };
-  } catch (err: any) {
-    return { ok: false, error: err?.message || ERROR_SISTEMA_NO_DISPONIBLE };
+  } catch (err) {
+    return { ok: false, error: getErrorMessage(err, ERROR_SISTEMA_NO_DISPONIBLE) };
   }
 }
 
@@ -1009,8 +1108,8 @@ export async function eliminarObservacionAcademica(
     const { error } = await supabase.from("observaciones_academicas").delete().eq("id", id);
     if (error) return { ok: false, error: error.message };
     return { ok: true };
-  } catch (err: any) {
-    return { ok: false, error: err?.message || ERROR_SISTEMA_NO_DISPONIBLE };
+  } catch (err) {
+    return { ok: false, error: getErrorMessage(err, ERROR_SISTEMA_NO_DISPONIBLE) };
   }
 }
 
@@ -1034,8 +1133,8 @@ export async function actualizarDetallesCursoDocente(params: {
 
     if (error) return { ok: false, error: error.message };
     return { ok: true };
-  } catch (err: any) {
-    return { ok: false, error: err?.message || ERROR_SISTEMA_NO_DISPONIBLE };
+  } catch (err) {
+    return { ok: false, error: getErrorMessage(err, ERROR_SISTEMA_NO_DISPONIBLE) };
   }
 }
 
@@ -1048,8 +1147,7 @@ export async function cerrarCursoDocente(
     const { data, error } = await supabase.rpc("cerrar_curso", { p_curso_id: cursoId });
     if (error) return { ok: false, error: error.message };
     return { ok: true, filasAfectadas: Number(data) };
-  } catch (err: any) {
-    return { ok: false, error: err?.message || ERROR_SISTEMA_NO_DISPONIBLE };
+  } catch (err) {
+    return { ok: false, error: getErrorMessage(err, ERROR_SISTEMA_NO_DISPONIBLE) };
   }
 }
-

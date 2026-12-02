@@ -8,4 +8,4 @@ Disallow: /portal-estudiantil/
 Disallow: /portal-estudiantil
 Disallow: /api/
 
-Sitemap: https://www.edufunasf.org/sitemap.xml
+Sitemap: https://funasf.org/sitemap.xml

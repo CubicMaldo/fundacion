@@ -1,177 +1,91 @@
-import { useState, useEffect } from "react";
 import { Link } from "@tanstack/react-router";
 import {
-  GraduationCap,
-  Menu,
-  X,
-  Laptop,
-  FileText,
+  ArrowLeft,
   Calendar,
+  FileText,
+  GraduationCap,
+  Laptop,
+  Lock,
   LogOut,
   Mail,
   MessageCircle,
-  Lock,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Logo } from "@/components/site/Logo";
 import { org } from "@/data/funasf";
 import { useAuth } from "@/lib/auth-context";
+import { useLocationHash } from "@/hooks/useBrowserSubscriptions";
+import { cn } from "@/lib/utils";
 
 const PORTAL_TABS = [
-  { hash: "#expediente", label: "Registro de Notas", mobileLabel: "Consulta de Notas", icon: GraduationCap },
-  { hash: "#plataformas", label: "Aulas Virtuales", mobileLabel: "Aulas y Plataformas", icon: Laptop },
-  { hash: "#tramites", label: "Trámites y Certificados", mobileLabel: "Trámites y Certificados", icon: FileText },
-  { hash: "#calendario", label: "Calendario Académico", mobileLabel: "Calendario Académico", icon: Calendar },
+  { hash: "#expediente", label: "Registro de notas", icon: GraduationCap },
+  { hash: "#plataformas", label: "Aulas virtuales", icon: Laptop },
+  { hash: "#tramites", label: "Trámites y certificados", icon: FileText },
+  { hash: "#calendario", label: "Calendario académico", icon: Calendar },
 ] as const;
 
 export function StudentPortalLayout({ children }: { children: React.ReactNode }) {
-  const [menuAbierto, setMenuAbierto] = useState(false);
-  const [activeHash, setActiveHash] = useState<string>("#expediente");
+  const activeHash = useLocationHash("#expediente");
   const { user, profile, signOut } = useAuth();
 
-  useEffect(() => {
-    const syncHash = () => {
-      if (window.location.hash) {
-        setActiveHash(window.location.hash);
-      }
-    };
-    syncHash();
-    window.addEventListener("hashchange", syncHash);
-    return () => window.removeEventListener("hashchange", syncHash);
-  }, []);
-
-  const mainSiteUrl = "/";
-
   return (
-    <div className="min-h-screen flex flex-col bg-background font-sans text-foreground">
-      {/* 1. Header Superior Específico del Portal de Estudiantes */}
-      <header className="sticky top-0 z-40 bg-card border-b border-border/90 shadow-2xs">
+    <div className="bg-background text-foreground flex min-h-screen flex-col">
+      <header className="bg-background border-border sticky top-0 z-40 border-b">
         <div className="container-page flex h-16 items-center justify-between gap-4">
-          {/* Identidad de Marca Institucional */}
-          <div className="flex items-center gap-3">
-            <Link
-              to="/portal-estudiantil"
-              className="flex items-center gap-2.5 transition-opacity hover:opacity-90"
-            >
-              <div className="flex size-9 items-center justify-center rounded-xl bg-brand-green text-white shadow-xs">
-                <GraduationCap className="size-5" />
-              </div>
-              <div className="flex flex-col">
-                <div className="flex items-center gap-1.5">
-                  <span className="font-display font-bold text-sm text-foreground tracking-tight">
-                    EduFUNASF
-                  </span>
-                  <span className="inline-flex items-center rounded-md bg-brand-green/10 px-1.5 py-0.5 text-[11px] font-semibold text-brand-green ring-1 ring-brand-green/20">
-                    Estudiantes
-                  </span>
-                </div>
-                <span className="text-[11px] text-muted-foreground -mt-0.5">
-                  Fundación Amigos Sin Fronteras
-                </span>
-              </div>
-            </Link>
-          </div>
+          <Link
+            to="/portal-estudiantil"
+            aria-label="Portal estudiantil FUNASF"
+            className="flex items-center gap-3"
+          >
+            <Logo size="sm" showSubtitle={false} />
+            <span aria-hidden="true" className="bg-border hidden h-6 w-px sm:block" />
+            <span className="text-brand-green-deep hidden text-sm font-semibold sm:block">
+              Portal estudiantil
+            </span>
+          </Link>
 
-          {/* Acciones del Estudiante y Perfil */}
-          <div className="flex items-center gap-2 sm:gap-3">
-            <Button
-              asChild
-              variant="ghost"
-              size="sm"
-              className="hidden lg:inline-flex text-xs text-muted-foreground hover:text-brand-green"
+          <div className="flex items-center gap-2 sm:gap-4">
+            <a
+              href="/"
+              className="text-muted-foreground hover:text-brand-green-deep hidden items-center gap-1.5 text-sm font-medium transition-colors lg:inline-flex"
             >
-              <a href={mainSiteUrl}>← Volver a FUNASF</a>
-            </Button>
+              <ArrowLeft aria-hidden="true" strokeWidth={1.5} className="size-4" />
+              Volver a FUNASF
+            </a>
 
             {user ? (
-              <div className="flex items-center gap-2">
-                <div className="hidden sm:flex flex-col text-right">
-                  <span className="text-xs font-semibold text-foreground leading-tight">
+              <div className="flex items-center gap-3">
+                <div className="hidden text-right sm:block">
+                  <p className="text-sm leading-tight font-semibold">
                     {profile?.nombre_completo || "Estudiante"}
-                  </span>
-                  <span className="text-[11px] text-muted-foreground leading-tight">
-                    {user.email}
-                  </span>
+                  </p>
+                  <p className="text-muted-foreground text-xs leading-tight">{user.email}</p>
                 </div>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => signOut()}
-                  className="text-xs text-muted-foreground hover:text-destructive hover:border-destructive/30 h-8 px-2.5"
-                >
-                  <LogOut className="size-3.5" />
+                <Button variant="outline" size="sm" onClick={() => signOut()}>
+                  <LogOut aria-hidden="true" strokeWidth={1.5} />
                   <span className="hidden sm:inline">Cerrar sesión</span>
+                  <span className="sr-only sm:hidden">Cerrar sesión</span>
                 </Button>
               </div>
             ) : (
-              <Button
-                asChild
-                size="sm"
-                className="bg-brand-green hover:bg-brand-green-deep text-white font-medium text-xs h-8 px-3"
-              >
+              <Button asChild size="sm">
                 <Link
                   to="/admin/login"
                   search={{ portal: "estudiante", redirect: "/portal-estudiantil" }}
                 >
-                  Ingresar con mi cuenta
+                  Ingresar
                 </Link>
               </Button>
             )}
-
-            {/* Botón menú móvil */}
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label={menuAbierto ? "Cerrar menú del portal" : "Abrir menú del portal"}
-              className="md:hidden size-11 text-muted-foreground"
-              onClick={() => setMenuAbierto(!menuAbierto)}
-            >
-              {menuAbierto ? <X className="size-4" /> : <Menu className="size-4" />}
-            </Button>
           </div>
         </div>
-
-        {/* Menú colapsable en móvil */}
-        {menuAbierto && (
-          <div className="md:hidden border-t border-border bg-card p-4 space-y-1.5 animate-in slide-in-from-top duration-200">
-            {PORTAL_TABS.map((tab) => {
-              const isActive = activeHash === tab.hash;
-              return (
-                <a
-                  key={tab.hash}
-                  href={tab.hash}
-                  onClick={() => {
-                    setActiveHash(tab.hash);
-                    setMenuAbierto(false);
-                  }}
-                  aria-current={isActive ? "location" : undefined}
-                  className={`block rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
-                    isActive
-                      ? "bg-brand-green/10 text-brand-green-deep"
-                      : "text-foreground/80 hover:bg-muted"
-                  }`}
-                >
-                  {tab.mobileLabel}
-                </a>
-              );
-            })}
-            <div className="border-t border-border pt-2">
-              <a
-                href={mainSiteUrl}
-                className="block rounded-lg px-3 py-2 text-xs text-brand-green font-medium"
-              >
-                ← Volver al sitio web principal
-              </a>
-            </div>
-          </div>
-        )}
       </header>
 
-      {/* 2. Barra de Navegación de Pestañas del Portal (Optimizada para Móvil y Desktop) */}
       <nav
-        aria-label="Navegación del portal de estudiantes"
-        className="bg-card border-b border-border/80 sticky top-16 z-30 shadow-2xs"
+        aria-label="Secciones del portal estudiantil"
+        className="bg-background sticky top-16 z-30"
       >
-        <div className="container-page flex items-center gap-2 overflow-x-auto py-2 scrollbar-none">
+        <div className="container-page flex gap-6 overflow-x-auto shadow-[inset_0_-1px_0_var(--color-border)] [scrollbar-width:none]">
           {PORTAL_TABS.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeHash === tab.hash;
@@ -179,54 +93,50 @@ export function StudentPortalLayout({ children }: { children: React.ReactNode })
               <a
                 key={tab.hash}
                 href={tab.hash}
-                onClick={() => setActiveHash(tab.hash)}
                 aria-current={isActive ? "location" : undefined}
-                className={`inline-flex shrink-0 items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg border transition-colors ${
+                className={cn(
+                  "inline-flex shrink-0 items-center gap-2 border-b-2 py-3 text-sm font-medium transition-colors",
                   isActive
-                    ? "bg-brand-green text-white border-brand-green font-semibold shadow-2xs"
-                    : "font-medium text-foreground/80 hover:text-brand-green hover:bg-muted/60 border-border/70"
-                }`}
+                    ? "border-brand-green-deep text-brand-green-deep"
+                    : "text-muted-foreground hover:text-foreground border-transparent",
+                )}
               >
-                <Icon className={`size-3.5 ${isActive ? "text-white" : "text-brand-green"}`} />
-                <span>{tab.label}</span>
+                <Icon aria-hidden="true" strokeWidth={1.5} className="size-4" />
+                {tab.label}
               </a>
             );
           })}
         </div>
       </nav>
 
-      {/* 3. Contenido Principal */}
       <main className="flex-1">{children}</main>
 
-      {/* 4. Footer Específico del Portal Académico */}
-      <footer className="border-t border-border bg-card py-8 text-xs text-muted-foreground">
-        <div className="container-page flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <span className="font-bold text-foreground">EduFUNASF</span>
-            <span>—</span>
-            <span>Campus Virtual & Secretaría Académica</span>
-          </div>
-          <div className="flex items-center gap-4">
+      <footer className="bg-surface border-border border-t py-8 text-sm">
+        <div className="container-page flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-muted-foreground">
+            <span className="text-brand-green-deep font-semibold">FUNASF</span> · Campus virtual y
+            secretaría académica
+          </p>
+          <div className="flex flex-wrap items-center gap-5">
             <a
               href={`mailto:${org.correo}`}
-              className="hover:text-brand-green flex items-center gap-1"
+              className="hover:text-brand-green-deep inline-flex items-center gap-1.5 font-medium transition-colors"
             >
-              <Mail className="size-3" /> Soporte
+              <Mail aria-hidden="true" strokeWidth={1.5} className="size-4" /> Soporte
             </a>
             <a
               href={`https://wa.me/57${org.telefonos[0]?.replace(/\D/g, "")}`}
               target="_blank"
               rel="noreferrer"
-              className="hover:text-brand-green flex items-center gap-1"
+              className="hover:text-brand-green-deep inline-flex items-center gap-1.5 font-medium transition-colors"
             >
-              <MessageCircle className="size-3" /> WhatsApp
+              <MessageCircle aria-hidden="true" strokeWidth={1.5} className="size-4" /> WhatsApp
             </a>
             <Link
               to="/admin/login"
-              className="hover:text-brand-green flex items-center gap-1 text-muted-foreground hover:text-foreground transition-colors"
-              title="Panel Administrativo FUNASF"
+              className="text-muted-foreground hover:text-brand-green-deep inline-flex items-center gap-1.5 transition-colors"
             >
-              <Lock className="size-3" /> Panel Admin
+              <Lock aria-hidden="true" strokeWidth={1.5} className="size-4" /> Panel administrativo
             </Link>
           </div>
         </div>

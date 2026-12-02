@@ -19,11 +19,11 @@ export const org = {
   ],
   nit: "901964394-1",
   tipoContribuyente: "Persona jurídica",
-  ciudadPrincipal: "Cali, Valle del Cauca — Colombia",
+  ciudadPrincipal: "Cali, Valle del Cauca, Colombia",
   direccionPrincipal: "CR 96 45 119, Cali",
   telefonos: ["+57 313 577 9384", "+57 318 915 7015", "+57 323 294 6184", "+57 317 165 7124"],
-  correo: "info@edufunasf.org",
-  sitioWeb: "www.edufunasf.org",
+  correo: "info@funasf.org",
+  sitioWeb: "funasf.org",
   instagram: "@funasfinternacional",
   instagramUrl: "https://instagram.com/funasfinternacional",
   formularioInscripcion: "https://forms.gle/kYUoX2v1dewKUrMX8",
@@ -480,11 +480,15 @@ export const faq = [
 
 export const llamadoAccion = {
   titulo: "Empieza a estudiar o apoya a un estudiante hoy",
-  subtitulo: "Escríbenos para orientarte en tu matrícula, postularte a una beca o sumarte como aliado.",
+  subtitulo:
+    "Escríbenos para orientarte en tu matrícula, postularte a una beca o sumarte como aliado.",
   bloques: [
     { titulo: "Estudia", texto: "Elige entre 19 programas técnicos con alta salida laboral." },
     { titulo: "Becas", texto: "Postúlate al subsidio solidario de hasta el 90% en tu semestre." },
-    { titulo: "Voluntariado", texto: "Suma tus conocimientos en brigadas comunitarias y talleres." },
+    {
+      titulo: "Voluntariado",
+      texto: "Suma tus conocimientos en brigadas comunitarias y talleres.",
+    },
     { titulo: "Dona", texto: "Apadrina la matrícula o los materiales de un estudiante." },
     { titulo: "Sé aliado", texto: "Abre cupos de práctica laboral o convenios en tu empresa." },
   ],

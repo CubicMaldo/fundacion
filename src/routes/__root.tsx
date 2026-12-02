@@ -1,21 +1,20 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
+  ClientOnly,
   Outlet,
   Link,
   createRootRouteWithContext,
-  useRouter,
   useLocation,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import { reportLovableError } from "../lib/lovable-error-reporting";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { StudentPortalLayout } from "@/components/site/portal-estudiantil/StudentPortalLayout";
-import { isStudentSubdomain } from "@/lib/subdomain";
+import { useStudentSubdomain } from "@/hooks/useStudentSubdomain";
 import { AuthProvider } from "@/lib/auth-context";
 import { SiteSettingsProvider } from "@/lib/site-settings-context";
 import { Toaster } from "@/components/ui/sonner";
@@ -23,17 +22,17 @@ import { getOrganizationSchema, DEFAULT_OG_IMAGE, SITE_URL } from "@/lib/seo";
 
 function NotFoundComponent() {
   return (
-    <div className="bg-background flex min-h-screen items-center justify-center px-4">
+    <div className="bg-background flex min-h-[70dvh] items-center justify-center px-5 py-20">
       <div className="max-w-md text-center">
-        <h1 className="text-brand-green font-display text-7xl">404</h1>
-        <h2 className="text-foreground mt-4 text-xl font-semibold">Página no encontrada</h2>
-        <p className="text-muted-foreground mt-2 text-sm">
+        <p className="text-brand-green-deep text-sm font-semibold tabular-nums">Error 404</p>
+        <h1 className="text-brand-green-deep mt-2 text-4xl">Página no encontrada</h1>
+        <p className="text-muted-foreground mt-3 text-base leading-relaxed">
           La página que buscas no existe o fue movida.
         </p>
-        <div className="mt-6">
+        <div className="mt-8">
           <Link
             to="/"
-            className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex items-center justify-center rounded-full px-5 py-2.5 text-sm font-medium transition-colors"
+            className="bg-primary text-primary-foreground hover:bg-brand-green-deep inline-flex h-11 items-center justify-center rounded-md px-6 text-sm font-semibold transition-colors"
           >
             Volver al inicio
           </Link>
@@ -45,27 +44,26 @@ function NotFoundComponent() {
 
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
-  useEffect(() => {
-    reportLovableError(error, { source: "root error boundary" });
-  }, [error]);
 
   return (
-    <div className="bg-background flex min-h-screen items-center justify-center px-4">
+    <div className="bg-background flex min-h-[70dvh] items-center justify-center px-5 py-20">
       <div className="max-w-md text-center">
-        <h1 className="text-destructive font-display text-5xl">Error inesperado</h1>
-        <p className="text-muted-foreground mt-3 text-sm">
-          Ocurrió un problema al cargar esta sección. Por favor, intenta de nuevo.
+        <p className="text-destructive text-sm font-semibold">Error inesperado</p>
+        <h1 className="text-brand-green-deep mt-2 text-4xl">No pudimos cargar esta sección</h1>
+        <p className="text-muted-foreground mt-3 text-base leading-relaxed">
+          Ocurrió un problema al cargar el contenido. Intenta nuevamente o vuelve al inicio.
         </p>
-        <div className="mt-6 flex justify-center gap-3">
+        <div className="mt-8 flex justify-center gap-3">
           <button
+            type="button"
             onClick={() => reset()}
-            className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-full px-5 py-2.5 text-sm font-medium transition-colors"
+            className="bg-primary text-primary-foreground hover:bg-brand-green-deep inline-flex h-11 cursor-pointer items-center justify-center rounded-md px-6 text-sm font-semibold transition-colors"
           >
             Reintentar
           </button>
           <Link
             to="/"
-            className="bg-secondary text-secondary-foreground hover:bg-secondary/80 rounded-full px-5 py-2.5 text-sm font-medium transition-colors"
+            className="border-primary/30 bg-background text-primary hover:bg-brand-green-soft inline-flex h-11 items-center justify-center rounded-md border px-6 text-sm font-semibold transition-colors"
           >
             Ir al inicio
           </Link>
@@ -80,20 +78,20 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "FUNASF Colombia | Fundación Internacional Amigos Sin Fronteras — EduFUNASF" },
+      { title: "FUNASF Colombia | Fundación Internacional Amigos Sin Fronteras" },
       {
         name: "description",
         content:
-          "Fundación Internacional Amigos Sin Fronteras – FUNASF Colombia (EduFUNASF): educación, formación técnica laboral, becas de hasta el 90 %, emprendimiento y acción comunitaria.",
+          "Fundación Internacional Amigos Sin Fronteras – FUNASF Colombia: educación, formación técnica laboral, becas de hasta el 90 %, emprendimiento y acción comunitaria.",
       },
-      { name: "author", content: "FUNASF Colombia — EduFUNASF" },
+      { name: "author", content: "FUNASF Colombia" },
       {
         property: "og:site_name",
-        content: "EduFUNASF | FUNASF Colombia",
+        content: "FUNASF Colombia",
       },
       {
         property: "og:title",
-        content: "FUNASF Colombia | Fundación Internacional Amigos Sin Fronteras — EduFUNASF",
+        content: "FUNASF Colombia | Fundación Internacional Amigos Sin Fronteras",
       },
       {
         property: "og:description",
@@ -141,11 +139,6 @@ function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="es">
       <head>
-        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
-        <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
-        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-        <link rel="shortcut icon" href="/favicon.ico" />
         <HeadContent />
       </head>
       <body>
@@ -156,62 +149,11 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
-function ScrollToTop() {
-  const { pathname, hash } = useLocation();
-
-  useEffect(() => {
-    if (typeof window !== "undefined" && "scrollRestoration" in window.history) {
-      window.history.scrollRestoration = "manual";
-    }
-  }, []);
-
-  useEffect(() => {
-    if (hash) {
-      const elementId = hash.replace(/^#/, "");
-      const timer = setTimeout(() => {
-        const el = document.getElementById(elementId);
-        if (el) {
-          el.scrollIntoView({ behavior: "smooth" });
-        }
-      }, 80);
-      return () => clearTimeout(timer);
-    }
-
-    // Scroll instantly to top on page change
-    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-    if (document.documentElement) {
-      document.documentElement.scrollTop = 0;
-    }
-    if (document.body) {
-      document.body.scrollTop = 0;
-    }
-
-    const rafId = requestAnimationFrame(() => {
-      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-      if (document.documentElement) {
-        document.documentElement.scrollTop = 0;
-      }
-      if (document.body) {
-        document.body.scrollTop = 0;
-      }
-    });
-
-    return () => cancelAnimationFrame(rafId);
-  }, [pathname, hash]);
-
-  return null;
-}
-
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-  const { pathname, search } = useLocation();
+  const { pathname, searchStr } = useLocation();
   const isAdminRoute = pathname.startsWith("/admin") || pathname.startsWith("/docente");
-  const [isStudentSub, setIsStudentSub] = useState(false);
-
-  useEffect(() => {
-    const searchStr = typeof search === "object" ? new URLSearchParams(search as any).toString() : (search || "");
-    setIsStudentSub(isStudentSubdomain(undefined, searchStr));
-  }, [pathname, search]);
+  const { isStudentSub } = useStudentSubdomain(searchStr);
 
   const isStudentPortal = pathname.startsWith("/portal-estudiantil") || isStudentSub;
 
@@ -219,21 +161,20 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <SiteSettingsProvider>
         <AuthProvider>
-          <ScrollToTop />
           <Toaster position="top-right" richColors />
-          {isAdminRoute ? (
-            <Outlet />
-          ) : isStudentPortal ? (
-            <StudentPortalLayout>
-              {/* Dedicated Academic Intranet Layout */}
+          <ClientOnly>
+            {isAdminRoute ? (
               <Outlet />
-            </StudentPortalLayout>
-          ) : (
-            <SiteLayout>
-              {/* Public Foundation Website Layout */}
-              <Outlet />
-            </SiteLayout>
-          )}
+            ) : isStudentPortal ? (
+              <StudentPortalLayout>
+                <Outlet />
+              </StudentPortalLayout>
+            ) : (
+              <SiteLayout>
+                <Outlet />
+              </SiteLayout>
+            )}
+          </ClientOnly>
         </AuthProvider>
       </SiteSettingsProvider>
     </QueryClientProvider>

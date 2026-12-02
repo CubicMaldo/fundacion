@@ -1,6 +1,5 @@
-import { Menu, ShieldCheck } from "lucide-react";
+import { Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useAuth } from "@/lib/auth-context";
 
 interface AdminHeaderProps {
   onOpenMobile: () => void;
@@ -9,46 +8,25 @@ interface AdminHeaderProps {
 }
 
 export function AdminHeader({ onOpenMobile, title, subtitle }: AdminHeaderProps) {
-  const { profile, role, isConfigured } = useAuth();
-
   return (
-    <header className="sticky top-0 z-20 flex h-16 w-full items-center justify-between border-b border-border bg-background/95 px-4 backdrop-blur-md md:px-8">
-      <div className="flex items-center gap-3">
+    <header className="bg-background border-border sticky top-0 z-20 border-b">
+      <div className="flex min-h-16 items-center gap-3 px-4 py-3 sm:px-6 lg:px-8">
         <Button
-          variant="outline"
+          variant="ghost"
           size="icon"
           onClick={onOpenMobile}
-          className="md:hidden size-9"
+          className="size-11 md:hidden"
           aria-label="Abrir menú de navegación"
         >
-          <Menu className="size-5" />
+          <Menu strokeWidth={1.5} className="size-5" />
         </Button>
-
-        <div>
-          {title ? (
-            <div>
-              <h1 className="text-lg font-semibold tracking-tight text-foreground md:text-xl">
-                {title}
-              </h1>
-              {subtitle && (
-                <p className="text-xs text-muted-foreground hidden sm:block">{subtitle}</p>
-              )}
-            </div>
-          ) : (
-            <span className="font-semibold text-foreground">Panel Administrativo</span>
+        <div className="min-w-0">
+          <h1 className="text-brand-green-deep truncate text-2xl leading-tight">
+            {title ?? "Panel administrativo"}
+          </h1>
+          {subtitle && (
+            <p className="text-muted-foreground hidden truncate text-sm sm:block">{subtitle}</p>
           )}
-        </div>
-      </div>
-
-      <div className="flex items-center gap-3">
-        <div className="flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs">
-          <span
-            className={`size-2 rounded-full ${isConfigured ? "bg-emerald-500" : "bg-amber-500"}`}
-          />
-          <span className="text-muted-foreground hidden sm:inline">
-            {isConfigured ? "Cloud conectado" : "Modo local"}
-          </span>
-          <span className="font-semibold text-foreground capitalize">{role ?? "usuario"}</span>
         </div>
       </div>
     </header>

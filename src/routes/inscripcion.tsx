@@ -1,14 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import {
-  GraduationCap,
-  HelpCircle,
-  Phone,
-  ShieldCheck,
-} from "lucide-react";
+import { MessageCircle } from "lucide-react";
 import { PageHero } from "@/components/site/PageHero";
 import { Section } from "@/components/site/Section";
 import { InscripcionForm } from "@/components/site/InscripcionForm";
-import { whatsappLink } from "@/data/funasf";
+import { Button } from "@/components/ui/button";
+import { useSiteSettings } from "@/lib/site-settings-context";
+import { toWhatsAppHref } from "@/lib/format";
 import { programasAcademicos } from "@/data/programas";
 import { createSeoMeta, getBreadcrumbSchema, SITE_URL } from "@/lib/seo";
 
@@ -24,7 +21,7 @@ export const Route = createFileRoute("/inscripcion")({
   },
   head: () =>
     createSeoMeta({
-      title: "Formulario de Inscripción y Becas | FUNASF Colombia — EduFUNASF",
+      title: "Formulario de Inscripción y Becas | FUNASF Colombia",
       description:
         "Postúlate a las convocatorias de becas de hasta el 90 % en formación técnica, laboral y programas sociales de FUNASF en Colombia. Diligencia tu formulario oficial.",
       canonicalPath: "/inscripcion",
@@ -38,19 +35,44 @@ export const Route = createFileRoute("/inscripcion")({
         {
           "@context": "https://schema.org",
           "@type": "WebPage",
-          name: "Formulario Oficial de Inscripción — FUNASF",
+          name: "Formulario Oficial de Inscripción, FUNASF",
           url: `${SITE_URL}/inscripcion`,
-          description: "Formulario de postulación para programas académicos y convocatorias de becas solidarias.",
+          description:
+            "Formulario de postulación para programas académicos y convocatorias de becas solidarias.",
         },
       ],
     }),
   component: InscripcionPage,
 });
 
+const pasos = [
+  {
+    titulo: "Envías este formulario",
+    texto: "Recibimos tus datos e iniciamos tu registro preliminar sin ningún cobro.",
+  },
+  {
+    titulo: "Contacto de orientación",
+    texto:
+      "Un asesor de la fundación te contacta por WhatsApp o llamada para validar sede y horarios.",
+  },
+  {
+    titulo: "Formalización de matrícula",
+    texto:
+      "Entregas tus documentos básicos ante la institución aliada e inicias con tu beca activa.",
+  },
+] as const;
+
+const requisitosBase = [
+  "Documento de identidad vigente (C.C., T.I., C.E. o PPT).",
+  "Certificado de 9.° grado aprobado o título de bachiller, según el programa elegido.",
+  "Disposición para el aprendizaje práctico y trabajo comunitario.",
+] as const;
+
 function InscripcionPage() {
   const { programa: programaQuery } = Route.useSearch();
+  const { settings } = useSiteSettings();
+  const waHref = toWhatsAppHref(settings.contacto.telefonoPrincipal);
 
-  // Si viene por query param (ej. /inscripcion?programa=auxiliar-de-enfermeria o nombre directo)
   const matchedProgram = programaQuery
     ? programasAcademicos.find(
         (p) =>
@@ -65,104 +87,74 @@ function InscripcionPage() {
   return (
     <>
       <PageHero
-        badge="Convocatoria 2026"
-        badgeIcon={<GraduationCap className="size-4" />}
-        title="Formulario Oficial de Postulación y Beca"
-        lead="Da el primer paso hacia tu formación técnica laboral. Diligencia tus datos para verificar tu elegibilidad a las becas de hasta el 90 % con FUNASF y nuestras instituciones aliadas."
+        breadcrumbs={[{ label: "Inicio", to: "/" }, { label: "Inscripción" }]}
+        title="Formulario de postulación y beca"
+        description="Diligencia tus datos para verificar tu elegibilidad a las becas de hasta el 90 % con FUNASF y nuestras instituciones aliadas."
       />
 
-      <Section className="py-10 md:py-16 bg-background">
-        <div className="mx-auto max-w-5xl grid gap-8 lg:grid-cols-12 items-start">
-          {/* Formulario Principal */}
-          <div className="lg:col-span-7 bg-card border border-border/80 rounded-2xl p-6 sm:p-8 shadow-xs">
-            <div className="mb-6 pb-4 border-b border-border/70">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-700 text-xs font-semibold mb-2">
-                <span className="size-1.5 rounded-full bg-emerald-600" />
-                <span>Paso 1: Registro preliminar de aspirante</span>
-              </div>
-              <h2 className="text-xl sm:text-2xl font-bold font-display text-foreground">
-                Datos de Postulación
-              </h2>
-              <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-                Completa tus datos de contacto para iniciar tu proceso. No realizas ningún pago hoy; primero evaluamos tu postulación a la beca del 90 %.
-              </p>
-            </div>
+      <Section>
+        <div className="grid items-start gap-12 lg:grid-cols-12 lg:gap-16">
+          <div className="border-brand-green-deep border-t-2 pt-6 lg:col-span-7">
+            <h2 className="text-brand-green-deep text-3xl">Datos del postulante</h2>
+            <p className="text-muted-foreground mt-2 text-base leading-relaxed">
+              No realizas ningún pago hoy. Primero validamos tu postulación y disponibilidad de cupo
+              en el programa elegido.
+            </p>
 
-            <InscripcionForm
-              programaNombre={preselectedName}
-              programaId={preselectedId}
-              showHeader={false}
-            />
+            <div className="mt-8">
+              <InscripcionForm
+                programaNombre={preselectedName}
+                programaId={preselectedId}
+                showHeader={false}
+              />
+            </div>
           </div>
 
-          {/* Información y Beneficios Laterales */}
-          <div className="lg:col-span-5 space-y-6">
-            <div className="bg-brand-cream/60 border border-brand-gold/30 rounded-2xl p-6">
-              <div className="flex items-center gap-2 text-brand-gold-deep mb-3 font-semibold text-sm">
-                <HelpCircle className="size-4" />
-                <span>¿Cómo funciona el proceso de beca?</span>
-              </div>
-              <ul className="space-y-3.5 text-xs text-foreground/80 leading-relaxed">
-                <li className="flex items-start gap-2.5">
-                  <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-brand-green text-white font-bold text-[11px]">
-                    1
-                  </span>
-                  <span>
-                    <strong>Envías este formulario:</strong> Recibimos tus datos e iniciamos tu expediente preliminar.
-                  </span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-brand-green text-white font-bold text-[11px]">
-                    2
-                  </span>
-                  <span>
-                    <strong>Contacto de orientación:</strong> Un asesor te contacta por WhatsApp o llamada para validar tu sede y horarios.
-                  </span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-brand-green text-white font-bold text-[11px]">
-                    3
-                  </span>
-                  <span>
-                    <strong>Formalización de matrícula:</strong> Entregas tus documentos básicos e inicias tu formación con tu beca activa.
-                  </span>
-                </li>
+          <aside className="space-y-10 lg:col-span-5">
+            <div className="border-brand-green-deep bg-surface border-t-2 p-6 md:p-8">
+              <h3 className="text-brand-green-deep text-2xl">¿Cómo funciona el proceso?</h3>
+              <ol className="divide-border mt-5 divide-y">
+                {pasos.map((paso, idx) => (
+                  <li key={paso.titulo} className="flex items-start gap-4 py-4">
+                    <span className="font-display text-brand-green-deep shrink-0 text-xl tabular-nums">
+                      {idx + 1}.
+                    </span>
+                    <div>
+                      <p className="text-foreground text-sm font-semibold">{paso.titulo}</p>
+                      <p className="text-muted-foreground mt-1 text-sm leading-relaxed">
+                        {paso.texto}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
+
+            <div className="border-border border-t pt-6">
+              <h3 className="text-brand-green-deep text-2xl">Requisitos generales</h3>
+              <ul className="divide-border mt-4 divide-y text-sm">
+                {requisitosBase.map((req) => (
+                  <li key={req} className="text-muted-foreground py-3 leading-relaxed">
+                    {req}
+                  </li>
+                ))}
               </ul>
             </div>
 
-            <div className="bg-card border border-border/80 rounded-2xl p-6 shadow-2xs">
-              <div className="flex items-center gap-2 text-brand-green mb-3 font-semibold text-sm">
-                <ShieldCheck className="size-4" />
-                <span>Requisitos de ingreso según el programa</span>
-              </div>
-              <p className="text-xs text-muted-foreground mb-3 leading-relaxed">
-                De acuerdo con los requisitos oficiales de cada programa en convenio:
+            <div className="border-border border-t pt-6">
+              <h3 className="text-brand-green-deep text-2xl">¿Prefieres orientación directa?</h3>
+              <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
+                Si necesitas ayuda diligenciando el formulario, nuestro equipo responde por
+                WhatsApp.
               </p>
-              <ul className="space-y-2 text-xs text-foreground/75 list-disc list-inside">
-                <li>Documento de identidad vigente (C.C., T.I., C.E. o PPT).</li>
-                <li>Certificado de 9.° grado aprobado o título de bachiller (según el programa elegido).</li>
-                <li>Disposición para el aprendizaje práctico y trabajo comunitario.</li>
-              </ul>
+              <Button asChild variant="outline" size="lg" className="mt-5 w-full">
+                <a href={waHref} target="_blank" rel="noreferrer">
+                  <MessageCircle aria-hidden="true" strokeWidth={1.5} className="size-4" />
+                  Escribir por WhatsApp
+                </a>
+              </Button>
             </div>
-
-            <div className="bg-card border border-border/80 rounded-2xl p-6 shadow-2xs">
-              <div className="flex items-center gap-2 text-brand-green mb-2 font-semibold text-sm">
-                <Phone className="size-4" />
-                <span>¿Prefieres atención telefónica?</span>
-              </div>
-              <p className="text-xs text-muted-foreground mb-4">
-                Comunícate directamente con nuestro equipo de admisiones si requieres asistencia con el formulario.
-              </p>
-              <a
-                href={whatsappLink}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center justify-center gap-2 w-full rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2.5 text-xs transition-colors shadow-xs"
-              >
-                Chatear con Orientador de Admisiones
-              </a>
-            </div>
-          </div>
+          </aside>
         </div>
       </Section>
     </>

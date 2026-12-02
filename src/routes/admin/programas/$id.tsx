@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Loader2 } from "lucide-react";
 import { AdminLayout } from "@/components/admin/AdminLayout";
@@ -16,72 +16,67 @@ export const Route = createFileRoute("/admin/programas/$id")({
   component: EditarProgramaPage,
 });
 
+function toLocalItem(local: ProgramaAcademico): ProgramaAdminItem {
+  return { ...local, id: `local-${local.slug}`, activo: true, orden: 1 };
+}
+
+async function fetchProgramaAdmin(
+  id: string,
+  isConfigured: boolean,
+): Promise<ProgramaAdminItem | null> {
+  if (!isConfigured) {
+    const local = programasAcademicos.find((p) => p.slug === id) || programasAcademicos[0];
+    return local ? toLocalItem(local) : null;
+  }
+
+  try {
+    let query = supabase.from("programas").select("*");
+    if (id.includes("-") && id.length > 30) {
+      query = query.eq("id", id);
+    } else {
+      query = query.eq("slug", id);
+    }
+
+    const { data, error } = await query.maybeSingle();
+
+    if (error || !data) {
+      const fallback = programasAcademicos.find((p) => p.slug === id);
+      return fallback ? toLocalItem(fallback) : null;
+    }
+
+    return {
+      id: data.id,
+      slug: data.slug,
+      nombre: data.nombre,
+      categoria: data.categoria,
+      categoriaId: data.categoria_id,
+      descripcion: data.descripcion,
+      objetivo: data.objetivo,
+      modalidades: data.modalidades || [],
+      perfilOcupacional: data.perfil_ocupacional || [],
+      requisitos: data.requisitos || [],
+      certificacionNota: data.certificacion_nota || undefined,
+      duracionEstimada: data.duracion_estimada || undefined,
+      activo: data.activo,
+      orden: data.orden,
+    };
+  } catch (err) {
+    console.warn("Error cargando programa para editar:", err);
+    return null;
+  }
+}
+
 function EditarProgramaPage() {
   const { id } = Route.useParams();
   const { isConfigured } = useAuth();
-  const [programa, setPrograma] = useState<ProgramaAdminItem | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { data: programa = null, isFetchedAfterMount } = useQuery({
+    queryKey: ["admin", "programas", id],
+    queryFn: () => fetchProgramaAdmin(id, isConfigured),
+  });
 
-  useEffect(() => {
-    async function loadPrograma() {
-      if (!isConfigured) {
-        // Buscar en datos locales por id o por slug
-        const local = programasAcademicos.find((p) => p.slug === id) || programasAcademicos[0];
-        if (local) {
-          setPrograma({ ...local, id: `local-${local.slug}`, activo: true, orden: 1 });
-        }
-        setLoading(false);
-        return;
-      }
-
-      try {
-        // Buscar por id UUID o por slug
-        let query = supabase.from("programas").select("*");
-        if (id.includes("-") && id.length > 30) {
-          query = query.eq("id", id);
-        } else {
-          query = query.eq("slug", id);
-        }
-
-        const { data, error } = await query.maybeSingle();
-
-        if (error || !data) {
-          // Fallback a array local
-          const fallback = programasAcademicos.find((p) => p.slug === id);
-          if (fallback) {
-            setPrograma({ ...fallback, id: `local-${fallback.slug}`, activo: true, orden: 1 });
-          }
-        } else {
-          setPrograma({
-            id: data.id,
-            slug: data.slug,
-            nombre: data.nombre,
-            categoria: data.categoria,
-            categoriaId: data.categoria_id,
-            descripcion: data.descripcion,
-            objetivo: data.objetivo,
-            modalidades: data.modalidades || [],
-            perfilOcupacional: data.perfil_ocupacional || [],
-            requisitos: data.requisitos || [],
-            certificacionNota: data.certificacion_nota || undefined,
-            duracionEstimada: data.duracion_estimada || undefined,
-            activo: data.activo,
-            orden: data.orden,
-          });
-        }
-      } catch (err) {
-        console.warn("Error cargando programa para editar:", err);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    loadPrograma();
-  }, [id, isConfigured]);
-
-  if (loading) {
+  if (!isFetchedAfterMount) {
     return (
-      <AdminLayout title="Editar Programa">
+      <AdminLayout title="Editar programa">
         <div className="flex h-64 items-center justify-center">
           <Loader2 className="size-8 animate-spin text-brand-green" />
         </div>
@@ -93,7 +88,9 @@ function EditarProgramaPage() {
     return (
       <AdminLayout title="Programa no encontrado">
         <div className="rounded-xl border border-border bg-card p-12 text-center">
-          <h2 className="text-xl font-bold text-foreground">El programa solicitado no existe</h2>
+          <h2 className="text-xl font-semibold text-foreground">
+            El programa solicitado no existe
+          </h2>
           <p className="mt-2 text-sm text-muted-foreground">
             Verifica el identificador o regresa al listado general de programas.
           </p>
@@ -114,7 +111,7 @@ function EditarProgramaPage() {
       subtitle={`Slug: /programas/${programa.slug}`}
     >
       <div className="py-2">
-        <ProgramaForm initialData={programa} isEdit={true} />
+        <ProgramaForm key={programa.id} initialData={programa} isEdit={true} />
       </div>
     </AdminLayout>
   );

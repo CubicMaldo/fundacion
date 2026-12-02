@@ -1,18 +1,18 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { MapPin, Phone } from "lucide-react";
 import { PageHero } from "@/components/site/PageHero";
 import { Section, SectionHeading } from "@/components/site/Section";
 import { MediaPlaceholder } from "@/components/site/MediaPlaceholder";
+import { stripTrailingPeriod } from "@/lib/format";
 import {
-  quienesSomos,
-  mision,
-  vision,
-  resenaHistorica,
-  proposito,
-  valores,
   alcance,
+  mision,
+  proposito,
+  quienesSomos,
+  resenaHistorica,
   sedes,
   transparencia,
+  valores,
+  vision,
 } from "@/data/funasf";
 import { createSeoMeta, getBreadcrumbSchema, SITE_URL } from "@/lib/seo";
 
@@ -24,7 +24,7 @@ export const Route = createFileRoute("/quienes-somos")({
         "Reseña histórica de FUNASF nacida en Panamá y desarrollada en Colombia: misión, visión, sede en Cali, labor comunitaria y proyección en el departamento del Atlántico y Valledupar.",
       canonicalPath: "/quienes-somos",
       keywords:
-        "Quiénes somos FUNASF, FUNASF Colombia, historia FUNASF Panamá Colombia, misión visión FUNASF, sede FUNASF Cali, presencia Atlántico Soledad, EduFUNASF",
+        "Quiénes somos FUNASF, FUNASF Colombia, historia FUNASF Panamá Colombia, misión visión FUNASF, sede FUNASF Cali, presencia Atlántico Soledad",
       jsonLd: [
         getBreadcrumbSchema([
           { name: "Inicio", path: "/" },
@@ -33,7 +33,7 @@ export const Route = createFileRoute("/quienes-somos")({
         {
           "@context": "https://schema.org",
           "@type": "AboutPage",
-          name: "Quiénes somos — FUNASF",
+          name: "Quiénes somos, FUNASF",
           url: `${SITE_URL}/quienes-somos`,
           description:
             "Misión, visión, valores y reseña histórica de la Fundación Internacional Amigos Sin Fronteras.",
@@ -46,10 +46,10 @@ export const Route = createFileRoute("/quienes-somos")({
 function Dato({ etiqueta, valor }: { etiqueta: string; valor?: string | undefined }) {
   if (!valor) return null;
   return (
-    <p className="text-sm">
-      <span className="text-muted-foreground">{etiqueta}: </span>
-      <span className="text-foreground font-medium">{valor}</span>
-    </p>
+    <div className="border-border flex flex-col gap-0.5 border-t py-2.5 text-sm">
+      <dt className="text-muted-foreground text-xs font-medium">{etiqueta}</dt>
+      <dd className="text-foreground font-medium tabular-nums">{valor}</dd>
+    </div>
   );
 }
 
@@ -57,30 +57,30 @@ function QuienesSomos() {
   return (
     <>
       <PageHero
-        eyebrow="Quiénes somos"
+        breadcrumbs={[{ label: "Inicio", to: "/" }, { label: "Quiénes somos" }]}
         title="Somos los pies, las manos y la voz de los más necesitados"
         description={quienesSomos.intro}
       />
 
       <Section>
-        <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
-          <div className="text-muted-foreground space-y-4 leading-relaxed">
+        <div className="grid gap-12 lg:grid-cols-2 lg:items-start lg:gap-16">
+          <div className="space-y-5 text-base leading-relaxed md:text-lg">
             {quienesSomos.parrafos.map((p) => (
-              <p key={p}>{p}</p>
+              <p key={p} className="text-foreground">
+                {p}
+              </p>
             ))}
-            <h2 className="text-foreground pt-4 text-2xl font-bold font-display">
-              Nuestro compromiso
-            </h2>
-            <p>{quienesSomos.compromiso}</p>
-            <p className="border-l-2 border-brand-green text-foreground/90 mt-6 pl-4 text-base sm:text-lg font-medium italic">
+            <h2 className="text-brand-green-deep pt-4 text-2xl md:text-3xl">Nuestro compromiso</h2>
+            <p className="text-muted-foreground">{quienesSomos.compromiso}</p>
+            <p className="border-brand-green text-brand-green-deep mt-6 border-l-2 pl-5 font-display text-xl leading-snug md:text-2xl">
               {quienesSomos.destacado}
             </p>
           </div>
-          <div className="aspect-[4/3] w-full overflow-hidden rounded-2xl border border-border shadow-md bg-muted">
+          <div className="aspect-[4/3] w-full overflow-hidden bg-surface">
             <img
               src="/images/sedes/sede-cali.jpg"
               alt="Compromiso social y formación en la sede de FUNASF en Cali, Colombia"
-              className="size-full object-cover transition-transform duration-500 hover:scale-105"
+              className="size-full object-cover"
               loading="lazy"
               decoding="async"
               width={800}
@@ -90,29 +90,29 @@ function QuienesSomos() {
         </div>
       </Section>
 
-      <Section id="mision" tone="soft">
-        <div className="grid gap-12 lg:grid-cols-2">
-          <div>
+      <Section id="mision" tone="surface">
+        <div className="grid gap-14 lg:grid-cols-2 lg:gap-20">
+          <div className="border-brand-green-deep border-t-2 pt-6">
             <SectionHeading title="Nuestra razón de ser" />
-            <div className="text-muted-foreground mt-6 space-y-4 leading-relaxed">
+            <div className="text-foreground mt-6 space-y-4 text-base leading-relaxed md:text-lg">
               {mision.map((p) => (
                 <p key={p}>{p}</p>
               ))}
             </div>
           </div>
-          <div id="vision" className="scroll-mt-28">
+
+          <div id="vision" className="border-brand-green-deep scroll-mt-28 border-t-2 pt-6">
             <SectionHeading title="Hacia dónde vamos" />
-            <div className="text-muted-foreground mt-6 space-y-4 leading-relaxed">
+            <div className="text-foreground mt-6 space-y-4 text-base leading-relaxed md:text-lg">
               {vision.parrafos.map((p) => (
                 <p key={p}>{p}</p>
               ))}
             </div>
-            <h3 className="text-foreground mt-8 text-xl">Para el futuro queremos</h3>
-            <ul className="text-muted-foreground mt-4 grid gap-2 text-sm sm:grid-cols-2">
+            <h3 className="text-brand-green-deep mt-8 text-xl">Metas de crecimiento</h3>
+            <ul className="border-border text-muted-foreground mt-4 grid gap-x-8 gap-y-2 border-t pt-4 text-sm sm:grid-cols-2">
               {vision.futuro.map((f) => (
-                <li key={f} className="flex gap-2">
-                  <span aria-hidden className="bg-brand-gold mt-2 size-1.5 shrink-0 rounded-full" />
-                  {f}
+                <li key={f} className="py-1">
+                  {stripTrailingPeriod(f)}
                 </li>
               ))}
             </ul>
@@ -121,104 +121,99 @@ function QuienesSomos() {
       </Section>
 
       <Section id="resena-historica">
-        <SectionHeading title={resenaHistorica.titulo} />
-        <div className="mt-10 grid gap-12 lg:grid-cols-2 lg:items-center">
-          <div className="text-muted-foreground space-y-4 leading-relaxed">
-            {resenaHistorica.parrafos.map((p) => (
-              <p key={p}>{p}</p>
-            ))}
-            <div className="space-y-4 pt-4">
+        <div className="grid gap-12 lg:grid-cols-2 lg:items-start lg:gap-16">
+          <div>
+            <SectionHeading title={resenaHistorica.titulo} />
+            <div className="text-muted-foreground mt-8 space-y-4 text-base leading-relaxed md:text-lg">
+              {resenaHistorica.parrafos.map((p) => (
+                <p key={p}>{p}</p>
+              ))}
+            </div>
+            <div className="mt-8 space-y-4">
               {resenaHistorica.destacados.map((d) => (
                 <p
                   key={d}
-                  className="border-l-2 border-brand-brown/50 text-foreground/90 pl-4 font-medium italic"
+                  className="border-brand-green text-brand-green-deep border-l-2 pl-5 font-display text-xl leading-snug"
                 >
                   {d}
                 </p>
               ))}
             </div>
           </div>
-          <div className="aspect-[3/4] w-full overflow-hidden rounded-2xl border border-border shadow-md bg-muted">
+          <div className="aspect-[4/3] w-full overflow-hidden bg-surface lg:aspect-[4/5]">
             <img
               src="/images/sedes/sede-panama.jpg"
-              alt="Historia y proyección internacional FUNASF — Orígenes en Panamá y expansión a Colombia"
-              className="size-full object-cover transition-transform duration-500 hover:scale-105"
+              alt="Ciudad de Panamá, origen internacional de FUNASF"
+              className="size-full object-cover"
               loading="lazy"
               decoding="async"
               width={800}
-              height={1067}
+              height={1000}
             />
           </div>
         </div>
       </Section>
 
       <Section id="proposito" tone="surface">
-        <SectionHeading
-          title={proposito.titulo}
-          description={proposito.intro}
-        />
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <SectionHeading title={proposito.titulo} description={proposito.intro} />
+        <ul className="mt-12 grid gap-x-14 md:grid-cols-2">
           {proposito.ejes.map((e) => (
-            <article key={e.nombre} className="card-institucional">
-              <h3 className="text-brand-green-deep text-lg">{e.nombre}</h3>
-              <p className="text-muted-foreground mt-3 text-sm leading-relaxed">{e.texto}</p>
-            </article>
+            <li key={e.nombre} className="border-brand-green-deep border-t py-6">
+              <h3 className="text-brand-green-deep text-2xl">{e.nombre}</h3>
+              <p className="text-muted-foreground mt-2 text-base leading-relaxed">{e.texto}</p>
+            </li>
           ))}
-        </div>
+        </ul>
       </Section>
 
       <Section id="valores">
         <SectionHeading title="Principios que guían nuestro trabajo" />
-        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <dl className="mt-12 grid gap-x-12 sm:grid-cols-2 lg:grid-cols-3">
           {valores.map((v) => (
-            <div key={v.nombre} className="border-border bg-card rounded-xl border p-5">
-              <h3 className="text-brand-green-deep text-base">{v.nombre}</h3>
-              <p className="text-muted-foreground mt-2 text-sm leading-relaxed">{v.texto}</p>
+            <div key={v.nombre} className="border-border border-t py-5">
+              <dt className="font-display text-brand-green-deep text-2xl">{v.nombre}</dt>
+              <dd className="text-muted-foreground mt-1.5 text-base leading-relaxed">{v.texto}</dd>
             </div>
           ))}
-        </div>
+        </dl>
       </Section>
 
-      <Section id="alcance" tone="soft">
-        <SectionHeading
-          title="Dónde estamos"
-          description={alcance.intro}
-        />
-        <div className="mt-10 grid gap-6 sm:grid-cols-2">
-          <div className="card-institucional">
-            <h3 className="text-brand-green-deep text-base">Presencia actual</h3>
-            <ul className="text-muted-foreground mt-3 space-y-2 text-sm">
+      <Section id="alcance" tone="surface">
+        <SectionHeading title="Dónde estamos" description={alcance.intro} />
+        <div className="mt-10 grid gap-10 md:grid-cols-2 md:gap-16">
+          <div className="border-brand-green-deep border-t-2 pt-5">
+            <h3 className="text-brand-green-deep text-2xl">Presencia actual</h3>
+            <ul className="text-foreground mt-4 space-y-2 text-base">
               {alcance.presencia.map((m) => (
                 <li key={m}>{m}</li>
               ))}
             </ul>
           </div>
-          <div className="card-institucional">
-            <h3 className="text-brand-green-deep text-base">Proyección</h3>
-            <ul className="text-muted-foreground mt-3 space-y-2 text-sm">
+          <div className="border-brand-green border-t-2 pt-5">
+            <h3 className="text-brand-green text-2xl">Proyección</h3>
+            <ul className="text-foreground mt-4 space-y-2 text-base">
               {alcance.proyeccion.map((m) => (
                 <li key={m}>{m}</li>
               ))}
             </ul>
           </div>
         </div>
-        <p className="text-brand-brown mt-8 text-xl font-medium italic">{alcance.destacado}</p>
+        <p className="font-display text-brand-green-deep mt-10 text-2xl">{alcance.destacado}</p>
       </Section>
 
       <Section id="sedes">
         <SectionHeading title="Nuestros territorios" />
-        <div className="mt-12 grid gap-6 lg:grid-cols-3">
+        <div className="mt-12 grid gap-10 lg:grid-cols-3">
           {sedes.map((s) => (
-            <article key={s.ciudad} className="card-institucional">
-              <div className="aspect-[4/3] w-full overflow-hidden rounded-xl border border-border bg-muted">
+            <article key={s.ciudad} className="flex flex-col">
+              <div className="aspect-[4/3] w-full overflow-hidden bg-surface">
                 {"imagenUrl" in s && s.imagenUrl ? (
                   <img
                     src={s.imagenUrl as string}
                     alt={`Sede ${s.ciudad}, ${s.pais}`}
-                    className="size-full object-cover transition-transform duration-300 hover:scale-105"
+                    className="size-full object-cover"
                     loading="lazy"
                     decoding="async"
-                    referrerPolicy="no-referrer"
                     width={800}
                     height={600}
                   />
@@ -226,23 +221,22 @@ function QuienesSomos() {
                   <MediaPlaceholder label={s.imagenPendiente} />
                 )}
               </div>
-              <h3 className="text-brand-green-deep mt-5 flex items-center gap-2 text-lg font-bold">
-                <MapPin aria-hidden className="size-4 text-brand-green" /> {s.ciudad}, {s.pais}
+              <h3 className="text-brand-green-deep mt-5 text-2xl">
+                {s.ciudad}, {s.pais}
               </h3>
               <p className="text-muted-foreground mt-2 text-sm leading-relaxed">{s.descripcion}</p>
-              <div className="mt-4 space-y-2 border-t border-border pt-4">
+              <dl className="mt-5">
                 <Dato etiqueta="Ubicación" valor={s.direccion} />
                 <Dato etiqueta="Línea de contacto" valor={s.telefono} />
                 <Dato etiqueta="Horario" valor={s.horario} />
                 {"modalidad" in s && s.modalidad ? (
                   <Dato etiqueta="Modalidad" valor={s.modalidad as string} />
                 ) : null}
-              </div>
+              </dl>
             </article>
           ))}
         </div>
-        <p className="text-muted-foreground mt-8 flex items-center gap-2 text-xs">
-          <Phone aria-hidden className="size-4 text-brand-green shrink-0" />
+        <p className="text-muted-foreground mt-10 text-sm">
           Para concertar citas institucionales o recibir asesoría presencial en sede, comunícate a
           nuestras líneas telefónicas oficiales.
         </p>
@@ -250,17 +244,14 @@ function QuienesSomos() {
 
       <Section tone="deep">
         <SectionHeading invert title="Nuestro compromiso institucional" />
-        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <dl className="mt-12 grid gap-x-12 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
           {transparencia.map((t) => (
-            <div
-              key={t.nombre}
-              className="border-primary-foreground/20 bg-primary-foreground/5 rounded-xl border p-5"
-            >
-              <h3 className="text-brand-gold-on-dark text-base">{t.nombre}</h3>
-              <p className="text-primary-foreground/80 mt-2 text-sm leading-relaxed">{t.texto}</p>
+            <div key={t.nombre} className="border-brand-green border-t pt-5">
+              <dt className="font-display text-brand-gold-on-dark text-2xl">{t.nombre}</dt>
+              <dd className="text-foliage-mist mt-2 text-sm leading-relaxed">{t.texto}</dd>
             </div>
           ))}
-        </div>
+        </dl>
       </Section>
     </>
   );

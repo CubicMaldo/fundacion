@@ -5,7 +5,7 @@
 //
 // Secrets requeridos (supabase secrets set ...):
 //   RESEND_API_KEY   API key de https://resend.com
-//   NOTIFY_FROM      Remitente verificado, ej: "FUNASF <notificaciones@edufunasf.org>"
+//   NOTIFY_FROM      Remitente verificado, ej: "FUNASF <notificaciones@funasf.org>"
 // Opcional:
 //   NOTIFY_TO        Destinatario interno. Si falta, usa configuracion.contacto.correo
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -16,7 +16,10 @@ const cors = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 const json = (status: number, body: unknown) =>
-  new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { ...cors, "Content-Type": "application/json" },
+  });
 
 const esc = (v: unknown) =>
   String(v ?? "")
@@ -72,9 +75,13 @@ Deno.serve(async (req) => {
     return json(503, { error: "Servicio de correo no configurado" });
   }
 
-  const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
-    auth: { persistSession: false },
-  });
+  const admin = createClient(
+    Deno.env.get("SUPABASE_URL")!,
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+    {
+      auth: { persistSession: false },
+    },
+  );
   const tabla = tipo === "inscripcion" ? "inscripciones" : "mensajes_contacto";
   const limite = new Date(Date.now() - 15 * 60 * 1000).toISOString();
 
@@ -95,7 +102,11 @@ Deno.serve(async (req) => {
 
   let destino = Deno.env.get("NOTIFY_TO");
   if (!destino) {
-    const { data: cfg } = await admin.from("configuracion").select("valor").eq("clave", "contacto").maybeSingle();
+    const { data: cfg } = await admin
+      .from("configuracion")
+      .select("valor")
+      .eq("clave", "contacto")
+      .maybeSingle();
     destino = (cfg?.valor as { correo?: string } | null)?.correo;
   }
   if (!destino) {
@@ -119,7 +130,10 @@ Deno.serve(async (req) => {
           ["Correo", fila.correo],
           ["Ciudad / Municipio", fila.ciudad],
           ["Mensaje", fila.mensaje],
-          ["Fecha", new Date(fila.created_at).toLocaleString("es-CO", { timeZone: "America/Bogota" })],
+          [
+            "Fecha",
+            new Date(fila.created_at).toLocaleString("es-CO", { timeZone: "America/Bogota" }),
+          ],
         ]),
       });
       // Confirmación al aspirante (no bloqueante si falla)

@@ -1,0 +1,328 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-27T23:09:40.819114Z",
+  "title": "Design System: FUNASF",
+  "extensions": {
+    "colorMeta": {
+      "dark-spruce": {
+        "role": "primary",
+        "displayName": "Dark Spruce",
+        "canonical": "#064e3b",
+        "tonalRamp": [
+          "oklch(0.18 0.049 166)",
+          "oklch(0.28 0.059 166)",
+          "oklch(0.38 0.068 166)",
+          "oklch(0.48 0.078 166)",
+          "oklch(0.6 0.07 166)",
+          "oklch(0.72 0.059 166)",
+          "oklch(0.84 0.047 166)",
+          "oklch(0.95 0.037 166)"
+        ]
+      },
+      "forest-green": {
+        "role": "secondary",
+        "displayName": "Forest Green",
+        "canonical": "#087f5b",
+        "tonalRamp": [
+          "oklch(0.18 0.068 162)",
+          "oklch(0.28 0.081 162)",
+          "oklch(0.38 0.094 162)",
+          "oklch(0.48 0.107 162)",
+          "oklch(0.6 0.097 162)",
+          "oklch(0.72 0.081 162)",
+          "oklch(0.84 0.065 162)",
+          "oklch(0.95 0.051 162)"
+        ]
+      },
+      "honey-gold": {
+        "role": "tertiary",
+        "displayName": "Honey Gold",
+        "canonical": "#d9a02e",
+        "tonalRamp": [
+          "oklch(0.18 0.086 78)",
+          "oklch(0.28 0.103 78)",
+          "oklch(0.38 0.12 78)",
+          "oklch(0.48 0.137 78)",
+          "oklch(0.6 0.123 78)",
+          "oklch(0.72 0.103 78)",
+          "oklch(0.84 0.083 78)",
+          "oklch(0.95 0.064 78)"
+        ]
+      },
+      "warm-ivory": {
+        "role": "neutral",
+        "displayName": "Warm Ivory",
+        "canonical": "#faf8f3",
+        "tonalRamp": [
+          "oklch(0.18 0.006 90)",
+          "oklch(0.28 0.007 90)",
+          "oklch(0.38 0.009 90)",
+          "oklch(0.48 0.01 90)",
+          "oklch(0.6 0.009 90)",
+          "oklch(0.72 0.007 90)",
+          "oklch(0.84 0.006 90)",
+          "oklch(0.95 0.005 90)"
+        ]
+      },
+      "warm-sand": {
+        "role": "neutral",
+        "displayName": "Warm Sand",
+        "canonical": "#e8e5dc",
+        "tonalRamp": [
+          "oklch(0.18 0.009 95)",
+          "oklch(0.28 0.011 95)",
+          "oklch(0.38 0.013 95)",
+          "oklch(0.48 0.015 95)",
+          "oklch(0.6 0.013 95)",
+          "oklch(0.72 0.011 95)",
+          "oklch(0.84 0.009 95)",
+          "oklch(0.95 0.007 95)"
+        ]
+      },
+      "muted-sage": {
+        "role": "neutral",
+        "displayName": "Muted Sage",
+        "canonical": "#718477",
+        "tonalRamp": [
+          "oklch(0.18 0.015 150)",
+          "oklch(0.28 0.018 150)",
+          "oklch(0.38 0.021 150)",
+          "oklch(0.48 0.024 150)",
+          "oklch(0.6 0.022 150)",
+          "oklch(0.72 0.018 150)",
+          "oklch(0.84 0.015 150)",
+          "oklch(0.95 0.012 150)"
+        ]
+      },
+      "charcoal": {
+        "role": "neutral",
+        "displayName": "Charcoal",
+        "canonical": "#252c29",
+        "tonalRamp": [
+          "oklch(0.18 0.006 160)",
+          "oklch(0.28 0.007 160)",
+          "oklch(0.38 0.009 160)",
+          "oklch(0.48 0.01 160)",
+          "oklch(0.6 0.009 160)",
+          "oklch(0.72 0.007 160)",
+          "oklch(0.84 0.006 160)",
+          "oklch(0.95 0.005 160)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Titular del hero de la portada."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Encabezados de sección y cabeceras de página interna."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Títulos de bloque, artículo o elemento de lista."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Texto corrido."
+      },
+      "body-lead": {
+        "displayName": "Body lead",
+        "purpose": "Introducción bajo el titular."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Etiqueta de contexto sobre un titular."
+      },
+      "button": {
+        "displayName": "Button",
+        "purpose": "Texto de botones."
+      }
+    },
+    "shadows": [
+      {
+        "name": "lift",
+        "value": "0 4px 12px -2px oklch(0.2 0.03 148 / 0.08), 0 2px 4px -2px oklch(0.2 0.03 148 / 0.04)",
+        "purpose": "Menús desplegables, popovers y diálogos."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-ui",
+        "value": "150ms ease-out",
+        "purpose": "Hover, foco y presión de botones y enlaces."
+      },
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Trazo de la línea de frontera y filetes de las puertas del hero."
+      },
+      {
+        "name": "ease-fray",
+        "value": "cubic-bezier(0.55, 0, 0.45, 1)",
+        "purpose": "La línea de frontera se rompe en puntos y se desvanece."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Botón principal",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Acción principal sobre fondo claro; una por vista.",
+      "html": "<button class=\"ds-btn-primary\">Postularme a beca</button>",
+      "css": ".ds-btn-primary { font-family: var(--font-sans); font-size: 0.875rem; font-weight: 600; height: 40px; padding: 0 16px; border-radius: var(--radius-md); border: none; cursor: pointer; transition: background-color .15s ease-out, transform .15s ease-out; background: var(--primary); color: var(--primary-foreground); } .ds-btn-primary:hover { background: color-mix(in srgb, var(--primary) 90%, transparent); } .ds-btn-primary:active { transform: scale(.98); } .ds-btn-primary:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }"
+    },
+    {
+      "name": "Botón Donar",
+      "kind": "button",
+      "refersTo": "button-gold",
+      "description": "Solo para donar y oportunidades; nunca como segundo primario.",
+      "html": "<button class=\"ds-btn-gold\">Donar</button>",
+      "css": ".ds-btn-gold { font-family: var(--font-sans); font-size: 0.875rem; font-weight: 600; height: 40px; padding: 0 16px; border-radius: var(--radius-md); border: none; cursor: pointer; transition: background-color .15s ease-out, transform .15s ease-out; padding: 0 20px; background: var(--brand-gold); color: var(--foreground); } .ds-btn-gold:hover { background: var(--brand-gold-light); } .ds-btn-gold:active { transform: scale(.98); } .ds-btn-gold:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }"
+    },
+    {
+      "name": "Botón Forest",
+      "kind": "button",
+      "refersTo": "button-forest",
+      "description": "Acciones secundarias de los portales.",
+      "html": "<button class=\"ds-btn-forest\">Ver expediente</button>",
+      "css": ".ds-btn-forest { font-family: var(--font-sans); font-size: 0.875rem; font-weight: 600; height: 40px; padding: 0 16px; border-radius: var(--radius-md); border: none; cursor: pointer; transition: background-color .15s ease-out, transform .15s ease-out; background: var(--brand-green); color: var(--primary-foreground); } .ds-btn-forest:hover { background: var(--brand-green-deep); } .ds-btn-forest:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }"
+    },
+    {
+      "name": "Botón de contorno",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Acción secundaria sobre Warm Ivory.",
+      "html": "<button class=\"ds-btn-outline\">Ver programas</button>",
+      "css": ".ds-btn-outline { font-family: var(--font-sans); font-size: 0.875rem; font-weight: 600; height: 40px; padding: 0 16px; border-radius: var(--radius-md); border: none; cursor: pointer; transition: background-color .15s ease-out, transform .15s ease-out; background: var(--background); color: var(--primary); border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent); } .ds-btn-outline:hover { border-color: var(--primary); background: var(--brand-green-soft); } .ds-btn-outline:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }"
+    },
+    {
+      "name": "Campo de texto",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Campo de formulario con borde Muted Sage.",
+      "html": "<label class=\"ds-field\"><span>Correo</span><input class=\"ds-input\" placeholder=\"nombre@correo.com\"></label>",
+      "css": ".ds-field { display: grid; gap: 6px; font-family: var(--font-sans); font-size: .875rem; font-weight: 600; color: var(--foreground); } .ds-input { height: 36px; padding: 4px 12px; border: 1px solid var(--input); border-radius: var(--radius-md); background: transparent; color: var(--foreground); font: 400 1rem var(--font-sans); } .ds-input::placeholder { color: var(--muted-foreground); } .ds-input:focus-visible { outline: none; box-shadow: 0 0 0 1px var(--ring); }"
+    },
+    {
+      "name": "Puertas del hero",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "Dos líneas-título de igual peso separadas por filetes de 1px Dark Spruce.",
+      "html": "<nav class=\"ds-doors\"><a href=\"#\">Quiero estudiar con beca<small>19 programas técnicos, becas de hasta el 90 %</small><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a><a href=\"#\">Quiero donar o aliarme<small>Donaciones, empresas y voluntariado</small><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></nav>",
+      "css": ".ds-doors { border-bottom: 1px solid var(--brand-green-deep); background: var(--background); } .ds-doors a { display: grid; grid-template-columns: 1fr auto; column-gap: 24px; align-items: center; padding: 20px; border-top: 1px solid var(--brand-green-deep); color: var(--brand-green-deep); font: 500 1.75rem/1.2 var(--font-display); text-decoration: none; transition: background-color .15s; } .ds-doors small { grid-row: 2; font: 400 .9375rem var(--font-sans); color: var(--muted-foreground); } .ds-doors svg { grid-row: 1 / span 2; grid-column: 2; transition: transform .15s; } .ds-doors a:hover { background: var(--surface); } .ds-doors a:hover svg { transform: translateX(4px); } .ds-doors a:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }"
+    },
+    {
+      "name": "Tarjeta",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Solo para unidades reales: un proyecto, una sede, un programa.",
+      "html": "<article class=\"ds-card\"><h3>Sede Cali</h3><p>Formación técnica en alianza con instituciones educativas.</p></article>",
+      "css": ".ds-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 24px; color: var(--foreground); font-family: var(--font-sans); } .ds-card h3 { margin: 0 0 8px; font: 500 1.25rem/1.375 var(--font-display); color: var(--brand-green-deep); } .ds-card p { margin: 0; color: var(--muted-foreground); line-height: 1.625; }"
+    },
+    {
+      "name": "Badge de estado",
+      "kind": "chip",
+      "refersTo": "",
+      "description": "Estado del sistema con fondo suave, borde y texto profundo del tono.",
+      "html": "<span class=\"ds-badge\">Aprobada</span>",
+      "css": ".ds-badge { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: var(--radius-md); border: 1px solid var(--success-border); background: var(--success-soft); color: var(--success-deep); font: 600 .75rem var(--font-sans); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "El informe de campo",
+    "overview": "FUNASF se presenta como un informe de campo bien hecho: hechos con fuente, fotografía real de lugares y personas, y una estructura de líneas finas antes que de cajas. Cada país y cada proyecto entra al sitio como un capítulo más del mismo informe, escrito con la misma tinta. El sistema usa pocos colores a propósito: un Dark Spruce profundo como identidad, un Warm Ivory como papel, un Forest Green para los detalles y un dorado que aparece solo donde hay una oportunidad. FUNASF debe reconocerse aunque se vea una sola sección de la página.\n\nEl tono es **institucional y confiable, editorial y sobrio, esperanzador y cercano**. Puede sostener una página de beca, la ficha de un proyecto en Panamá o el informe de una comunidad con el mismo lenguaje. La confianza viene de lo verificable: lo que aún no existe se marca como pendiente en vez de maquillarse.\n\nRechazos confirmados: el aspecto de plantilla genérica de IA (rejillas de tarjetas idénticas, íconos en cuadritos, píldoras decorativas, brillos y gradientes difusos, hover en todo), la combinación crema, serif, verde bosque y dorado que hacía ver el sitio como hecho por IA, y la fotografía de stock o la ilustración plana sin contexto.",
+    "keyCharacteristics": [
+      "Pocos colores y siempre los mismos: Dark Spruce, Warm Ivory, Forest Green y Honey Gold, con tres neutros de soporte.",
+      "El dorado señala oportunidades (donar, becas, impacto) y nunca actúa como segundo color primario.",
+      "Serif editorial (Newsreader) en titulares y sans humanista (Karla) en el resto.",
+      "Filetes de 1px como estructura; plano por defecto, sin sombras en reposo.",
+      "Fotografía real y datos con fuente antes que adorno."
+    ],
+    "rules": [
+      {
+        "name": "The Single Gold Rule",
+        "body": "El dorado no se convierte en un segundo color primario. Se reserva a donaciones y a lo que representa oportunidades o impacto. Si todo está destacado, nada está destacado.",
+        "section": "colors"
+      },
+      {
+        "name": "The Forest On Sand Rule",
+        "body": "Forest Green como texto solo va sobre Warm Ivory o blanco. Sobre Warm Sand queda en 3.97:1, así que ahí el texto menor de 24px va en Dark Spruce.",
+        "section": "colors"
+      },
+      {
+        "name": "The Recognizable Rule",
+        "body": "Pocos colores y siempre los mismos, para que FUNASF se reconozca en cualquier recorte de la página. Un color nuevo se declara primero como token y se justifica.",
+        "section": "colors"
+      },
+      {
+        "name": "The No Default Palette Rule",
+        "body": "Prohibido usar slate, gray, emerald, red, amber o blue de Tailwind; los neutros son los de arriba y los estados son los tokens de estado.",
+        "section": "colors"
+      },
+      {
+        "name": "The Smallest Readable Rule",
+        "body": "Ningún texto de lectura baja de 0.875rem; 0.75rem solo para metadatos cortos.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Numbers Rule",
+        "body": "Cifras, teléfonos y fechas usan `tabular-nums`.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat-By-Default Rule",
+        "body": "Una superficie en reposo no lleva sombra. Si necesitas jerarquía, usa fondo y filete.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Lines Before Boxes Rule",
+        "body": "La estructura se dibuja con filetes de 1px (las puertas del hero, las listas, los divisores de la banda de datos) antes que con tarjetas.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "**Do** usar solo los tokens de color; un color nuevo se declara primero como variable.",
+      "**Do** dejar un único botón dominante por vista: Dark Spruce para la acción principal y Honey Gold solo cuando la acción es donar o una oportunidad.",
+      "**Do** escribir el texto pequeño sobre Warm Sand en Dark Spruce, nunca en Forest Green.",
+      "**Do** usar fotografía real de actividades, personas y sedes. Los duotonos actuales (`public/images/sedes/duotono-*.webp`) siguen teñidos con la paleta sepia anterior: el nuevo tono está pendiente.",
+      "**Do** anclar cada cifra a una fuente y un contexto, y dejar el NIT como dato legal en el pie.",
+      "**Do** mantener `text-wrap: balance` en titulares, `tabular-nums` en cifras y foco visible en todo elemento interactivo.",
+      "**Do** comprimir y dimensionar las imágenes (WebP, tamaño acorde al contenedor) y cargarlas de forma diferida salvo la principal."
+    ],
+    "donts": [
+      "**Don't** usar el dorado como fondo de secciones, en hovers genéricos ni en más de una acción por vista.",
+      "**Don't** usar Muted Sage para texto de lectura: queda en 3.76:1; usa Sage profundo.",
+      "**Don't** repetir tarjetas idénticas con borde y sombra para todo el contenido (*card spam*).",
+      "**Don't** poner un ícono dentro de un cuadrito tintado al inicio de cada tarjeta.",
+      "**Don't** añadir píldoras o insignias decorativas sin función informativa o de navegación.",
+      "**Don't** usar gradientes, brillos ni halos de fondo.",
+      "**Don't** aplicar elevación o zoom de imagen al pasar el cursor como reflejo general.",
+      "**Don't** escribir texto de lectura menor a 0.875rem.",
+      "**Don't** usar blanco puro como fondo de página: el blanco es solo para tarjetas, menús y diálogos.",
+      "**Don't** escribir a mano el trío fondo, texto y borde de un estado: usa `Badge` o `tonoEstado`.",
+      "**Don't** usar fotos de stock, ilustraciones planas genéricas ni imágenes escaneadas de baja calidad como protagonistas.",
+      "**Don't** mezclar radios distintos para el mismo tipo de componente en una misma vista."
+    ]
+  }
+}
