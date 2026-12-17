@@ -11,7 +11,7 @@ export const getRouter = () => {
     scrollRestoration: true,
     scrollRestorationBehavior: "instant",
     defaultPreloadStaleTime: 0,
-    defaultViewTransition: true,
+    defaultViewTransition: { types: ({ pathChanged }) => (pathChanged ? [] : false) },
   });
 
   return router;
