@@ -4,7 +4,15 @@ import { ArrowRight, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ActionLink, Section } from "@/components/site/Section";
 import { useSiteSettings } from "@/lib/site-settings-context";
-import { formatDateEs, stripTrailingPeriod, toTelHref, toWhatsAppHref } from "@/lib/format";
+import {
+  formatDateEs,
+  parseArticleBlocks,
+  stripTrailingPeriod,
+  toTelHref,
+  toWhatsAppHref,
+  type ArticleBlock,
+} from "@/lib/format";
+import { Carrusel } from "@/components/site/Carrusel";
 import {
   alcance,
   alianzas,
@@ -17,6 +25,7 @@ import {
 } from "@/data/funasf";
 import type { Beca, CategoriaProgramas, FAQ, Organization, ProgramaSocial } from "@/models/schema";
 import type { ArticuloBlog } from "@/services/api";
+import { seleccionarActualidad } from "@/lib/actualidad";
 import { cn } from "@/lib/utils";
 
 export function Hero({ totalProgramas }: { totalProgramas: number }) {
@@ -36,7 +45,7 @@ export function Hero({ totalProgramas }: { totalProgramas: number }) {
   return (
     <section aria-labelledby="hero-titulo" className="bg-background">
       <div className="grid lg:min-h-[min(36rem,calc(100dvh-14rem))] lg:grid-cols-[1fr_minmax(0,44%)]">
-        <div className="flex flex-col justify-center px-5 pt-12 pb-10 lg:py-16 lg:pr-16 lg:pl-[max(2rem,calc((100vw-80rem)/2+2rem))]">
+        <div className="flex flex-col justify-center px-5 pt-8 pb-8 lg:py-16 lg:pr-16 lg:pl-[max(2rem,calc((100vw-80rem)/2+2rem))]">
           <h1
             id="hero-titulo"
             className="text-brand-green-deep text-[clamp(2.5rem,1.5rem+3vw,4.25rem)] leading-[1.08]"
@@ -56,18 +65,24 @@ export function Hero({ totalProgramas }: { totalProgramas: number }) {
               </span>
             </span>
           </h1>
-          <p className="text-foreground mt-6 max-w-xl text-lg leading-relaxed md:text-xl">
+          <p className="text-foreground mt-4 max-w-xl text-base leading-relaxed md:mt-6 md:text-xl">
             Becas, formación técnica, salud y emprendimiento para quienes hoy no tienen
-            oportunidades. Una fundación nacida en Panamá que trabaja en Colombia y Estados Unidos.
+            oportunidades.
+            <span className="hidden sm:inline">
+              {" "}
+              Una fundación nacida en Panamá que trabaja en Colombia y Estados Unidos.
+            </span>
           </p>
         </div>
         <img
-          src="/images/sedes/duotono-cali-paloma.webp"
-          alt="Pancarta con una paloma de la paz en una calle de Cali"
-          width={1400}
-          height={937}
+          src="/images/sedes/grados.webp"
+          srcSet="/images/sedes/grados-800.webp 800w, /images/sedes/grados.webp 1600w"
+          sizes="(min-width: 1024px) 44vw, 100vw"
+          alt="Graduandas de FUNASF con sus diplomas junto a la pancarta de la fundación"
+          width={1600}
+          height={1069}
           fetchPriority="high"
-          className="hidden h-full w-full object-cover lg:block"
+          className="h-60 w-full object-cover object-[60%_50%] sm:h-96 lg:h-full"
         />
       </div>
 
@@ -78,9 +93,9 @@ export function Hero({ totalProgramas }: { totalProgramas: number }) {
             href={`#${p.hash}`}
             className="hero-umbral group hover:bg-surface relative block transition-colors duration-150"
           >
-            <span className="container-page flex items-center gap-6 py-5">
+            <span className="container-page flex items-center gap-6 py-4 md:py-5">
               <span className="flex-1 md:grid md:grid-cols-2 md:items-baseline md:gap-6">
-                <span className="font-display text-brand-green-deep block text-2xl md:text-3xl">
+                <span className="font-display text-brand-green-deep block text-xl md:text-3xl">
                   {p.titulo}
                 </span>
                 <span className="text-muted-foreground mt-1 block text-sm md:mt-0 md:text-base">
@@ -96,14 +111,6 @@ export function Hero({ totalProgramas }: { totalProgramas: number }) {
           </a>
         ))}
       </nav>
-
-      <img
-        src="/images/sedes/duotono-cali-paloma.webp"
-        alt=""
-        width={1400}
-        height={937}
-        className="h-64 w-full object-cover sm:h-80 lg:hidden"
-      />
     </section>
   );
 }
@@ -258,18 +265,18 @@ export function CercaDeCasa() {
       <div className="container-page">
         <div className="grid gap-10 lg:grid-cols-4 lg:gap-10">
           <img
-            src="/images/sedes/duotono-panama.webp"
+            src="/images/sedes/panama.webp"
             alt="Ciudad de Panamá, donde nació la fundación"
-            width={900}
-            height={675}
+            width={1400}
+            height={1050}
             loading="lazy"
             className="hidden aspect-[7/5] w-full object-cover lg:block"
           />
           <img
-            src="/images/sedes/duotono-cali.webp"
+            src="/images/sedes/cali.webp"
             alt="Iglesia de La Ermita en Cali, sede principal"
-            width={900}
-            height={512}
+            width={1280}
+            height={728}
             loading="lazy"
             className="hidden aspect-[7/5] w-full object-cover lg:block"
           />
@@ -315,45 +322,112 @@ export function CercaDeCasa() {
   );
 }
 
-export function DesdeElBlog({ articulos }: { articulos: ArticuloBlog[] }) {
-  if (!articulos?.length) return null;
-  const recientes = [...articulos]
-    .sort((a, b) => b.fechaPublicacion.localeCompare(a.fechaPublicacion))
-    .slice(0, 3);
+function hoyLocal() {
+  const d = new Date();
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+}
+
+const fechaDeEvento = (fecha: string) => formatDateEs(`${fecha}T12:00:00`, "long");
+
+export function Actualidad({ articulos }: { articulos: ArticuloBlog[] }) {
+  const { principal, eventos, noticias } = seleccionarActualidad(articulos, hoyLocal());
+  if (!principal) return null;
+  const hayColumna = eventos.length > 0 || noticias.length > 0;
+  const galeria = parseArticleBlocks(principal.contenido).find(
+    (b) => b.type === "galeria" && b.imagenes.length > 1,
+  ) as Extract<ArticleBlock, { type: "galeria" }> | undefined;
 
   return (
-    <Section id="blog" tone="surface">
+    <Section id="actualidad">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <h2 className="text-brand-green-deep text-4xl leading-[1.12] md:text-5xl">Desde el blog</h2>
+        <h2 className="text-brand-green-deep text-4xl leading-[1.12] md:text-5xl">Actualidad</h2>
         <ActionLink to="/blog">Ver todas las entradas</ActionLink>
       </div>
-      <ol className="border-brand-green-deep mt-10 border-b">
-        {recientes.map((a) => (
-          <li key={a.id} className="border-brand-green-deep border-t">
+
+      <div className={cn("mt-10 grid gap-12", hayColumna && "lg:grid-cols-[7fr_5fr] lg:gap-14")}>
+        <div className="self-start">
+          {galeria ? (
+            <Carrusel key={principal.id} imagenes={galeria.imagenes} className="mt-0 mb-5" />
+          ) : principal.imagenPortada ? (
             <Link
               to="/blog/$slug"
-              params={{ slug: a.slug }}
-              className="group grid gap-1 py-6 md:grid-cols-[12.5rem_1fr_auto] md:items-baseline md:gap-4"
+              params={{ slug: principal.slug }}
+              tabIndex={-1}
+              aria-hidden="true"
             >
-              <time
-                dateTime={a.fechaPublicacion}
-                className="text-muted-foreground text-sm tabular-nums"
-              >
-                {formatDateEs(a.fechaPublicacion)}
-              </time>
-              <span className="font-display group-hover:text-brand-green text-xl leading-snug transition-colors md:text-2xl">
-                {a.titulo}
-              </span>
-              <ArrowRight
-                aria-hidden="true"
-                strokeWidth={1.5}
-                className="text-brand-green-deep hidden size-5 transition-transform duration-150 group-hover:translate-x-1 md:block"
+              <img
+                src={principal.imagenPortada}
+                alt=""
+                loading="lazy"
+                className="bg-surface mb-5 aspect-[4/3] w-full rounded-md object-contain"
               />
             </Link>
-          </li>
-        ))}
-      </ol>
+          ) : null}
+          <Link to="/blog/$slug" params={{ slug: principal.slug }} className="group block">
+            <p className="text-muted-foreground text-sm tabular-nums">
+              {principal.fechaEvento
+                ? [fechaDeEvento(principal.fechaEvento), principal.lugar]
+                    .filter(Boolean)
+                    .join(" · ")
+                : `${principal.categoria} · ${formatDateEs(principal.fechaPublicacion, "long")}`}
+            </p>
+            <h3 className="text-brand-green-deep mt-2 text-3xl leading-[1.15] text-balance underline-offset-4 group-hover:underline md:text-4xl">
+              {principal.titulo}
+            </h3>
+            <p className="mt-3 max-w-2xl text-lg leading-relaxed">{principal.resumen}</p>
+          </Link>
+        </div>
+
+        {hayColumna ? (
+          <div className="space-y-12">
+            {eventos.length ? (
+              <ListaActualidad titulo="Próximos eventos">
+                {eventos.map((a) => (
+                  <FilaActualidad
+                    key={a.id}
+                    articulo={a}
+                    meta={[fechaDeEvento(a.fechaEvento!), a.lugar].filter(Boolean).join(" · ")}
+                  />
+                ))}
+              </ListaActualidad>
+            ) : null}
+            {noticias.length ? (
+              <ListaActualidad titulo="Lo más reciente">
+                {noticias.map((a) => (
+                  <FilaActualidad
+                    key={a.id}
+                    articulo={a}
+                    meta={`${a.categoria} · ${formatDateEs(a.fechaPublicacion)}`}
+                  />
+                ))}
+              </ListaActualidad>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
     </Section>
+  );
+}
+
+function ListaActualidad({ titulo, children }: { titulo: string; children: ReactNode }) {
+  return (
+    <div>
+      <h3 className="text-brand-green-deep text-2xl">{titulo}</h3>
+      <ul className="border-brand-green-deep divide-input mt-4 divide-y border-t-2">{children}</ul>
+    </div>
+  );
+}
+
+function FilaActualidad({ articulo, meta }: { articulo: ArticuloBlog; meta: string }) {
+  return (
+    <li>
+      <Link to="/blog/$slug" params={{ slug: articulo.slug }} className="group block py-4">
+        <p className="text-muted-foreground text-sm tabular-nums">{meta}</p>
+        <p className="font-display mt-1 text-xl leading-snug underline-offset-4 group-hover:underline">
+          {articulo.titulo}
+        </p>
+      </Link>
+    </li>
   );
 }
 
@@ -508,7 +582,7 @@ export function EstudiarOAyudar({
   );
 
   return (
-    <Section id="estudiar-o-ayudar">
+    <Section id="estudiar-o-ayudar" className="pt-0 md:pt-0">
       <h2 className="text-brand-green-deep text-4xl leading-[1.12] md:text-5xl">
         ¿Quieres estudiar o quieres ayudar?
       </h2>

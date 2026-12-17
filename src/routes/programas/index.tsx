@@ -113,9 +113,7 @@ function ProgramasIndexComponent() {
           <div>
             <p className="text-brand-green text-sm font-semibold">{becas.porcentaje}</p>
             <h2 className="text-brand-green-deep mt-2 text-3xl md:text-4xl">{becas.titulo}</h2>
-            <p className="text-muted-foreground mt-3 text-base leading-relaxed">
-              {becas.intro} {becas.aclaracion}
-            </p>
+            <p className="text-muted-foreground mt-3 text-base leading-relaxed">{becas.intro}</p>
           </div>
           <div className="flex flex-wrap items-center gap-6 lg:justify-end">
             <Button asChild size="lg" variant="gold">

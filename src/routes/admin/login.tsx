@@ -265,7 +265,7 @@ function AdminLogin() {
                         ? "estudiante.camila o correo@..."
                         : activeTab === "docente"
                           ? "docente.carlos o correo@..."
-                          : "admin@funasf.org"
+                          : "admin@funasf.com"
                     }
                     value={identifier}
                     onChange={(e) => setIdentifier(e.target.value)}

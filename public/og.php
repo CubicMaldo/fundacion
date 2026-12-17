@@ -12,8 +12,8 @@ $catalogFile = __DIR__ . '/metadata-catalog.json';
 $defaultMeta = [
     'title' => 'FUNASF Colombia | Fundación Internacional Amigos Sin Fronteras',
     'description' => 'Portal oficial de FUNASF en Colombia. Programas de formación técnica y becas de hasta el 90 % en alianza con instituciones educativas.',
-    'image' => 'https://funasf.org/og-image.png',
-    'url' => 'https://funasf.org' . $requestUri,
+    'image' => 'https://funasf.com/og-image.png',
+    'url' => 'https://funasf.com' . $requestUri,
     'type' => 'website',
 ];
 
@@ -28,7 +28,7 @@ if (file_exists($catalogFile)) {
         $matchedMeta['title'] = $item['title'] ?? $defaultMeta['title'];
         $matchedMeta['description'] = $item['description'] ?? $defaultMeta['description'];
         $matchedMeta['image'] = !empty($item['image'])
-            ? (str_starts_with($item['image'], 'http') ? $item['image'] : 'https://funasf.org' . $item['image'])
+            ? (str_starts_with($item['image'], 'http') ? $item['image'] : 'https://funasf.com' . $item['image'])
             : $defaultMeta['image'];
         $matchedMeta['type'] = $item['type'] ?? 'article';
     }

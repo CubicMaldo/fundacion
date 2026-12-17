@@ -17,7 +17,16 @@ export default defineConfig({
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
     server: { entry: "server" },
-    spa: { enabled: true },
+    spa: { enabled: true, maskPath: "/?shell" },
+    prerender: {
+      enabled: !isVercel,
+      crawlLinks: true,
+      failOnError: true,
+      filter: ({ path }: { path: string }) =>
+        !path.includes("?programa=") &&
+        !/^\/(admin|docente|portal-estudiantil|donar\/resultado)(\/|$)/.test(path),
+    },
+    pages: [{ path: "/404" }],
   },
   nitro: isVercel
     ? {

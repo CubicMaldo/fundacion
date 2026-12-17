@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate, Link } from "@tanstack/react-router";
+import { toast } from "sonner";
 import {
   ArrowLeft,
   Check,
@@ -30,6 +31,8 @@ import type { ArticuloAdminItem } from "@/routes/admin/blog/index";
 
 const CATEGORIAS_BLOG = [
   "Convocatorias",
+  "Eventos",
+  "Logros",
   "Comunidad",
   "Educación",
   "Salud",
@@ -66,6 +69,10 @@ export function ArticuloForm({ initialData, isEdit }: ArticuloFormProps) {
   );
   const [imagenPortada, setImagenPortada] = useState(initialData?.imagenPortada || "");
   const [publicado, setPublicado] = useState(initialData?.estado === "publicado");
+
+  const [fechaEvento, setFechaEvento] = useState(initialData?.fechaEvento || "");
+  const [lugar, setLugar] = useState(initialData?.lugar || "");
+  const [destacado, setDestacado] = useState(initialData?.destacado ?? false);
 
   // Estado de Contacto Directo
   const [contactoActivo, setContactoActivo] = useState(
@@ -143,18 +150,24 @@ export function ArticuloForm({ initialData, isEdit }: ArticuloFormProps) {
       autor_nombre: autorNombre,
       imagen_portada: imagenPortada || null,
       estado: (publicado ? "publicado" : "borrador") as "borrador" | "publicado",
-      fecha_publicacion: publicado ? new Date().toISOString() : null,
+      fecha_publicacion: publicado
+        ? (initialData?.estado === "publicado" && initialData.fechaPublicacion) ||
+          new Date().toISOString()
+        : null,
+      fecha_evento: fechaEvento || null,
+      lugar: lugar.trim() || null,
+      destacado,
     };
 
     if (isConfigured) {
-      try {
-        if (isEdit && initialData?.id && !initialData.id.startsWith("art-")) {
-          await supabase.from("articulos").update(payload).eq("id", initialData.id);
-        } else {
-          await supabase.from("articulos").upsert(payload, { onConflict: "slug" });
-        }
-      } catch (err) {
-        console.error("Error guardando artículo en Supabase:", err);
+      const { error } =
+        isEdit && initialData?.id && !initialData.id.startsWith("art-")
+          ? await supabase.from("articulos").update(payload).eq("id", initialData.id)
+          : await supabase.from("articulos").upsert(payload, { onConflict: "slug" });
+      if (error) {
+        setSaving(false);
+        toast.error(`No se pudo guardar el artículo: ${error.message}`);
+        return;
       }
     }
 
@@ -383,7 +396,7 @@ export function ArticuloForm({ initialData, isEdit }: ArticuloFormProps) {
                       type="email"
                       value={contactoCorreo}
                       onChange={(e) => setContactoCorreo(e.target.value)}
-                      placeholder="info@funasf.org"
+                      placeholder="info@funasf.com"
                       className="text-sm"
                     />
                   </div>
@@ -503,6 +516,31 @@ export function ArticuloForm({ initialData, isEdit }: ArticuloFormProps) {
                   </option>
                 ))}
               </select>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="art-fecha-evento">Fecha del evento (opcional)</Label>
+              <Input
+                id="art-fecha-evento"
+                type="date"
+                value={fechaEvento}
+                onChange={(e) => setFechaEvento(e.target.value)}
+              />
+              <p className="text-sm text-muted-foreground">
+                Aparece en la portada como próximo evento hasta que pase la fecha.
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="art-lugar">Lugar (opcional)</Label>
+              <Input id="art-lugar" value={lugar} onChange={(e) => setLugar(e.target.value)} />
+            </div>
+
+            <div className="flex items-center justify-between gap-3">
+              <Label htmlFor="art-destacado" className="font-medium">
+                Destacar en la portada
+              </Label>
+              <Switch id="art-destacado" checked={destacado} onCheckedChange={setDestacado} />
             </div>
 
             <div className="space-y-2">

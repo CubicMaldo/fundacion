@@ -74,7 +74,7 @@ function DetallePrograma() {
     .filter((p) => p.slug !== programa.slug && p.categoriaId === programa.categoriaId)
     .slice(0, 3);
 
-  const imagenUrl = resolveProgramImageUrl(programa, { width: 1200 });
+  const imagenUrl = resolveProgramImageUrl(programa);
   const telefonoPrincipal = settings.contacto.telefonoPrincipal;
 
   return (
@@ -87,127 +87,124 @@ function DetallePrograma() {
         ]}
         title={programa.nombre}
         description={programa.descripcion}
+        aside={
+          <div className="border-brand-green-deep bg-surface border-t-2 p-6">
+            <p className="text-brand-green-deep text-sm font-semibold">Oportunidad de estudio</p>
+            <p className="font-display text-brand-green-deep mt-1 text-3xl">Beca de hasta 90 %</p>
+            <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
+              Sujeta a disponibilidad, requisitos y condiciones de la convocatoria vigente.
+            </p>
+
+            <dl className="border-border mt-6 border-t text-sm">
+              <div className="border-border flex items-baseline justify-between gap-4 border-b py-3">
+                <dt className="text-muted-foreground">Área</dt>
+                <dd className="text-foreground text-right font-medium">{programa.categoria}</dd>
+              </div>
+              <div className="border-border flex items-baseline justify-between gap-4 border-b py-3">
+                <dt className="text-muted-foreground">Modalidad</dt>
+                <dd className="text-foreground text-right font-medium">
+                  {programa.modalidades.join(", ")}
+                </dd>
+              </div>
+              <div className="border-border flex items-baseline justify-between gap-4 border-b py-3">
+                <dt className="text-muted-foreground">Sedes</dt>
+                <dd className="text-foreground text-right font-medium">Cali y Costa Atlántica</dd>
+              </div>
+            </dl>
+
+            <div className="mt-6 space-y-3">
+              <Button asChild size="lg" variant="gold" className="w-full">
+                <Link to="/inscripcion" search={{ programa: programa.slug }}>
+                  Postularme a esta beca
+                </Link>
+              </Button>
+              <Button asChild size="lg" variant="outline" className="w-full">
+                <Link to="/contacto">Solicitar orientación</Link>
+              </Button>
+              <a
+                href={toTelHref(telefonoPrincipal)}
+                className="text-muted-foreground hover:text-brand-green-deep flex items-center justify-center gap-2 pt-2 text-sm tabular-nums transition-colors"
+              >
+                <Phone aria-hidden="true" strokeWidth={1.5} className="size-4" />
+                <span>{telefonoPrincipal}</span>
+              </a>
+            </div>
+          </div>
+        }
       />
 
       <Section>
-        <div className="grid items-start gap-12 lg:grid-cols-[1fr_22rem] lg:gap-16">
-          <div className="space-y-12">
-            {imagenUrl ? (
-              <div className="aspect-[16/9] w-full overflow-hidden bg-surface">
-                <img
-                  src={imagenUrl}
-                  alt={`Estudiantes del programa ${programa.nombre} en FUNASF`}
-                  className="size-full object-cover"
-                  loading="eager"
-                  fetchPriority="high"
-                  decoding="async"
-                  width={1200}
-                  height={675}
-                />
-              </div>
-            ) : null}
-
-            <section className="border-brand-green-deep border-t-2 pt-6">
-              <h2 className="text-brand-green-deep text-2xl leading-tight md:text-3xl">
-                Objetivo formativo
-              </h2>
-              <p className="text-foreground mt-4 max-w-[65ch] text-base leading-relaxed md:text-lg">
-                {programa.objetivo}
-              </p>
-            </section>
-
-            <section className="border-brand-green-deep border-t-2 pt-6">
-              <h2 className="text-brand-green-deep text-2xl md:text-3xl">
-                Perfil y campos de desempeño
-              </h2>
-              <p className="text-muted-foreground mt-3 text-base">
-                Al culminar el plan formativo, el egresado podrá desempeñarse en:
-              </p>
-              <ul className="border-border mt-6 grid gap-x-8 border-t sm:grid-cols-2">
-                {programa.perfilOcupacional.map((campo) => (
-                  <li key={campo} className="border-border text-foreground border-b py-3.5 text-sm">
-                    {campo}
-                  </li>
-                ))}
-              </ul>
-            </section>
-
-            <section className="border-brand-green-deep border-t-2 pt-6">
-              <h2 className="text-brand-green-deep text-2xl md:text-3xl">
-                Requisitos de inscripción
-              </h2>
-              <ol className="divide-border mt-5 divide-y">
-                {programa.requisitos.map((req, index) => (
-                  <li key={req} className="flex items-start gap-4 py-3.5 text-base">
-                    <span className="font-display text-brand-green shrink-0 text-lg tabular-nums">
-                      {index + 1}.
-                    </span>
-                    <span className="text-foreground">{req}</span>
-                  </li>
-                ))}
-              </ol>
-            </section>
-
-            <section className="border-brand-green bg-surface border-t-2 p-6 md:p-8">
-              <h2 className="text-brand-green-deep text-2xl leading-tight">
-                Certificación y titulación oficial
-              </h2>
-              <p className="text-foreground mt-3 max-w-[65ch] text-sm leading-relaxed md:text-base">
-                La formación académica, la certificación de competencias y la expedición del título
-                o diploma son otorgadas directamente por la institución educativa aliada responsable
-                del programa, autorizada por las autoridades competentes.
-              </p>
-              <p className="text-muted-foreground mt-3 max-w-[65ch] text-sm leading-relaxed">
-                FUNASF promueve el acceso mediante convocatorias de becas de hasta el 90 %,
-                orientación vocacional y acompañamiento psicosocial.
-              </p>
-            </section>
-          </div>
-
-          <aside className="lg:sticky lg:top-28">
-            <div className="border-brand-green-deep bg-surface border-t-2 p-6">
-              <p className="text-brand-green-deep text-sm font-semibold">Oportunidad de estudio</p>
-              <p className="font-display text-brand-green-deep mt-1 text-3xl">Beca de hasta 90 %</p>
-              <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
-                Sujeta a disponibilidad, requisitos y condiciones de la convocatoria vigente.
-              </p>
-
-              <dl className="border-border mt-6 border-t text-sm">
-                <div className="border-border flex items-baseline justify-between gap-4 border-b py-3">
-                  <dt className="text-muted-foreground">Área</dt>
-                  <dd className="text-foreground text-right font-medium">{programa.categoria}</dd>
-                </div>
-                <div className="border-border flex items-baseline justify-between gap-4 border-b py-3">
-                  <dt className="text-muted-foreground">Modalidad</dt>
-                  <dd className="text-foreground text-right font-medium">
-                    {programa.modalidades.join(", ")}
-                  </dd>
-                </div>
-                <div className="border-border flex items-baseline justify-between gap-4 border-b py-3">
-                  <dt className="text-muted-foreground">Sedes</dt>
-                  <dd className="text-foreground text-right font-medium">Cali y Costa Atlántica</dd>
-                </div>
-              </dl>
-
-              <div className="mt-6 space-y-3">
-                <Button asChild size="lg" variant="gold" className="w-full">
-                  <Link to="/inscripcion" search={{ programa: programa.slug }}>
-                    Postularme a esta beca
-                  </Link>
-                </Button>
-                <Button asChild size="lg" variant="outline" className="w-full">
-                  <Link to="/contacto">Solicitar orientación</Link>
-                </Button>
-                <a
-                  href={toTelHref(telefonoPrincipal)}
-                  className="text-muted-foreground hover:text-brand-green-deep flex items-center justify-center gap-2 pt-2 text-sm tabular-nums transition-colors"
-                >
-                  <Phone aria-hidden="true" strokeWidth={1.5} className="size-4" />
-                  <span>{telefonoPrincipal}</span>
-                </a>
-              </div>
+        <div className="grid items-start gap-12 lg:grid-cols-2 lg:gap-x-16">
+          {imagenUrl ? (
+            <div className="bg-surface aspect-[16/9] w-full overflow-hidden lg:col-span-2">
+              <img
+                src={imagenUrl}
+                alt={`Estudiantes del programa ${programa.nombre} en FUNASF`}
+                className="size-full object-cover"
+                loading="eager"
+                fetchPriority="high"
+                decoding="async"
+                width={1200}
+                height={675}
+              />
             </div>
-          </aside>
+          ) : null}
+
+          <section className="border-brand-green-deep border-t-2 pt-6">
+            <h2 className="text-brand-green-deep text-2xl leading-tight md:text-3xl">
+              Objetivo formativo
+            </h2>
+            <p className="text-foreground mt-4 max-w-[65ch] text-base leading-relaxed md:text-lg">
+              {programa.objetivo}
+            </p>
+          </section>
+
+          <section className="border-brand-green-deep border-t-2 pt-6">
+            <h2 className="text-brand-green-deep text-2xl md:text-3xl">
+              Perfil y campos de desempeño
+            </h2>
+            <p className="text-muted-foreground mt-3 text-base">
+              Al culminar el plan formativo, el egresado podrá desempeñarse en:
+            </p>
+            <ul className="border-border mt-6 grid gap-x-8 border-t sm:grid-cols-2">
+              {programa.perfilOcupacional.map((campo) => (
+                <li key={campo} className="border-border text-foreground border-b py-3.5 text-sm">
+                  {campo}
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section className="border-brand-green-deep border-t-2 pt-6">
+            <h2 className="text-brand-green-deep text-2xl md:text-3xl">
+              Requisitos de inscripción
+            </h2>
+            <ol className="divide-border mt-5 divide-y">
+              {programa.requisitos.map((req, index) => (
+                <li key={req} className="flex items-start gap-4 py-3.5 text-base">
+                  <span className="font-display text-brand-green shrink-0 text-lg tabular-nums">
+                    {index + 1}.
+                  </span>
+                  <span className="text-foreground">{req}</span>
+                </li>
+              ))}
+            </ol>
+          </section>
+
+          <section className="border-brand-green bg-surface border-t-2 p-6 md:p-8">
+            <h2 className="text-brand-green-deep text-2xl leading-tight">
+              Certificación y titulación oficial
+            </h2>
+            <p className="text-foreground mt-3 max-w-[65ch] text-sm leading-relaxed md:text-base">
+              La formación académica, la certificación de competencias y la expedición del título o
+              diploma son otorgadas directamente por la institución educativa aliada responsable del
+              programa, autorizada por las autoridades competentes.
+            </p>
+            <p className="text-muted-foreground mt-3 max-w-[65ch] text-sm leading-relaxed">
+              FUNASF promueve el acceso mediante convocatorias de becas de hasta el 90 %,
+              orientación vocacional y acompañamiento psicosocial.
+            </p>
+          </section>
         </div>
 
         {relacionados.length > 0 ? (

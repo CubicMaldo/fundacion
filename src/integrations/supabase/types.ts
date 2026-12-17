@@ -14,6 +14,9 @@ export type Database = {
           autor_nombre: string;
           categoria: string;
           contenido: string;
+          destacado: boolean;
+          fecha_evento: string | null;
+          lugar: string | null;
           created_at: string;
           estado: Database["public"]["Enums"]["post_estado"];
           fecha_publicacion: string | null;
@@ -29,6 +32,9 @@ export type Database = {
           autor_nombre?: string;
           categoria?: string;
           contenido: string;
+          destacado?: boolean;
+          fecha_evento?: string | null;
+          lugar?: string | null;
           created_at?: string;
           estado?: Database["public"]["Enums"]["post_estado"];
           fecha_publicacion?: string | null;
@@ -44,6 +50,9 @@ export type Database = {
           autor_nombre?: string;
           categoria?: string;
           contenido?: string;
+          destacado?: boolean;
+          fecha_evento?: string | null;
+          lugar?: string | null;
           created_at?: string;
           estado?: Database["public"]["Enums"]["post_estado"];
           fecha_publicacion?: string | null;

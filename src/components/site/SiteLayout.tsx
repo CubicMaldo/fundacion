@@ -9,7 +9,6 @@ import { cn } from "@/lib/utils";
 export function SiteLayout({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
-  // Solo aplicar espaciado inferior en móviles cuando la barra sticky está activa
   const hasMobileStickyBar =
     pathname !== "/inscripcion" &&
     pathname !== "/contacto" &&
@@ -21,7 +20,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
     <div className={cn("flex min-h-screen flex-col", hasMobileStickyBar && "pb-14 sm:pb-0")}>
       <a
         href="#contenido"
-        className="bg-primary text-primary-foreground sr-only rounded-md px-4 py-2 focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-[60]"
+        className="bg-primary text-primary-foreground sr-only rounded-md px-4 py-2 focus:not-sr-only focus:m-3 focus:self-start"
       >
         Ir al contenido principal
       </a>
@@ -29,9 +28,9 @@ export function SiteLayout({ children }: { children: ReactNode }) {
       <main id="contenido" className="flex-1">
         {children}
       </main>
+      <FloatingWhatsApp />
       <Footer />
       <MobileStickyBar />
-      <FloatingWhatsApp />
     </div>
   );
 }

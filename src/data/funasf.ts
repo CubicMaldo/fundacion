@@ -22,8 +22,8 @@ export const org = {
   ciudadPrincipal: "Cali, Valle del Cauca, Colombia",
   direccionPrincipal: "CR 96 45 119, Cali",
   telefonos: ["+57 313 577 9384", "+57 318 915 7015", "+57 323 294 6184", "+57 317 165 7124"],
-  correo: "info@funasf.org",
-  sitioWeb: "funasf.org",
+  correo: "info@funasf.com",
+  sitioWeb: "funasf.com",
   instagram: "@funasfinternacional",
   instagramUrl: "https://instagram.com/funasfinternacional",
   formularioInscripcion: "https://forms.gle/kYUoX2v1dewKUrMX8",
@@ -42,7 +42,7 @@ export const quienesSomos = {
     "Desarrollamos programas de formación técnica para el trabajo, emprendimiento, brigadas de salud y apoyo comunitario junto a docentes, voluntarios e instituciones educativas aliadas.",
   ],
   compromiso:
-    "Trabajamos para que el ingreso económico de tu familia no decida tu futuro. Por eso gestionamos becas de hasta el 90%, horarios flexibles y acompañamiento desde la matrícula hasta la graduación.",
+    "Trabajamos para que el ingreso económico de tu familia no decida tu futuro. Por eso gestionamos becas de hasta el 90 %, horarios flexibles y acompañamiento desde la matrícula hasta la graduación.",
   destacado:
     "En FUNASF creemos que estudiar una carrera técnica y salir adelante debe ser posible sin importar dónde naciste.",
 };
@@ -186,8 +186,6 @@ export const sedes = [
     descripcion:
       "País donde nace la Fundación, con vocación y visión de integración internacional.",
     direccion: "Ciudad de Panamá, República de Panamá",
-    telefono: org.telefonos[0],
-    whatsapp: org.telefonos[0],
     horario: "Lunes a Viernes: 9:00 a.m. – 5:00 p.m. (GMT-5)",
     modalidad: "Coordinación y gestión de cooperación solidaria",
     imagenUrl: "/images/sedes/sede-panama.jpg",
@@ -484,7 +482,7 @@ export const llamadoAccion = {
     "Escríbenos para orientarte en tu matrícula, postularte a una beca o sumarte como aliado.",
   bloques: [
     { titulo: "Estudia", texto: "Elige entre 19 programas técnicos con alta salida laboral." },
-    { titulo: "Becas", texto: "Postúlate al subsidio solidario de hasta el 90% en tu semestre." },
+    { titulo: "Becas", texto: "Postúlate al subsidio solidario de hasta el 90 % en tu semestre." },
     {
       titulo: "Voluntariado",
       texto: "Suma tus conocimientos en brigadas comunitarias y talleres.",

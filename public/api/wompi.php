@@ -68,7 +68,7 @@ function crearCheckout(): never
     $referencia = 'DON-' . gmdate('YmdHis') . '-' . bin2hex(random_bytes(4));
     $montoEnCentavos = $monto * 100;
     $esquema = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
-    $host = (string) ($_SERVER['HTTP_HOST'] ?? 'funasf.org');
+    $host = (string) ($_SERVER['HTTP_HOST'] ?? 'funasf.com');
 
     $url = 'https://checkout.wompi.co/p/?' . http_build_query([
         'public-key' => $llavePublica,
@@ -164,10 +164,10 @@ function recibirEvento(): never
         $referencia = (string) ($transaccion['reference'] ?? '');
         $correo = (string) ($transaccion['customer_email'] ?? '');
         @mail(
-            'info@funasf.org',
+            'info@funasf.com',
             '=?UTF-8?B?' . base64_encode("Donación aprobada por \${$monto} COP") . '?=',
             "Referencia: {$referencia}\nMonto: \${$monto} COP\nCorreo del donante: {$correo}\nAmbiente: " . ($evento['environment'] ?? ''),
-            "Content-Type: text/plain; charset=UTF-8\r\nFrom: FUNASF Notificaciones <no-reply@funasf.org>"
+            "Content-Type: text/plain; charset=UTF-8\r\nFrom: FUNASF Notificaciones <no-reply@funasf.com>"
         );
     }
 

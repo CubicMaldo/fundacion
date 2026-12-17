@@ -640,7 +640,7 @@ function AdminInscripcionesPage() {
                           variant="outline"
                           onClick={() => {
                             navigator.clipboard.writeText(
-                              `Portal Estudiantil FUNASF: https://funasf.org/portal-estudiantil\nDocumento: ${credencialesPromovidas.documento}\nContraseña: ${credencialesPromovidas.password}`,
+                              `Portal Estudiantil FUNASF: https://funasf.com/portal-estudiantil\nDocumento: ${credencialesPromovidas.documento}\nContraseña: ${credencialesPromovidas.password}`,
                             );
                             toast.success("Credenciales copiadas.");
                           }}
@@ -651,7 +651,7 @@ function AdminInscripcionesPage() {
                         <Button asChild size="sm" className="text-sm">
                           <a
                             href={`https://wa.me/${cleanPhoneDigits(selectedItem.telefono)}?text=${encodeURIComponent(
-                              `¡Felicitaciones ${selectedItem.nombre_completo}! Has sido admitido(a) en FUNASF para el programa ${selectedItem.programa_nombre}.\n\n🎓 Tu acceso al Portal Estudiantil ya está activo:\n🌐 https://funasf.org/portal-estudiantil\n🪪 Documento: ${credencialesPromovidas.documento}\n🔑 Contraseña inicial: ${credencialesPromovidas.password}`,
+                              `¡Felicitaciones ${selectedItem.nombre_completo}! Has sido admitido(a) en FUNASF para el programa ${selectedItem.programa_nombre}.\n\n🎓 Tu acceso al Portal Estudiantil ya está activo:\n🌐 https://funasf.com/portal-estudiantil\n🪪 Documento: ${credencialesPromovidas.documento}\n🔑 Contraseña inicial: ${credencialesPromovidas.password}`,
                             )}`}
                             target="_blank"
                             rel="noreferrer"

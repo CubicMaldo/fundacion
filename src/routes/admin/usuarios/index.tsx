@@ -322,10 +322,10 @@ function AdminUsuariosPage() {
     const identificador = cred.documento || cred.usuario;
     const portalUrl =
       cred.rol === "estudiante"
-        ? "https://funasf.org/portal-estudiantil"
+        ? "https://funasf.com/portal-estudiantil"
         : cred.rol === "docente"
-          ? "https://funasf.org/docente"
-          : "https://funasf.org/admin/login";
+          ? "https://funasf.com/docente"
+          : "https://funasf.com/admin/login";
     const texto = `Credenciales FUNASF - ${cred.nombre}\nPortal: ${portalUrl}\nDocumento / Usuario: ${identificador}\nContraseña: ${cred.password}`;
     navigator.clipboard.writeText(texto);
     toast.success("Credenciales copiadas al portapapeles.");
@@ -621,7 +621,7 @@ function AdminUsuariosPage() {
                   <Button asChild size="sm" className="flex-1 text-sm">
                     <a
                       href={`https://wa.me/${cleanPhoneDigits(credencialesCreadas.telefono)}?text=${encodeURIComponent(
-                        `Hola ${credencialesCreadas.nombre}, tu cuenta académica en FUNASF ha sido habilitada.\n\n📌 Ingresa con tu documento: ${credencialesCreadas.documento || credencialesCreadas.usuario}\n🔑 Contraseña inicial: ${credencialesCreadas.password}\n🌐 Portal: https://funasf.org/${credencialesCreadas.rol === "docente" ? "docente" : "portal-estudiantil"}`,
+                        `Hola ${credencialesCreadas.nombre}, tu cuenta académica en FUNASF ha sido habilitada.\n\n📌 Ingresa con tu documento: ${credencialesCreadas.documento || credencialesCreadas.usuario}\n🔑 Contraseña inicial: ${credencialesCreadas.password}\n🌐 Portal: https://funasf.com/${credencialesCreadas.rol === "docente" ? "docente" : "portal-estudiantil"}`,
                       )}`}
                       target="_blank"
                       rel="noreferrer"

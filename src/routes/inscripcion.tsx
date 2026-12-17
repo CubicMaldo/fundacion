@@ -1,6 +1,6 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useHydrated } from "@tanstack/react-router";
 import { MessageCircle } from "lucide-react";
-import { PageHero } from "@/components/site/PageHero";
+import { HeroFacts, PageHero } from "@/components/site/PageHero";
 import { Section } from "@/components/site/Section";
 import { InscripcionForm } from "@/components/site/InscripcionForm";
 import { Button } from "@/components/ui/button";
@@ -69,7 +69,8 @@ const requisitosBase = [
 ] as const;
 
 function InscripcionPage() {
-  const { programa: programaQuery } = Route.useSearch();
+  const search = Route.useSearch();
+  const programaQuery = useHydrated() ? search.programa : undefined;
   const { settings } = useSiteSettings();
   const waHref = toWhatsAppHref(settings.contacto.telefonoPrincipal);
 
@@ -90,6 +91,16 @@ function InscripcionPage() {
         breadcrumbs={[{ label: "Inicio", to: "/" }, { label: "Inscripción" }]}
         title="Formulario de postulación y beca"
         description="Diligencia tus datos para verificar tu elegibilidad a las becas de hasta el 90 % con FUNASF y nuestras instituciones aliadas."
+        aside={
+          <HeroFacts
+            facts={[
+              ["Pago hoy", "Ninguno"],
+              ["Beca", "Hasta el 90 %"],
+              ["Programas disponibles", programasAcademicos.length],
+              ["Requisitos", requisitosBase.length],
+            ]}
+          />
+        }
       />
 
       <Section>
@@ -103,6 +114,7 @@ function InscripcionPage() {
 
             <div className="mt-8">
               <InscripcionForm
+                key={preselectedName ?? "sin-programa"}
                 programaNombre={preselectedName}
                 programaId={preselectedId}
                 showHeader={false}

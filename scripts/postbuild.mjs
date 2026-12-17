@@ -30,9 +30,20 @@ if (!fs.existsSync(shellPath)) {
 const indexHtmlContent = fs.readFileSync(shellPath, "utf8");
 fs.rmSync(shellPath);
 
-fs.writeFileSync(path.join(distDir, "index.html"), indexHtmlContent, "utf8");
+for (const prerendered of ["index.html", "404/index.html"]) {
+  if (!fs.existsSync(path.join(distDir, prerendered))) {
+    throw new Error(
+      `[postbuild] dist/${prerendered} not prerendered: check tanstackStart.prerender.`,
+    );
+  }
+}
+const notFoundHtml = fs
+  .readFileSync(path.join(distDir, "404", "index.html"), "utf8")
+  .replace(/<link rel="modulepreload"[^>]*>/g, "")
+  .replace(/<script(?![^>]*application\/ld\+json)[^>]*>[\s\S]*?<\/script>/g, "");
+fs.writeFileSync(path.join(distDir, "404.html"), notFoundHtml, "utf8");
+fs.rmSync(path.join(distDir, "404"), { recursive: true });
 fs.writeFileSync(path.join(distDir, "200.html"), indexHtmlContent, "utf8");
-fs.writeFileSync(path.join(distDir, "404.html"), indexHtmlContent, "utf8");
 
 // 5. Ensure Hostinger / Apache files (.htaccess, og.php, api/) are copied to dist/ root
 const filesToCopy = [
@@ -78,42 +89,42 @@ const metadataCatalog = {
     title: "FUNASF Colombia | Fundación Internacional Amigos Sin Fronteras",
     description:
       "Portal oficial de FUNASF en Colombia. Programas de formación técnica y becas de hasta el 90 % en alianza con instituciones educativas.",
-    image: "https://funasf.org/og-image.png",
+    image: "https://funasf.com/og-image.png",
     type: "website",
   },
   "/estudia": {
     title: "Convocatoria de Becas del 90% y Programas Técnicos | FUNASF Colombia",
     description:
       "Accede a formación técnica laboral de alta demanda con becas de hasta el 90%. Sedes en Cali y Atlántico con modalidad virtual y presencial.",
-    image: "https://funasf.org/og-image.png",
+    image: "https://funasf.com/og-image.png",
     type: "website",
   },
   "/inscripcion": {
     title: "Postulación a Becas de hasta el 90% | FUNASF Colombia",
     description:
       "Diligencia tu solicitud en línea para asegurar tu cupo becado en programas de salud, administración, SST y educación.",
-    image: "https://funasf.org/og-image.png",
+    image: "https://funasf.com/og-image.png",
     type: "website",
   },
   "/quienes-somos": {
     title: "Quiénes Somos — Nuestra Historia, Misión y Visión | FUNASF Colombia",
     description:
       "Conoce el propósito social y la trayectoria de la Fundación Internacional Amigos Sin Fronteras transformando vidas a través de la educación.",
-    image: "https://funasf.org/og-image.png",
+    image: "https://funasf.com/og-image.png",
     type: "website",
   },
   "/contacto": {
     title: "Contacto Oficial y Sede Cali | FUNASF Colombia",
     description:
-      "Líneas de atención WhatsApp (+57 313 577 9384), correo info@funasf.org y ubicación física de nuestra sede principal en Cali.",
-    image: "https://funasf.org/og-image.png",
+      "Líneas de atención WhatsApp (+57 313 577 9384), correo info@funasf.com y ubicación física de nuestra sede principal en Cali.",
+    image: "https://funasf.com/og-image.png",
     type: "website",
   },
   "/portal-estudiantil": {
     title: "Portal Estudiantil | FUNASF Colombia — Calificaciones y Aula",
     description:
       "Acceso exclusivo para estudiantes activos de FUNASF: consulta de notas, cronogramas académicos y aulas virtuales.",
-    image: "https://funasf.org/og-image.png",
+    image: "https://funasf.com/og-image.png",
     type: "website",
   },
 };
@@ -134,12 +145,12 @@ try {
       const desc = descMatch
         ? descMatch[1]
         : `Programa de formación laboral en ${nombre} con becas institucionales de hasta 90%.`;
-      const img = imgMatch ? imgMatch[1] : "https://funasf.org/og-image.png";
+      const img = imgMatch ? imgMatch[1] : "https://funasf.com/og-image.png";
 
       metadataCatalog[`/programas/${slug}`] = {
         title: `${nombre} | Programa Académico FUNASF`,
         description: desc.slice(0, 190) + "...",
-        image: img.startsWith("http") ? img : `https://funasf.org${img}`,
+        image: img.startsWith("http") ? img : `https://funasf.com${img}`,
         type: "article",
       };
     }
@@ -167,7 +178,7 @@ try {
       metadataCatalog[`/blog/${slug}`] = {
         title: `${titulo} | Blog FUNASF`,
         description: desc.slice(0, 190),
-        image: img.startsWith("http") ? img : `https://funasf.org${img}`,
+        image: img.startsWith("http") ? img : `https://funasf.com${img}`,
         type: "article",
       };
     }
@@ -185,7 +196,7 @@ console.log(
   `[postbuild] metadata-catalog.json generado con ${Object.keys(metadataCatalog).length} rutas.`,
 );
 
-// 7. Generate Subdomain directory for Hostinger subcarpeta estudiantes.funasf.org
+// 7. Generate Subdomain directory for Hostinger subcarpeta estudiantes.funasf.com
 const estudiantesDir = path.join(distDir, "estudiantes");
 if (!fs.existsSync(estudiantesDir)) {
   fs.mkdirSync(estudiantesDir, { recursive: true });
@@ -197,7 +208,7 @@ fs.writeFileSync(
   "utf8",
 );
 console.log(
-  "[postbuild] Soporte para subdominio estudiantes.funasf.org configurado en dist/estudiantes/.",
+  "[postbuild] Soporte para subdominio estudiantes.funasf.com configurado en dist/estudiantes/.",
 );
 
 // 8. Cleanup Cloudflare Nitro Server artifacts to save Hostinger inodes & storage

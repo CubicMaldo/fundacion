@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { getHomeData } from "@/services/api";
 import {
+  Actualidad,
   CercaDeCasa,
-  DesdeElBlog,
   EstudiarOAyudar,
   Hechos,
   Hero,
@@ -39,10 +39,10 @@ function MainWebsiteView({ data }: { data: HomeData }) {
     <>
       <Hero totalProgramas={programas.length} />
       <Hechos totalProgramas={programas.length} lineas={programasSociales} />
+      <Actualidad articulos={articulos} />
       <PorQueExistimos org={org} />
       <Proyectos lineas={programasSociales} />
       <CercaDeCasa />
-      <DesdeElBlog articulos={articulos} />
       <EstudiarOAyudar becas={becas} categorias={categoriasProgramas} faq={faq} org={org} />
     </>
   );

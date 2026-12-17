@@ -67,13 +67,13 @@ export function Footer() {
             <div className="mt-7 flex flex-wrap gap-5">
               <a
                 href={phoneHref}
-                className="hover:text-brand-green-deep inline-flex items-center gap-2 text-sm font-semibold transition-colors"
+                className="hover:text-brand-green-deep inline-flex min-h-6 items-center gap-2 py-1 text-sm font-semibold transition-colors"
               >
                 <Phone aria-hidden="true" strokeWidth={1.5} className="size-4" /> Llamar
               </a>
               <a
                 href={`mailto:${org.correo}`}
-                className="hover:text-brand-green-deep inline-flex items-center gap-2 text-sm font-semibold transition-colors"
+                className="hover:text-brand-green-deep inline-flex min-h-6 items-center gap-2 py-1 text-sm font-semibold transition-colors"
               >
                 <Mail aria-hidden="true" strokeWidth={1.5} className="size-4" /> Correo
               </a>
@@ -81,7 +81,7 @@ export function Footer() {
                 href={org.instagramUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="hover:text-brand-green-deep inline-flex items-center gap-2 text-sm font-semibold transition-colors"
+                className="hover:text-brand-green-deep inline-flex min-h-6 items-center gap-2 py-1 text-sm font-semibold transition-colors"
               >
                 <Instagram aria-hidden="true" strokeWidth={1.5} className="size-4" /> Instagram
               </a>
@@ -92,13 +92,13 @@ export function Footer() {
             {columnas.map((col) => (
               <nav key={col.titulo} aria-label={col.titulo}>
                 <h3 className="font-display text-brand-green-deep text-lg">{col.titulo}</h3>
-                <ul className="mt-4 space-y-2.5">
+                <ul className="mt-3 space-y-1">
                   {col.enlaces.map((e) => (
                     <li key={e.label}>
                       <Link
                         to={e.to}
                         {...(e.hash ? { hash: e.hash } : {})}
-                        className="text-foreground hover:text-brand-green-deep text-sm transition-colors"
+                        className="text-foreground hover:text-brand-green-deep inline-block py-1 text-sm transition-colors"
                       >
                         {e.label}
                       </Link>
@@ -115,19 +115,19 @@ export function Footer() {
                   <a
                     key={t}
                     href={toTelHref(t)}
-                    className="hover:text-brand-green-deep tabular-nums transition-colors"
+                    className="hover:text-brand-green-deep py-1 tabular-nums transition-colors"
                   >
                     {formatColPhoneDisplay(t)}
                   </a>
                 ))}
-                <a href={`mailto:${org.correo}`} className="hover:text-brand-green-deep">
+                <a href={`mailto:${org.correo}`} className="hover:text-brand-green-deep py-1">
                   {org.correo}
                 </a>
                 <a
                   href={org.instagramUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="hover:text-brand-green-deep"
+                  className="hover:text-brand-green-deep py-1"
                 >
                   {org.instagram}
                 </a>

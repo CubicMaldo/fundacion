@@ -265,10 +265,10 @@ export function DocenteLayout({ children, title, subtitle, breadcrumbs }: Docent
           <span>
             Soporte académico:{" "}
             <a
-              href="mailto:academico@funasf.org"
+              href="mailto:academico@funasf.com"
               className="text-brand-green-deep underline underline-offset-4"
             >
-              academico@funasf.org
+              academico@funasf.com
             </a>
           </span>
         </div>

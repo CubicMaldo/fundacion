@@ -16,7 +16,21 @@ export interface PageHeroProps {
   description?: string | undefined;
   lead?: string | undefined;
   tone?: "paper" | "surface" | "deep";
+  aside?: ReactNode | undefined;
   children?: ReactNode | undefined;
+}
+
+export function HeroFacts({ facts }: { facts: readonly (readonly [string, ReactNode])[] }) {
+  return (
+    <dl className="border-brand-green-deep divide-border divide-y border-t-2 text-sm">
+      {facts.map(([label, value]) => (
+        <div key={label} className="flex items-baseline justify-between gap-6 py-3">
+          <dt className="text-muted-foreground">{label}</dt>
+          <dd className="text-foreground text-right font-semibold tabular-nums">{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
 }
 
 export function PageHero({
@@ -27,6 +41,7 @@ export function PageHero({
   description,
   lead,
   tone = "paper",
+  aside,
   children,
 }: PageHeroProps) {
   const contextLabel = badge || eyebrow;
@@ -36,14 +51,19 @@ export function PageHero({
   return (
     <header
       className={cn(
-        "border-b py-14 md:py-20",
-        tone === "paper" && "border-brand-green-deep bg-background",
-        tone === "surface" && "border-brand-green-deep bg-surface",
-        isDeep && "border-brand-green bg-brand-green-deep text-primary-foreground",
+        "pt-10 pb-8 md:pt-14 md:pb-10",
+        tone === "paper" && "bg-background",
+        tone === "surface" && "bg-surface",
+        isDeep && "bg-brand-green-deep text-primary-foreground",
       )}
     >
-      <div className="container-page">
-        <div className="max-w-3xl">
+      <div
+        className={cn(
+          "container-page",
+          aside && "grid gap-10 lg:grid-cols-12 lg:items-start lg:gap-16",
+        )}
+      >
+        <div className={cn("max-w-3xl", aside && "lg:col-span-7")}>
           {breadcrumbs?.length ? (
             <nav
               aria-label="Ruta de navegación"
@@ -117,6 +137,7 @@ export function PageHero({
             <div className="mt-8 flex flex-wrap items-center gap-4">{children}</div>
           ) : null}
         </div>
+        {aside ? <div className="lg:col-span-5">{aside}</div> : null}
       </div>
     </header>
   );

@@ -2,6 +2,7 @@ import { Fragment } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Share2 } from "lucide-react";
 import { toast } from "sonner";
+import { Carrusel } from "@/components/site/Carrusel";
 import { PageHero } from "@/components/site/PageHero";
 import { Section } from "@/components/site/Section";
 import { Button } from "@/components/ui/button";
@@ -105,6 +106,8 @@ function renderContenido(contenido: string) {
             ))}
           </ol>
         );
+      case "galeria":
+        return <Carrusel key={idx} imagenes={block.imagenes} />;
       case "p":
         return (
           <p key={idx} className="text-foreground mb-6 text-base leading-relaxed md:text-lg">
@@ -158,7 +161,7 @@ function ArticuloDetailPage() {
 
       <Section>
         <div className="mx-auto max-w-3xl">
-          {articulo.imagenPortada ? (
+          {articulo.imagenPortada && !articulo.contenido.includes(articulo.imagenPortada) ? (
             <div className="bg-surface border-border mb-10 flex justify-center overflow-hidden border p-3 sm:p-5">
               <picture>
                 <source

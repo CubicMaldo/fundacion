@@ -84,6 +84,9 @@ async function fetchArticulosAdmin(isConfigured: boolean): Promise<ArticuloAdmin
         autorNombre: row.autor_nombre,
         categoria: row.categoria,
         imagenPortada: row.imagen_portada,
+        fechaEvento: row.fecha_evento,
+        lugar: row.lugar,
+        destacado: row.destacado,
         estado: (row.estado as "borrador" | "publicado") || "borrador",
         fechaPublicacion: row.fecha_publicacion || row.created_at,
         contactoDirecto:

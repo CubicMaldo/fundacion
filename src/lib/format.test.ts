@@ -10,6 +10,20 @@ import {
 } from "./format";
 
 describe("format helpers", () => {
+  it("groups consecutive image lines into one carousel block", () => {
+    expect(parseArticleBlocks("Hola\n![a](/1.jpg)\n\n![b](/2.jpg)\nFin")).toEqual([
+      { type: "p", text: "Hola" },
+      {
+        type: "galeria",
+        imagenes: [
+          { alt: "a", src: "/1.jpg" },
+          { alt: "b", src: "/2.jpg" },
+        ],
+      },
+      { type: "p", text: "Fin" },
+    ]);
+  });
+
   it("normalizes Colombian numbers with or without country prefix", () => {
     expect(normalizeColPhoneDigits("313 577 9384")).toBe("573135779384");
     expect(normalizeColPhoneDigits("+57 318-915-7015")).toBe("573189157015");

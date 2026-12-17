@@ -49,7 +49,10 @@ export type ArticleBlock =
   | { type: "h3"; text: string }
   | { type: "ul"; items: string[] }
   | { type: "ol"; items: string[] }
-  | { type: "p"; text: string };
+  | { type: "p"; text: string }
+  | { type: "galeria"; imagenes: { src: string; alt: string }[] };
+
+const LINEA_IMAGEN = /^!\[([^\]]*)\]\(([^)\s]+)\)$/;
 
 export function parseArticleBlocks(contenido: string): ArticleBlock[] {
   const blocks: ArticleBlock[] = [];
@@ -60,6 +63,19 @@ export function parseArticleBlocks(contenido: string): ArticleBlock[] {
     const line = lines[i]?.trim() ?? "";
     if (!line) {
       i++;
+      continue;
+    }
+
+    if (LINEA_IMAGEN.test(line)) {
+      const imagenes: { src: string; alt: string }[] = [];
+      while (i < lines.length) {
+        const trimmed = lines[i]?.trim() ?? "";
+        const match = LINEA_IMAGEN.exec(trimmed);
+        if (trimmed && !match) break;
+        if (match) imagenes.push({ alt: match[1]!, src: match[2]! });
+        i++;
+      }
+      blocks.push({ type: "galeria", imagenes });
       continue;
     }
 
@@ -115,6 +131,7 @@ export function parseArticleBlocks(contenido: string): ArticleBlock[] {
       const trimmed = lines[i]?.trim() ?? "";
       if (
         !trimmed ||
+        LINEA_IMAGEN.test(trimmed) ||
         trimmed.startsWith("## ") ||
         trimmed.startsWith("### ") ||
         /^[-*]\s+/.test(trimmed) ||

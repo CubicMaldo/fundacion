@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Newspaper, Search, X } from "lucide-react";
-import { PageHero } from "@/components/site/PageHero";
+import { HeroFacts, PageHero } from "@/components/site/PageHero";
 import { Section } from "@/components/site/Section";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -41,6 +41,11 @@ function BlogPage() {
     return Array.from(set);
   }, [articulos]);
 
+  const ultimaFecha = articulos.reduce<string | undefined>(
+    (max, a) => (!max || a.fechaPublicacion > max ? a.fechaPublicacion : max),
+    undefined,
+  );
+
   const filtrados = useMemo(() => {
     const q = busqueda.trim().toLocaleLowerCase("es");
     return [...articulos]
@@ -62,6 +67,17 @@ function BlogPage() {
         breadcrumbs={[{ label: "Inicio", to: "/" }, { label: "Blog" }]}
         title="Voces de nuestra comunidad"
         description="Noticias, convocatorias académicas y proyectos de impacto social de FUNASF."
+        aside={
+          <HeroFacts
+            facts={[
+              ["Artículos publicados", articulos.length],
+              ["Temas", categorias.length],
+              ...(ultimaFecha
+                ? [["Última publicación", formatDateEs(ultimaFecha, "long")] as const]
+                : []),
+            ]}
+          />
+        }
       />
 
       <Section>
@@ -141,49 +157,21 @@ function BlogPage() {
           <ol className="border-brand-green-deep border-b">
             {filtrados.map((articulo) => (
               <li key={articulo.id} className="border-border border-t py-8">
-                <article className="grid gap-6 md:grid-cols-[16rem_1fr] md:items-start lg:gap-10">
-                  <Link
-                    to="/blog/$slug"
-                    params={{ slug: articulo.slug }}
-                    className="bg-surface border-border flex aspect-[4/3] items-center justify-center overflow-hidden border p-2"
-                  >
-                    {articulo.imagenPortada ? (
-                      <picture className="flex size-full items-center justify-center">
-                        <source
-                          srcSet={articulo.imagenPortada.replace(/\.jpeg$/i, ".webp")}
-                          type="image/webp"
-                        />
-                        <img
-                          src={articulo.imagenPortada}
-                          alt={articulo.titulo}
-                          className="max-h-full max-w-full object-contain"
-                          loading="lazy"
-                          decoding="async"
-                          width={600}
-                          height={450}
-                        />
-                      </picture>
-                    ) : (
-                      <div className="text-muted-foreground flex size-full items-center justify-center">
-                        <Newspaper aria-hidden="true" strokeWidth={1.5} className="size-8" />
-                      </div>
-                    )}
-                  </Link>
+                <article className="grid gap-3 md:grid-cols-[14rem_1fr] md:items-baseline lg:gap-10">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm md:flex-col md:items-start">
+                    {articulo.categoria ? (
+                      <span className="text-brand-green font-semibold">{articulo.categoria}</span>
+                    ) : null}
+                    <time
+                      dateTime={articulo.fechaPublicacion}
+                      className="text-muted-foreground tabular-nums"
+                    >
+                      {formatDateEs(articulo.fechaPublicacion, "long")}
+                    </time>
+                  </div>
 
                   <div className="flex flex-col">
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-                      {articulo.categoria ? (
-                        <span className="text-brand-green font-semibold">{articulo.categoria}</span>
-                      ) : null}
-                      <time
-                        dateTime={articulo.fechaPublicacion}
-                        className="text-muted-foreground tabular-nums"
-                      >
-                        {formatDateEs(articulo.fechaPublicacion, "long")}
-                      </time>
-                    </div>
-
-                    <h2 className="font-display text-brand-green-deep mt-2 text-2xl leading-snug md:text-3xl">
+                    <h2 className="font-display text-brand-green-deep text-2xl leading-snug md:text-3xl">
                       <Link
                         to="/blog/$slug"
                         params={{ slug: articulo.slug }}
@@ -211,7 +199,7 @@ function BlogPage() {
                         <ArrowRight
                           aria-hidden="true"
                           strokeWidth={1.5}
-                          className="size-4 transition-transform duration-150 group-hover:translate-x-0.5"
+                          className="size-4 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-1"
                         />
                       </Link>
                     </div>

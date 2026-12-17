@@ -4,11 +4,7 @@ import { ArrowRight, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { getCategorizedPrograms } from "@/services/api";
-import {
-  programasAcademicos,
-  resolveProgramImageUrl,
-  type ProgramaAcademico,
-} from "@/data/programas";
+import { programasAcademicos, type ProgramaAcademico } from "@/data/programas";
 
 function formatCategoryTag(categoria: string, id: string): string {
   if (id === "salud" || categoria.trim().toLowerCase() === "área de salud") {
@@ -39,6 +35,10 @@ export function ProgramCatalog({
           programa.descripcion.toLocaleLowerCase("es").includes(termino)),
     );
   }, [busqueda, categoria, programas]);
+
+  const grupos = categoriasDinamicas
+    .map((c) => ({ ...c, items: resultados.filter((p) => (p.categoriaId || "otras") === c.id) }))
+    .filter((g) => g.items.length);
 
   const categoriaActivaNombre = useMemo(() => {
     if (categoria === "todas") return null;
@@ -135,69 +135,55 @@ export function ProgramCatalog({
         </div>
       </div>
 
-      {resultados.length ? (
-        <ul className="grid gap-x-10 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
-          {resultados.map((programa) => {
-            const imagenUrl = resolveProgramImageUrl(programa);
-            return (
-              <li key={programa.slug} className="border-border flex flex-col border-t pt-5">
-                {imagenUrl ? (
-                  <Link
-                    to="/programas/$slug"
-                    params={{ slug: programa.slug }}
-                    className="bg-surface mb-4 block aspect-[16/10] w-full overflow-hidden"
-                    tabIndex={-1}
-                    aria-hidden="true"
-                  >
-                    <img
-                      src={imagenUrl}
-                      alt=""
-                      width={640}
-                      height={400}
-                      loading="lazy"
-                      decoding="async"
-                      className="size-full object-cover"
-                    />
-                  </Link>
-                ) : null}
-                <span className="text-brand-green text-sm font-semibold">
-                  {formatCategoryTag(programa.categoria, programa.categoriaId)}
+      {grupos.length ? (
+        <div className="space-y-14">
+          {grupos.map((grupo) => (
+            <section
+              key={grupo.id}
+              aria-labelledby={`area-${grupo.id}`}
+              className="grid gap-4 lg:grid-cols-12 lg:gap-10"
+            >
+              <h3
+                id={`area-${grupo.id}`}
+                className="font-display text-brand-green-deep flex items-baseline gap-3 text-2xl lg:col-span-3"
+              >
+                {formatCategoryTag(grupo.categoria, grupo.id)}
+                <span className="text-muted-foreground font-sans text-sm tabular-nums">
+                  {grupo.items.length}
                 </span>
-                <h3 className="font-display text-brand-green-deep mt-2 text-2xl leading-snug">
-                  <Link
-                    to="/programas/$slug"
-                    params={{ slug: programa.slug }}
-                    className="hover:underline underline-offset-4"
+              </h3>
+              <ul className="divide-border border-brand-green-deep divide-y border-t lg:col-span-9">
+                {grupo.items.map((programa) => (
+                  <li
+                    key={programa.slug}
+                    className="group hover:bg-surface relative grid gap-1 px-1 py-5 transition-colors duration-200 md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-10"
                   >
-                    {programa.nombre}
-                  </Link>
-                </h3>
-                <p className="text-muted-foreground mt-2 line-clamp-3 text-sm leading-relaxed">
-                  {programa.descripcion}
-                </p>
-                <div className="mt-auto flex items-center justify-between gap-4 pt-5 text-sm">
-                  <span className="text-muted-foreground text-sm">
-                    {programa.modalidades.join(", ")}
-                  </span>
-                  <Link
-                    to="/programas/$slug"
-                    params={{ slug: programa.slug }}
-                    className="text-brand-green-deep group inline-flex shrink-0 items-center gap-1.5 font-semibold underline-offset-4 hover:underline"
-                  >
-                    <span>
-                      Ver ficha<span className="sr-only"> de {programa.nombre}</span>
+                    <div>
+                      <Link
+                        to="/programas/$slug"
+                        params={{ slug: programa.slug }}
+                        className="font-display text-brand-green-deep text-xl underline-offset-4 group-hover:underline after:absolute after:inset-0 md:text-2xl"
+                      >
+                        {programa.nombre}
+                      </Link>
+                      <p className="text-muted-foreground mt-1 line-clamp-2 max-w-[62ch] text-sm leading-relaxed">
+                        {programa.descripcion}
+                      </p>
+                    </div>
+                    <span className="text-muted-foreground flex items-center justify-between gap-6 text-sm md:justify-end">
+                      {programa.modalidades.join(", ")}
+                      <ArrowRight
+                        aria-hidden="true"
+                        strokeWidth={1.5}
+                        className="text-brand-green-deep size-5 shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-1.5"
+                      />
                     </span>
-                    <ArrowRight
-                      aria-hidden="true"
-                      strokeWidth={1.5}
-                      className="size-4 transition-transform duration-150 group-hover:translate-x-0.5"
-                    />
-                  </Link>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
       ) : (
         <div className="border-brand-green-deep bg-surface border-t-2 p-8 text-center">
           <h3 className="text-brand-green-deep text-2xl">No encontramos coincidencias</h3>

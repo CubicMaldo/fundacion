@@ -78,7 +78,7 @@ function DocenteCursosPage() {
             Comunícate con la coordinación académica para programar tu carga horaria.
           </p>
           <Button asChild variant="outline" className="mt-6">
-            <a href="mailto:info@funasf.org">Contactar a coordinación académica</a>
+            <a href="mailto:info@funasf.com">Contactar a coordinación académica</a>
           </Button>
         </div>
       ) : (

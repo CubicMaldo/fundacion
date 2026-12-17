@@ -57,13 +57,13 @@ function PortalInformativo() {
 
           <div className="aspect-[4/3] w-full overflow-hidden bg-surface">
             <img
-              src="/images/sedes/duotono-cali.webp"
+              src="/images/sedes/cali.webp"
               alt="Presencia comunitaria y educativa de FUNASF en Cali"
               className="size-full object-cover"
               loading="lazy"
               decoding="async"
-              width={900}
-              height={512}
+              width={1280}
+              height={728}
             />
           </div>
         </div>

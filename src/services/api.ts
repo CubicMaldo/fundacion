@@ -195,9 +195,25 @@ export interface ArticuloBlog {
   imagenPortada?: string | null | undefined;
   fechaPublicacion: string;
   contactoDirecto?: InfoContactoPost | null | undefined;
+  fechaEvento?: string | null | undefined;
+  lugar?: string | null | undefined;
+  destacado?: boolean | undefined;
 }
 
 export const ARTICULOS_DEFAULT: ArticuloBlog[] = [
+  {
+    id: "post-grados-2026",
+    slug: "grados-2026",
+    titulo: "Grados 2026",
+    resumen:
+      "Nuestros graduandos de 2026 recibieron sus diplomas en Belleza Integral, Auxiliar en Enfermería y Bachillerato Académico.",
+    contenido:
+      "Así celebramos los grados de 2026 en FUNASF. Felicitamos a cada graduando y a las familias que acompañaron este logro.\n\n![Graduandos de Bachillerato Académico con sus diplomas](/blog/grados-2026-2.jpg)\n![Graduandas de Auxiliar en Enfermería con sus diplomas](/blog/grados-2026-3.jpg)\n![Graduandas de Belleza Integral con sus diplomas](/blog/grados-2026-1.jpg)",
+    autorNombre: "Comunidad FUNASF",
+    categoria: "Logros",
+    imagenPortada: "/blog/grados-2026-2.jpg",
+    fechaPublicacion: "2026-12-16T12:00:00.000Z",
+  },
   {
     id: "post-sst-beca-90",
     slug: "estudia-seguridad-y-salud-en-el-trabajo-beca-90",
@@ -219,7 +235,7 @@ export const ARTICULOS_DEFAULT: ArticuloBlog[] = [
       mensajeWhatsapp:
         "Hola FUNASF, me interesa postularme a la Beca del 90% en Seguridad y Salud en el Trabajo con diplomados incluidos.",
       telefono: "3232946184",
-      correo: "contacto@funasf.org",
+      correo: "contacto@funasf.com",
       enlacePostulacion: "https://forms.gle/kYUoX2v1dewKUrMX8",
     },
   },
@@ -244,7 +260,7 @@ export const ARTICULOS_DEFAULT: ArticuloBlog[] = [
       mensajeWhatsapp:
         "Hola FUNASF, deseo recibir información sobre la modalidad virtual de Seguridad y Salud en el Trabajo.",
       telefono: "3135779384",
-      correo: "contacto@funasf.org",
+      correo: "contacto@funasf.com",
       enlacePostulacion: "https://forms.gle/kYUoX2v1dewKUrMX8",
     },
   },
@@ -506,6 +522,9 @@ export async function getArticulosPublicados(): Promise<ArticuloBlog[]> {
         autorNombre: row.autor_nombre,
         categoria: row.categoria,
         imagenPortada: row.imagen_portada,
+        fechaEvento: row.fecha_evento,
+        lugar: row.lugar,
+        destacado: row.destacado,
         fechaPublicacion: row.fecha_publicacion || row.created_at,
         contactoDirecto: rowContacto || contacto || null,
       };

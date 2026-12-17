@@ -7,7 +7,7 @@
 import { org, faq, mision } from "@/data/funasf";
 import type { ProgramaAcademico } from "@/data/programas";
 
-export const SITE_URL = "https://funasf.org";
+export const SITE_URL = "https://funasf.com";
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.png`;
 
 export function toAbsoluteUrl(url?: string | null): string {
@@ -93,7 +93,7 @@ export function createSeoMeta({
 }
 
 /**
- * Esquema Schema.org de EducationalOrganization / NGO oficial para FUNASF Colombia (funasf.org)
+ * Esquema Schema.org de EducationalOrganization / NGO oficial para FUNASF Colombia (funasf.com)
  */
 export function getOrganizationSchema() {
   return {

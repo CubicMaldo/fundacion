@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { cn } from "@/lib/utils";
 import { PageHero } from "@/components/site/PageHero";
 import { Section, SectionHeading } from "@/components/site/Section";
 import { MediaPlaceholder } from "@/components/site/MediaPlaceholder";
@@ -157,8 +158,14 @@ function QuienesSomos() {
       <Section id="proposito" tone="surface">
         <SectionHeading title={proposito.titulo} description={proposito.intro} />
         <ul className="mt-12 grid gap-x-14 md:grid-cols-2">
-          {proposito.ejes.map((e) => (
-            <li key={e.nombre} className="border-brand-green-deep border-t py-6">
+          {proposito.ejes.map((e, i) => (
+            <li
+              key={e.nombre}
+              className={cn(
+                "border-brand-green-deep border-t py-6",
+                proposito.ejes.length % 2 === 1 && i === 0 && "md:col-span-2",
+              )}
+            >
               <h3 className="text-brand-green-deep text-2xl">{e.nombre}</h3>
               <p className="text-muted-foreground mt-2 text-base leading-relaxed">{e.texto}</p>
             </li>
@@ -168,9 +175,15 @@ function QuienesSomos() {
 
       <Section id="valores">
         <SectionHeading title="Principios que guían nuestro trabajo" />
-        <dl className="mt-12 grid gap-x-12 sm:grid-cols-2 lg:grid-cols-3">
-          {valores.map((v) => (
-            <div key={v.nombre} className="border-border border-t py-5">
+        <dl className="mt-12 grid gap-x-12 sm:grid-cols-2 lg:grid-cols-4">
+          {valores.map((v, i) => (
+            <div
+              key={v.nombre}
+              className={cn(
+                "border-border border-t py-5",
+                valores.length % 2 === 1 && i === 0 && "sm:col-span-2",
+              )}
+            >
               <dt className="font-display text-brand-green-deep text-2xl">{v.nombre}</dt>
               <dd className="text-muted-foreground mt-1.5 text-base leading-relaxed">{v.texto}</dd>
             </div>

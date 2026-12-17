@@ -143,7 +143,7 @@ export function ExpedienteEstudiante({ matriculas, onRefresh }: ExpedienteEstudi
           <p className="text-muted-foreground mt-1 text-sm">
             {profile?.documento
               ? `Documento ${profile.documento}`
-              : user?.email || "estudiante@funasf.org"}
+              : user?.email || "estudiante@funasf.com"}
             {profile?.usuario ? ` · Usuario @${profile.usuario}` : ""}
             {" · "}Código {profile?.id?.slice(0, 8).toUpperCase() || "FUN-2026"}
           </p>

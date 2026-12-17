@@ -7,40 +7,21 @@ import {
   useLocation,
   HeadContent,
   Scripts,
+  useRouter,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { SiteLayout } from "@/components/site/SiteLayout";
+import { NotFoundPage } from "@/components/site/NotFoundPage";
 import { StudentPortalLayout } from "@/components/site/portal-estudiantil/StudentPortalLayout";
 import { useStudentSubdomain } from "@/hooks/useStudentSubdomain";
 import { AuthProvider } from "@/lib/auth-context";
 import { SiteSettingsProvider } from "@/lib/site-settings-context";
 import { Toaster } from "@/components/ui/sonner";
+import { buttonVariants } from "@/components/ui/button";
 import { getOrganizationSchema, DEFAULT_OG_IMAGE, SITE_URL } from "@/lib/seo";
-
-function NotFoundComponent() {
-  return (
-    <div className="bg-background flex min-h-[70dvh] items-center justify-center px-5 py-20">
-      <div className="max-w-md text-center">
-        <p className="text-brand-green-deep text-sm font-semibold tabular-nums">Error 404</p>
-        <h1 className="text-brand-green-deep mt-2 text-4xl">Página no encontrada</h1>
-        <p className="text-muted-foreground mt-3 text-base leading-relaxed">
-          La página que buscas no existe o fue movida.
-        </p>
-        <div className="mt-8">
-          <Link
-            to="/"
-            className="bg-primary text-primary-foreground hover:bg-brand-green-deep inline-flex h-11 items-center justify-center rounded-md px-6 text-sm font-semibold transition-colors"
-          >
-            Volver al inicio
-          </Link>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
@@ -54,11 +35,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
           Ocurrió un problema al cargar el contenido. Intenta nuevamente o vuelve al inicio.
         </p>
         <div className="mt-8 flex justify-center gap-3">
-          <button
-            type="button"
-            onClick={() => reset()}
-            className="bg-primary text-primary-foreground hover:bg-brand-green-deep inline-flex h-11 cursor-pointer items-center justify-center rounded-md px-6 text-sm font-semibold transition-colors"
-          >
+          <button type="button" onClick={() => reset()} className={buttonVariants({ size: "lg" })}>
             Reintentar
           </button>
           <Link
@@ -109,13 +86,21 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:image", content: DEFAULT_OG_IMAGE },
     ],
     links: [
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      { rel: "stylesheet", href: appCss },
       {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Karla:ital,wght@0,400..700;1,400&family=Newsreader:opsz,wght@6..72,400..600&display=swap",
+        rel: "preload",
+        href: "/fonts/karla-400_700-normal.woff2",
+        as: "font",
+        type: "font/woff2",
+        crossOrigin: "anonymous",
       },
+      {
+        rel: "preload",
+        href: "/fonts/newsreader-400_600-normal.woff2",
+        as: "font",
+        type: "font/woff2",
+        crossOrigin: "anonymous",
+      },
+      { rel: "stylesheet", href: appCss },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
       { rel: "icon", href: "/favicon-32x32.png", type: "image/png", sizes: "32x32" },
       { rel: "icon", href: "/favicon-16x16.png", type: "image/png", sizes: "16x16" },
@@ -131,13 +116,21 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   }),
   shellComponent: RootShell,
   component: RootComponent,
-  notFoundComponent: NotFoundComponent,
+  notFoundComponent: NotFoundPage,
   errorComponent: ErrorComponent,
 });
 
+const hydratingShellDocument =
+  typeof document !== "undefined" && document.documentElement.dataset["shell"] === "true";
+
+function useIsShellDocument() {
+  return useRouter().isShell() || hydratingShellDocument;
+}
+
 function RootShell({ children }: { children: ReactNode }) {
+  const isShell = useIsShellDocument();
   return (
-    <html lang="es">
+    <html lang="es" data-shell={isShell ? "true" : undefined}>
       <head>
         <HeadContent />
       </head>
@@ -154,27 +147,28 @@ function RootComponent() {
   const { pathname, searchStr } = useLocation();
   const isAdminRoute = pathname.startsWith("/admin") || pathname.startsWith("/docente");
   const { isStudentSub } = useStudentSubdomain(searchStr);
+  const isShell = useIsShellDocument();
 
   const isStudentPortal = pathname.startsWith("/portal-estudiantil") || isStudentSub;
+
+  const page = isAdminRoute ? (
+    <Outlet />
+  ) : isStudentPortal ? (
+    <StudentPortalLayout>
+      <Outlet />
+    </StudentPortalLayout>
+  ) : (
+    <SiteLayout>
+      <Outlet />
+    </SiteLayout>
+  );
 
   return (
     <QueryClientProvider client={queryClient}>
       <SiteSettingsProvider>
         <AuthProvider>
           <Toaster position="top-right" richColors />
-          <ClientOnly>
-            {isAdminRoute ? (
-              <Outlet />
-            ) : isStudentPortal ? (
-              <StudentPortalLayout>
-                <Outlet />
-              </StudentPortalLayout>
-            ) : (
-              <SiteLayout>
-                <Outlet />
-              </SiteLayout>
-            )}
-          </ClientOnly>
+          {isShell ? <ClientOnly>{page}</ClientOnly> : page}
         </AuthProvider>
       </SiteSettingsProvider>
     </QueryClientProvider>

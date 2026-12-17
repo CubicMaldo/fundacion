@@ -86,7 +86,7 @@ function TerminosCondicionesPage() {
       <LegalClause title="5. Propiedad Intelectual y Uso del Portal">
         <p>
           Los contenidos, textos, marcas, logotipos, emblemas institucionales y diseños gráficos
-          presentes en el portal funasf.org son propiedad de FUNASF o de sus respectivos titulares.
+          presentes en el portal funasf.com son propiedad de FUNASF o de sus respectivos titulares.
           Queda prohibida su reproducción, comercialización o distribución sin previa autorización
           expresa y por escrito de la Fundación.
         </p>

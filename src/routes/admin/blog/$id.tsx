@@ -49,6 +49,9 @@ async function fetchArticuloAdmin(
       autorNombre: data.autor_nombre,
       categoria: data.categoria,
       imagenPortada: data.imagen_portada,
+      fechaEvento: data.fecha_evento,
+      lugar: data.lugar,
+      destacado: data.destacado,
       estado: (data.estado as "borrador" | "publicado") || "borrador",
       fechaPublicacion: data.fecha_publicacion || data.created_at,
       contactoDirecto:

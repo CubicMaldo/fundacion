@@ -91,12 +91,11 @@ export function Header() {
   )?.label;
 
   return (
-    <header className="border-border bg-background sticky top-0 z-50 w-full border-b">
+    <header className="border-border bg-background sticky top-0 z-50 w-full border-b [view-transition-name:site-header]">
       <div className="container-page flex h-18 items-center justify-between gap-6">
         <Link
           to="/"
           onClick={closeMenus}
-          aria-label="FUNASF, ir al inicio"
           className="inline-flex shrink-0 items-center rounded-md py-1"
         >
           <Logo variant="horizontal" size="md" showSubtitle subtitleClassName="hidden sm:block" />

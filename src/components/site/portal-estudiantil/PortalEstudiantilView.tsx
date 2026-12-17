@@ -112,7 +112,7 @@ export function PortalEstudiantilView() {
               href={subdomainUrl}
               className="text-brand-green-deep inline-flex items-center gap-1 font-semibold underline underline-offset-4"
             >
-              estudiantes.funasf.org
+              estudiantes.funasf.com
               <ExternalLink aria-hidden="true" strokeWidth={1.5} className="size-3.5" />
             </a>
           </p>
@@ -256,7 +256,7 @@ export function PortalEstudiantilView() {
               </a>
             </Button>
             <Button asChild variant="outline">
-              <a href={`mailto:${contacto.correo || "info@funasf.org"}`}>
+              <a href={`mailto:${contacto.correo || "info@funasf.com"}`}>
                 <Mail aria-hidden="true" strokeWidth={1.5} />
                 Escribir a coordinación
               </a>

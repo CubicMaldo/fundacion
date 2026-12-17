@@ -102,7 +102,7 @@ describe("AdminLogin redirect and hydration stability", () => {
     const pwdInput = screen.getByLabelText(/contraseña/i);
     const submitBtn = screen.getByRole("button", { name: /ingresar al panel administrativo/i });
 
-    fireEvent.change(idInput, { target: { value: "admin@funasf.org" } });
+    fireEvent.change(idInput, { target: { value: "admin@funasf.com" } });
     fireEvent.change(pwdInput, { target: { value: "123456" } });
     fireEvent.click(submitBtn);
 
@@ -131,7 +131,7 @@ describe("AdminLogin redirect and hydration stability", () => {
       JSON.stringify({
         user: {
           id: "admin-session-id",
-          email: "admin@funasf.org",
+          email: "admin@funasf.com",
           app_metadata: {},
           user_metadata: { nombre_completo: "Administrador FUNASF (Demo)", rol: "admin" },
           aud: "authenticated",
@@ -139,7 +139,7 @@ describe("AdminLogin redirect and hydration stability", () => {
         },
         profile: {
           id: "admin-session-id",
-          email: "admin@funasf.org",
+          email: "admin@funasf.com",
           nombre_completo: "Administrador FUNASF (Demo)",
           rol: "admin",
           avatar_url: null,
@@ -175,7 +175,7 @@ describe("AdminLogin redirect and hydration stability", () => {
       JSON.stringify({
         user: {
           id: "admin-session-id",
-          email: "admin@funasf.org",
+          email: "admin@funasf.com",
           app_metadata: {},
           user_metadata: { nombre_completo: "Administrador FUNASF (Demo)", rol: "admin" },
           aud: "authenticated",
@@ -183,7 +183,7 @@ describe("AdminLogin redirect and hydration stability", () => {
         },
         profile: {
           id: "admin-session-id",
-          email: "admin@funasf.org",
+          email: "admin@funasf.com",
           nombre_completo: "Administrador FUNASF (Demo)",
           rol: "admin",
           avatar_url: null,
@@ -226,7 +226,7 @@ describe("AdminLogin redirect and hydration stability", () => {
 
     const idInput = await screen.findByLabelText(/correo o usuario administrador/i);
     const pwdInput = screen.getByLabelText(/contraseña/i);
-    fireEvent.change(idInput, { target: { value: "admin@funasf.org" } });
+    fireEvent.change(idInput, { target: { value: "admin@funasf.com" } });
     fireEvent.change(pwdInput, { target: { value: "123456" } });
     fireEvent.click(screen.getByRole("button", { name: /ingresar al panel administrativo/i }));
 

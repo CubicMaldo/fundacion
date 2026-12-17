@@ -7,7 +7,7 @@
 
 | Feature | User Path (URL / Entry) | Key Files | Proof of Working |
 |---|---|---|---|
-| Portada institucional | `/` | `src/routes/index.tsx`, `src/components/site/home/Landing.tsx` | Hero, hechos, líneas sociales, blog y FAQ renderizan con SSR + fallback |
+| Portada institucional | `/` | `src/routes/index.tsx`, `src/components/site/home/Landing.tsx` | Hero, hechos, Actualidad (destacado y próximos eventos desde /admin/blog), líneas sociales y FAQ renderizan con SSR + fallback |
 | Quiénes somos | `/quienes-somos` (`#mision`, `#valores`, `#sedes`) | `src/routes/quienes-somos.tsx`, `src/data/funasf.ts` | Secciones ancladas y datos institucionales visibles sin errores |
 | Programas y becas | `/estudia` (`#becas`, `#matriculas`, `#faq`) | `src/routes/estudia.tsx` | Condiciones de beca hasta 90 %, requisitos y acordeón FAQ |
 | Catálogo de programas | `/programas` -> filtrar área / buscar | `src/routes/programas/index.tsx`, `src/components/site/ProgramCatalog.tsx` | Filtros actualizan tarjetas y enlaces a cada ficha |
@@ -54,7 +54,7 @@
 - **Malla evaluativa**: El cierre de curso en `/docente/$cursoId` exige que los componentes sumen `100 %` y notas en rango `0.0–5.0`.
 - **Notificaciones duales**: `crearInscripcion` y `enviarMensajeContacto` invocan la Edge Function `notificar` y en paralelo respaldan por `/api/notificar.php` (Hostinger).
 - **Wompi solo con PHP**: `/api/wompi.php` no existe en `vite dev`; se prueba con `npm run build` servido por Apache/PHP. Las llaves `WOMPI_*` se leen en el build y quedan en `dist/api/.wompi-config.php` (bloqueado por `.htaccess`).
-- **Empaquetado Hostinger**: `npm run build` incrusta `VITE_SUPABASE_*` en tiempo de build, genera `metadata-catalog.json` (para `public/og.php`) y `dist/estudiantes/` (para `estudiantes.funasf.org`), y elimina artefactos Nitro de servidor (`dist/server/`).
+- **Empaquetado Hostinger**: `npm run build` incrusta `VITE_SUPABASE_*` en tiempo de build, genera `metadata-catalog.json` (para `public/og.php`) y `dist/estudiantes/` (para `estudiantes.funasf.com`), y elimina artefactos Nitro de servidor (`dist/server/`).
 
 ## Flujo Crítico — Autenticación y Ruteo por Rol
 
