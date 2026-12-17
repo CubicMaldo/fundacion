@@ -55,20 +55,20 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "FUNASF Colombia | Fundación Internacional Amigos Sin Fronteras" },
+      { title: "FUNASF | Fundación Internacional Amigos Sin Fronteras" },
       {
         name: "description",
         content:
-          "Fundación Internacional Amigos Sin Fronteras – FUNASF Colombia: educación, formación técnica laboral, becas de hasta el 90 %, emprendimiento y acción comunitaria.",
+          "Fundación Internacional Amigos Sin Fronteras – FUNASF: educación, formación técnica laboral, becas de hasta el 90 %, emprendimiento y acción comunitaria.",
       },
-      { name: "author", content: "FUNASF Colombia" },
+      { name: "author", content: "FUNASF" },
       {
         property: "og:site_name",
-        content: "FUNASF Colombia",
+        content: "FUNASF",
       },
       {
         property: "og:title",
-        content: "FUNASF Colombia | Fundación Internacional Amigos Sin Fronteras",
+        content: "FUNASF | Fundación Internacional Amigos Sin Fronteras",
       },
       {
         property: "og:description",

@@ -86,42 +86,42 @@ if (process.env.WOMPI_PUBLIC_KEY) {
 // 6. Generate metadata-catalog.json for dynamic OpenGraph crawler bridge (og.php)
 const metadataCatalog = {
   "/": {
-    title: "FUNASF Colombia | Fundación Internacional Amigos Sin Fronteras",
+    title: "FUNASF | Fundación Internacional Amigos Sin Fronteras",
     description:
       "Portal oficial de FUNASF en Colombia. Programas de formación técnica y becas de hasta el 90 % en alianza con instituciones educativas.",
     image: "https://funasf.com/og-image.png",
     type: "website",
   },
   "/estudia": {
-    title: "Convocatoria de Becas del 90% y Programas Técnicos | FUNASF Colombia",
+    title: "Convocatoria de Becas del 90% y Programas Técnicos | FUNASF",
     description:
       "Accede a formación técnica laboral de alta demanda con becas de hasta el 90%. Sedes en Cali y Atlántico con modalidad virtual y presencial.",
     image: "https://funasf.com/og-image.png",
     type: "website",
   },
   "/inscripcion": {
-    title: "Postulación a Becas de hasta el 90% | FUNASF Colombia",
+    title: "Postulación a Becas de hasta el 90% | FUNASF",
     description:
       "Diligencia tu solicitud en línea para asegurar tu cupo becado en programas de salud, administración, SST y educación.",
     image: "https://funasf.com/og-image.png",
     type: "website",
   },
   "/quienes-somos": {
-    title: "Quiénes Somos — Nuestra Historia, Misión y Visión | FUNASF Colombia",
+    title: "Quiénes Somos — Nuestra Historia, Misión y Visión | FUNASF",
     description:
       "Conoce el propósito social y la trayectoria de la Fundación Internacional Amigos Sin Fronteras transformando vidas a través de la educación.",
     image: "https://funasf.com/og-image.png",
     type: "website",
   },
   "/contacto": {
-    title: "Contacto Oficial y Sede Cali | FUNASF Colombia",
+    title: "Contacto Oficial y Sede Cali | FUNASF",
     description:
       "Líneas de atención WhatsApp (+57 313 577 9384), correo info@funasf.com y ubicación física de nuestra sede principal en Cali.",
     image: "https://funasf.com/og-image.png",
     type: "website",
   },
   "/portal-estudiantil": {
-    title: "Portal Estudiantil | FUNASF Colombia — Calificaciones y Aula",
+    title: "Portal Estudiantil | FUNASF — Calificaciones y Aula",
     description:
       "Acceso exclusivo para estudiantes activos de FUNASF: consulta de notas, cronogramas académicos y aulas virtuales.",
     image: "https://funasf.com/og-image.png",

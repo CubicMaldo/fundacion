@@ -20,12 +20,12 @@ import { createSeoMeta, getBreadcrumbSchema, SITE_URL } from "@/lib/seo";
 export const Route = createFileRoute("/quienes-somos")({
   head: () =>
     createSeoMeta({
-      title: "Quiénes Somos | FUNASF Colombia — Fundación Internacional Amigos Sin Fronteras",
+      title: "Quiénes Somos | FUNASF — Fundación Internacional Amigos Sin Fronteras",
       description:
         "Reseña histórica de FUNASF nacida en Panamá y desarrollada en Colombia: misión, visión, sede en Cali, labor comunitaria y proyección en el departamento del Atlántico y Valledupar.",
       canonicalPath: "/quienes-somos",
       keywords:
-        "Quiénes somos FUNASF, FUNASF Colombia, historia FUNASF Panamá Colombia, misión visión FUNASF, sede FUNASF Cali, presencia Atlántico Soledad",
+        "Quiénes somos FUNASF, historia FUNASF Panamá Colombia, misión visión FUNASF, sede FUNASF Cali, presencia Atlántico Soledad",
       jsonLd: [
         getBreadcrumbSchema([
           { name: "Inicio", path: "/" },

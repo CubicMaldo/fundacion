@@ -3,10 +3,7 @@ import { NotFoundPage } from "@/components/site/NotFoundPage";
 
 export const Route = createFileRoute("/$")({
   head: () => ({
-    meta: [
-      { title: "Página no encontrada | FUNASF Colombia" },
-      { name: "robots", content: "noindex" },
-    ],
+    meta: [{ title: "Página no encontrada | FUNASF" }, { name: "robots", content: "noindex" }],
   }),
   component: NotFoundPage,
 });

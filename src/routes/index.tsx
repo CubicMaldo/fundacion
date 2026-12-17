@@ -16,12 +16,12 @@ import { PortalEstudiantilView } from "@/components/site/portal-estudiantil/Port
 export const Route = createFileRoute("/")({
   head: () =>
     createSeoMeta({
-      title: "FUNASF Colombia | Fundación Internacional Amigos Sin Fronteras",
+      title: "FUNASF | Fundación Internacional Amigos Sin Fronteras",
       description:
         "Portal oficial de FUNASF en Colombia. Programas de formación técnica y laboral en alianza, becas de hasta el 90 %, emprendimiento y acción social en Cali y el Atlántico.",
       canonicalPath: "/",
       keywords:
-        "FUNASF, FUNASF Colombia, Fundación Internacional Amigos Sin Fronteras, becas FUNASF, formación técnica Colombia, becas hasta 90, FUNASF Cali, FUNASF Atlántico",
+        "FUNASF, Fundación Internacional Amigos Sin Fronteras, becas FUNASF, formación técnica Colombia, becas hasta 90, FUNASF Cali, FUNASF Atlántico",
       jsonLd: getFaqSchema(),
     }),
   loader: async () => {

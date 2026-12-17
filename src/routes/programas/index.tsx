@@ -10,12 +10,12 @@ import { createSeoMeta, getBreadcrumbSchema } from "@/lib/seo";
 export const Route = createFileRoute("/programas/")({
   head: () =>
     createSeoMeta({
-      title: "Programas Técnicos y Carreras | FUNASF Colombia",
+      title: "Programas Técnicos y Carreras | FUNASF",
       description:
-        "Catálogo oficial de programas de formación técnica y laboral de FUNASF Colombia en convenio con instituciones aliadas: salud, administración, seguridad laboral y oficios. Becas de hasta el 90 %.",
+        "Catálogo oficial de programas de formación técnica y laboral de FUNASF en convenio con instituciones aliadas: salud, administración, seguridad laboral y oficios. Becas de hasta el 90 %.",
       canonicalPath: "/programas",
       keywords:
-        "programas técnicos FUNASF, FUNASF Colombia, carreras técnicas becas, auxiliar de enfermería Colombia, servicios farmacéuticos, validación bachillerato Cali Atlántico",
+        "programas técnicos FUNASF, carreras técnicas becas, auxiliar de enfermería Colombia, servicios farmacéuticos, validación bachillerato Cali Atlántico",
       jsonLd: getBreadcrumbSchema([
         { name: "Inicio", path: "/" },
         { name: "Programas", path: "/programas" },

@@ -635,7 +635,7 @@ export function ExpedienteEstudiante({ matriculas, onRefresh }: ExpedienteEstudi
             <div className="pt-10 grid grid-cols-2 gap-8 text-center text-sm">
               <div className="border-t border-muted-foreground pt-2">
                 <span className="block font-semibold text-foreground">Coordinación Académica</span>
-                <span className="text-sm text-muted-foreground">FUNASF Colombia</span>
+                <span className="text-sm text-muted-foreground">FUNASF</span>
               </div>
               <div className="border-t border-muted-foreground pt-2">
                 <span className="block font-semibold text-foreground">

@@ -93,14 +93,14 @@ export function createSeoMeta({
 }
 
 /**
- * Esquema Schema.org de EducationalOrganization / NGO oficial para FUNASF Colombia (funasf.com)
+ * Esquema Schema.org de EducationalOrganization / NGO oficial para FUNASF (funasf.com)
  */
 export function getOrganizationSchema() {
   return {
     "@context": "https://schema.org",
     "@type": ["EducationalOrganization", "NGO"],
-    name: "Fundación Internacional Amigos Sin Fronteras – FUNASF Colombia",
-    alternateName: ["FUNASF", "FUNASF Colombia", "Fundación Amigos Sin Fronteras"],
+    name: "Fundación Internacional Amigos Sin Fronteras – FUNASF",
+    alternateName: ["FUNASF", "Fundación Amigos Sin Fronteras"],
     legalName: org.razonSocial,
     url: SITE_URL,
     logo: `${SITE_URL}/images/logo.svg`,

@@ -13,7 +13,7 @@ export const Route = createFileRoute("/donar/resultado")({
   }),
   head: () =>
     createSeoMeta({
-      title: "Resultado de tu donación | FUNASF Colombia",
+      title: "Resultado de tu donación | FUNASF",
       canonicalPath: "/donar/resultado",
       noindex: true,
     }),

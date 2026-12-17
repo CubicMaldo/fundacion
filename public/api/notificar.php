@@ -113,7 +113,7 @@ HTML;
 
     // Confirmación automática por correo al estudiante
     if (!empty($correo)) {
-        $asuntoEstudiante = "=?UTF-8?B?" . base64_encode("¡Postulación recibida con éxito! - FUNASF Colombia") . "?=";
+        $asuntoEstudiante = "=?UTF-8?B?" . base64_encode("¡Postulación recibida con éxito! - FUNASF") . "?=";
         $cuerpoEstudianteHtml = <<<HTML
 <!DOCTYPE html>
 <html>
@@ -179,7 +179,7 @@ HTML;
   <div style="max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 12px; overflow: hidden; border: 1px solid #e2e8f0;">
     <div style="background-color: #17422d; padding: 24px; text-align: center; color: #ffffff;">
       <h2 style="margin: 0; font-size: 20px;">Nuevo Mensaje de Contacto Web</h2>
-      <p style="margin: 5px 0 0; color: #d4a373; font-size: 14px;">FUNASF Colombia</p>
+      <p style="margin: 5px 0 0; color: #d4a373; font-size: 14px;">FUNASF</p>
     </div>
     <div style="padding: 24px;">
       <p><strong>De:</strong> {$nombre} (&lt;{$correo}&gt;)</p>

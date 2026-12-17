@@ -15,12 +15,12 @@ import { createSeoMeta, getBreadcrumbSchema } from "@/lib/seo";
 export const Route = createFileRoute("/donar/")({
   head: () =>
     createSeoMeta({
-      title: "Donar | FUNASF Colombia — Apoya la educación y la solidaridad",
+      title: "Donar | FUNASF — Apoya la educación y la solidaridad",
       description:
         "Haz una donación en línea a la Fundación Internacional Amigos Sin Fronteras (FUNASF). Pago seguro con Wompi: tarjeta, PSE o Nequi, en pesos colombianos.",
       canonicalPath: "/donar",
       keywords:
-        "donar FUNASF, donación fundación Colombia, apadrinar estudiante, donar en línea Wompi, FUNASF Colombia",
+        "donar FUNASF, donación fundación Colombia, apadrinar estudiante, donar en línea Wompi, FUNASF",
       jsonLd: getBreadcrumbSchema([
         { name: "Inicio", path: "/" },
         { name: "Donar", path: "/donar" },

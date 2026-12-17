@@ -21,7 +21,7 @@ export const Route = createFileRoute("/inscripcion")({
   },
   head: () =>
     createSeoMeta({
-      title: "Formulario de Inscripción y Becas | FUNASF Colombia",
+      title: "Formulario de Inscripción y Becas | FUNASF",
       description:
         "Postúlate a las convocatorias de becas de hasta el 90 % en formación técnica, laboral y programas sociales de FUNASF en Colombia. Diligencia tu formulario oficial.",
       canonicalPath: "/inscripcion",

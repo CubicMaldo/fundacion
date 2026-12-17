@@ -6,7 +6,7 @@ import { createSeoMeta, getBreadcrumbSchema } from "@/lib/seo";
 export const Route = createFileRoute("/terminos-condiciones")({
   head: () =>
     createSeoMeta({
-      title: "Términos y Condiciones | FUNASF Colombia",
+      title: "Términos y Condiciones | FUNASF",
       description:
         "Términos y condiciones de uso del portal web, convocatorias de becas solidarias y programas formativos en convenio de la Fundación Internacional Amigos Sin Fronteras.",
       canonicalPath: "/terminos-condiciones",

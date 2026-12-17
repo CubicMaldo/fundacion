@@ -7,7 +7,7 @@ import { createSeoMeta, getBreadcrumbSchema } from "@/lib/seo";
 export const Route = createFileRoute("/politica-privacidad")({
   head: () =>
     createSeoMeta({
-      title: "Política de Privacidad | FUNASF Colombia",
+      title: "Política de Privacidad | FUNASF",
       description:
         "Política de privacidad y protección de información personal de la Fundación Internacional Amigos Sin Fronteras – FUNASF. Conoce tus derechos y el tratamiento seguro de tus datos.",
       canonicalPath: "/politica-privacidad",

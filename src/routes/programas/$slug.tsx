@@ -24,14 +24,14 @@ export const Route = createFileRoute("/programas/$slug")({
       });
     }
 
-    const title = `${programa.nombre} | Becas hasta 90 %, FUNASF Colombia`;
-    const description = `${programa.descripcion} Modalidad: ${programa.modalidades.join(" / ")}. Formación técnica en convenio con instituciones aliadas y becas solidarias de FUNASF Colombia.`;
+    const title = `${programa.nombre} | Becas hasta 90 %, FUNASF`;
+    const description = `${programa.descripcion} Modalidad: ${programa.modalidades.join(" / ")}. Formación técnica en convenio con instituciones aliadas y becas solidarias de FUNASF.`;
 
     return createSeoMeta({
       title,
       description,
       canonicalPath: `/programas/${programa.slug}`,
-      keywords: `${programa.nombre}, estudiar ${programa.nombre} Colombia, beca ${programa.nombre}, carrera técnica ${programa.nombre}, FUNASF Colombia, ${programa.categoria}`,
+      keywords: `${programa.nombre}, estudiar ${programa.nombre} Colombia, beca ${programa.nombre}, carrera técnica ${programa.nombre}, FUNASF, ${programa.categoria}`,
       jsonLd: [
         getBreadcrumbSchema([
           { name: "Inicio", path: "/" },

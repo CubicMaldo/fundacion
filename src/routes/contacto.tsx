@@ -16,12 +16,12 @@ import { createSeoMeta, getBreadcrumbSchema, SITE_URL } from "@/lib/seo";
 export const Route = createFileRoute("/contacto")({
   head: () =>
     createSeoMeta({
-      title: "Contacto | FUNASF Colombia — Líneas de Orientación y Sede Cali",
+      title: "Contacto | FUNASF — Líneas de Orientación y Sede Cali",
       description:
-        "Canales oficiales de FUNASF Colombia. Comunícate por WhatsApp (+57 313 577 9384), correo o en nuestra sede en Cali para orientación sobre programas técnicos, becas de hasta 90 % y alianzas.",
+        "Canales oficiales de FUNASF. Comunícate por WhatsApp (+57 313 577 9384), correo o en nuestra sede en Cali para orientación sobre programas técnicos, becas de hasta 90 % y alianzas.",
       canonicalPath: "/contacto",
       keywords:
-        "Contacto FUNASF, FUNASF Colombia, teléfono FUNASF +57 313 577 9384, sede FUNASF Cali, orientación becas FUNASF Colombia",
+        "Contacto FUNASF, teléfono FUNASF +57 313 577 9384, sede FUNASF Cali, orientación becas FUNASF",
       jsonLd: [
         getBreadcrumbSchema([
           { name: "Inicio", path: "/" },

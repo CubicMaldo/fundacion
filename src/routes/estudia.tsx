@@ -17,12 +17,12 @@ import { createSeoMeta, getBreadcrumbSchema, getFaqSchema } from "@/lib/seo";
 export const Route = createFileRoute("/estudia")({
   head: () =>
     createSeoMeta({
-      title: "Estudia con FUNASF Colombia | Becas de hasta 90 %",
+      title: "Estudia con FUNASF | Becas de hasta 90 %",
       description:
         "Accede a programas de formación técnica y laboral en alianza: salud, administración, seguridad en el trabajo y validación de bachillerato. Convocatorias de becas de hasta el 90 % en Colombia.",
       canonicalPath: "/estudia",
       keywords:
-        "estudiar con FUNASF, becas FUNASF Colombia, becas 90 por ciento, programas tecnicos Cali Atlantico, capacitacion laboral, validacion bachillerato",
+        "estudiar con FUNASF, becas FUNASF, becas 90 por ciento, programas tecnicos Cali Atlantico, capacitacion laboral, validacion bachillerato",
       jsonLd: [
         getBreadcrumbSchema([
           { name: "Inicio", path: "/" },

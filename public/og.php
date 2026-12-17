@@ -10,7 +10,7 @@ $requestUri = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 $catalogFile = __DIR__ . '/metadata-catalog.json';
 
 $defaultMeta = [
-    'title' => 'FUNASF Colombia | Fundación Internacional Amigos Sin Fronteras',
+    'title' => 'FUNASF | Fundación Internacional Amigos Sin Fronteras',
     'description' => 'Portal oficial de FUNASF en Colombia. Programas de formación técnica y becas de hasta el 90 % en alianza con instituciones educativas.',
     'image' => 'https://funasf.com/og-image.png',
     'url' => 'https://funasf.com' . $requestUri,
@@ -57,7 +57,7 @@ if (!$isCrawler && file_exists(__DIR__ . '/index.html')) {
   
   <!-- OpenGraph / Facebook / WhatsApp -->
   <meta property="og:type" content="<?= htmlspecialchars($matchedMeta['type'], ENT_QUOTES, 'UTF-8') ?>" />
-  <meta property="og:site_name" content="FUNASF Colombia" />
+  <meta property="og:site_name" content="FUNASF" />
   <meta property="og:title" content="<?= htmlspecialchars($matchedMeta['title'], ENT_QUOTES, 'UTF-8') ?>" />
   <meta property="og:description" content="<?= htmlspecialchars($matchedMeta['description'], ENT_QUOTES, 'UTF-8') ?>" />
   <meta property="og:url" content="<?= htmlspecialchars($matchedMeta['url'], ENT_QUOTES, 'UTF-8') ?>" />

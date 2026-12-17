@@ -6,7 +6,7 @@ import { createSeoMeta, getBreadcrumbSchema } from "@/lib/seo";
 export const Route = createFileRoute("/tratamiento-datos")({
   head: () =>
     createSeoMeta({
-      title: "Tratamiento de Datos Personales | FUNASF Colombia — Ley 1581",
+      title: "Tratamiento de Datos Personales | FUNASF — Ley 1581",
       description:
         "Manual de políticas y procedimientos para el tratamiento de datos personales de la Fundación Internacional Amigos Sin Fronteras conforme a la Ley 1581 de 2012 de Colombia.",
       canonicalPath: "/tratamiento-datos",
